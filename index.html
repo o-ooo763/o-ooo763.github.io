@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#183e36"><title>網目ポテトシミュレーター</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#173f36;color:#fff6da;font-family:"DM Sans","Yu Gothic",system-ui,sans-serif}main{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}header,footer{padding:clamp(13px,2.6vw,34px) max(5vw,16px)}header{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #efb758}h1{font-family:Georgia,"Yu Mincho",serif;font-size:clamp(20px,3vw,39px);margin:0;letter-spacing:.045em}header span{font:italic bold clamp(14px,2vw,23px) Georgia;color:#f8cb7d}section{position:relative;background:#eacba6;overflow:hidden}canvas{display:block;width:100%;height:100%}#count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:white;font:bold clamp(76px,15vw,145px) Georgia;text-shadow:0 4px 20px #693f26}footer{display:flex;gap:4vw;align-items:center;justify-content:space-between}h2{font-size:clamp(18px,2vw,26px);margin:0 0 5px}p{margin:0;font-size:1rem;color:#e3e8d6}button{background:#ffd077;color:#253d2f;border:0;border-bottom:4px solid #c38c45;border-radius:12px;padding:14px 24px;min-width:160px;font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(2px)}button:disabled{opacity:.65}@media(max-width:600px){footer{display:grid;gap:13px}button{width:100%}p{font-size:14px}}
+#music{width:auto;min-width:0;padding:7px 12px;font-size:14px;white-space:nowrap;background:transparent;color:#ffdc99;border:1px solid #a8ad84}header{gap:8px}
+[hidden]{display:none!important}
+main.playing{display:block;position:relative}
+.playing header,.playing footer{display:none}
+.playing #stage{height:100%}
+#guide,#phase,#cut{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+#guide{top:25%;width:max-content;max-width:90%;padding:.55rem 1rem;background:#173f36df;border-radius:10px;color:#fff8db;pointer-events:none}
+#phase{top:12px;background:#183e36d9;color:white;border-radius:2rem;padding:.35rem 1rem}
+#cut{bottom:max(20px,env(safe-area-inset-bottom));width:min(260px,70%)}
+footer{flex-wrap:wrap;gap:.75rem}footer nav,form{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+footer nav{margin-left:auto}input{padding:.7rem;border:1px solid #c3aa74;border-radius:8px;font:inherit;width:10em}
+form button,dialog button{min-width:0;padding:.7rem 1rem}dialog{border:1px solid #b4955e;border-radius:16px;background:#fff6db;color:#163c33;width:min(92vw,480px);max-height:80dvh}dialog::backdrop{background:#142921aa}#scores{padding-left:2.3rem}#scores li{padding:.4rem}#scores strong{float:right}#registration{flex-basis:100%}
+@media(max-width:600px){footer{display:flex}footer nav{width:100%;margin:0;flex-wrap:nowrap}footer nav button{min-width:0}form button{width:auto}#registration label{width:100%}#guide{font-size:14px}}
+#reset{display:none;position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:auto;min-width:0;min-height:44px;padding:8px 14px;background:#173f36ed;border:1px solid #ffd077;color:#fff6da;border-radius:10px}
+.playing #reset{display:block}
+</style><main><header><h1>網目ポテトシミュレーター</h1><button id="music" type="button" aria-pressed="false" title="音楽：魔王魂">♪ BGMオン</button></header><section id="stage"><canvas id="view" aria-label="キッチンのまな板にのったポテトと包丁"></canvas><div id="count" aria-live="polite"></div><p id="guide" hidden>スペースキーか「切る」を連打。切ったポテトを最後に広げよう。</p>
+<button id="reset" type="button" title="ゲームを中断してホームに戻る">リセット</button><span id="phase" hidden></span><button id="cut" hidden>切る</button></section>
+<footer><div><small>音楽：魔王魂</small><h2 id="status" aria-live="polite">網目ポテトを作ろう</h2><p id="hint"></p></div>
+<nav><button id="action" disabled>スタート</button><button id="rank">ランキング</button></nav>
+<form id="registration" hidden><label for="nickname">名前入力でランキング登録</label><input id="nickname" required maxlength="20" autocomplete="nickname" placeholder="ニックネーム"><button id="send">送信</button><span id="notice" role="status"></span></form></footer>
+<dialog id="board"><h2>世界ランキング</h2><p id="boardNote" style="color:inherit" role="status"></p><ol id="scores"></ol><button id="closeBoard">閉じる</button></dialog></main><script src="./vendor/three.min.js"></script><script src="./cat-frames.js"></script><script src="./music.js"></script><script src="./ranking.js"></script><script src="./game.js"></script></html>
