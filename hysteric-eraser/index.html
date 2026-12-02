@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#254841">
+<meta name="description" content="ノートの上で消しゴムを擦り、タイミングを合わせて消しカスを払うブラウザゲーム。">
+<title>ヒステリックイレイザー</title>
+<style>
+:root{color-scheme:light;--ink:#20332d;--green:#254841;--paper:#faf5e8;--orange:#a83e26;font-family:"Yu Gothic",Meiryo,system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#254841;color:var(--ink)}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;color:inherit;touch-action:manipulation}
+button:focus-visible,.board:focus-visible{outline:3px solid #d16447;outline-offset:4px}
+[hidden]{display:none!important}
+.game{min-height:100svh;display:flex;flex-direction:column;max-width:1500px;margin:auto;padding:0 clamp(12px,4vw,64px) clamp(12px,3vw,36px)}
+.masthead{min-height:72px;display:flex;align-items:center;gap:12px;color:#fff8e7;font:800 clamp(13px,2vw,16px)/1.1 system-ui,sans-serif;letter-spacing:.17em}
+.mark{display:inline-block;width:25px;height:15px;border-radius:3px;transform:rotate(-18deg);background:linear-gradient(90deg,#e7a289 51%,#f9f0d9 51%);box-shadow:0 2px 0 #17342d}
+.desk{position:relative;isolation:isolate;flex:1;min-height:610px;display:grid;grid-template-rows:auto minmax(260px,1fr) auto;gap:clamp(12px,2vw,24px);padding:clamp(14px,3.5vw,48px);overflow:hidden;border-radius:22px;background:repeating-linear-gradient(0deg,#65513209 0 1px,transparent 1px 34px),radial-gradient(ellipse at 44% 16%,#ebdfbf,#c7ad81);box-shadow:0 15px 30px #101f1c44,inset 0 1px 0 #fff8}
+.hud{display:flex;justify-content:space-between;gap:12px;z-index:2}
+.card{min-width:140px;background:#fffaf0;border:1px solid #6b604133;border-radius:11px;padding:10px 14px;box-shadow:0 3px 7px #523e2120}
+.label{display:block;font-size:13px;font-weight:750;letter-spacing:.04em}
+.number{display:block;font:850 clamp(25px,4vw,34px)/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+.number small{font-size:14px;margin-left:4px}
+.starch{font-size:13px;font-weight:750}
+.side{display:grid;gap:6px;justify-items:end}
+.reset{background:#fffaf0;border:1px solid #6b604133;border-radius:8px;padding:7px 12px;font-size:14px;box-shadow:0 2px 4px #523e2120}
+.reset:hover{background:#fff}
+meter{display:block;width:100%;height:9px;appearance:none}
+meter::-webkit-meter-bar{background:#e8deca;border:none;border-radius:8px}
+meter::-webkit-meter-optimum-value,meter::-webkit-meter-suboptimum-value{background:#396658;border-radius:8px}
+meter::-webkit-meter-even-less-good-value{background:#a83e26;border-radius:8px}
+.board{position:relative;min-width:0;overflow:hidden;border-radius:5px 9px 9px 5px;user-select:none;touch-action:none;cursor:grab;background:linear-gradient(90deg,transparent 48%,#59462210 49.7%,#54422a3a 50%,#fff8 50.35%,transparent 52%),var(--paper);box-shadow:0 5px 0 #d1ccbc,0 8px 0 #857f6b,0 16px 25px #654b3860}
+.board::before,.board::after{position:absolute;top:0;bottom:0;width:1px;background:#b74d3e28;content:"";pointer-events:none}
+.board::before,.board::after{display:none}
+.board.rubbing{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.controls{z-index:2;display:grid;justify-items:center;align-content:center;gap:8px;min-height:96px;text-align:center}
+.hint{margin:0;min-height:22px;font-size:14px;font-weight:750}
+.sweep,.start{background:var(--green);color:#fff8e7;border-radius:9px;padding:13px 26px;min-width:158px;box-shadow:0 4px 0 #142e27;transition:background .15s,transform .15s}
+.sweep:not(:disabled):hover,.start:hover{background:#365d50;transform:translateY(-1px)}
+.sweep:disabled{color:#514a3d;background:#e3dac7;box-shadow:0 3px 0 #a89b80;cursor:default}
+kbd{font:750 11px system-ui,sans-serif;letter-spacing:.08em;margin-left:10px;opacity:.85}
+.cover{position:absolute;inset:0;z-index:4;display:grid;place-items:center;text-align:center;padding:24px;background:#e3d2ae50;backdrop-filter:blur(3px)}
+.cover-content{width:min(100%,850px);display:grid;justify-items:center;align-content:center;gap:16px;padding:36px 12px}
+.cover-eraser{width:90px;height:43px;display:grid;align-items:center;justify-items:start;padding-left:9px;transform:rotate(-14deg);border-radius:6px;background:linear-gradient(90deg,#274349 57%,#f5edda 57%);box-shadow:0 5px 0 #a39983,0 12px 18px #4a362855;color:white;font:800 10px system-ui,sans-serif;letter-spacing:.05em;position:relative}
+.cover-eraser::before{content:"";position:absolute;top:6px;left:0;width:57%;height:7px;background:#8cc4c9}
+.eyebrow{margin:9px 0 0;color:#52645c;font:850 13px system-ui,sans-serif;letter-spacing:.27em}
+h1,h2{margin:0;font-weight:950;line-height:1.05;letter-spacing:-.045em}
+h1{font-size:clamp(42px,8.5vw,116px)}
+h2{font-size:clamp(36px,7vw,74px)}
+.start{margin-top:12px;min-width:180px}
+.result{margin:2px 0;font-size:17px;font-weight:800}
+@media(max-width:600px){.masthead{min-height:52px}.desk{min-height:540px;border-radius:15px}.hud .card{min-width:115px;padding:8px 10px}.controls{min-height:86px}.cover-content{gap:13px}kbd{display:none}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+.secondary{background:#faf5e8;color:#254841;padding:10px 22px;border:1px solid #849180;border-radius:8px}
+#entry{display:grid;gap:9px;justify-items:center;margin-top:8px;font-weight:750}
+.entry-row{display:flex;gap:7px;max-width:100%}
+.entry-row input{min-width:0;width:min(190px,48vw);font:inherit;padding:9px;border:1px solid #849180;border-radius:7px;background:#fffdf6}
+#ranking{width:min(420px,90vw);max-height:80svh;overflow:auto;border:1px solid #839283;border-radius:15px;padding:24px;background:#fffaf0;color:var(--ink)}
+#ranking h2{font-size:30px}#ranking::backdrop{background:#182b2480}
+#rank-list{padding-left:34px}#rank-list li{padding:8px 0;border-bottom:1px solid #ddd7c9;overflow-wrap:anywhere}
+#rank-list strong{float:right;margin-left:12px}
+#end-screen{overflow:auto}
+</style>
+</head>
+<body>
+<main class="game">
+  <header class="masthead"><span class="mark" aria-hidden="true"></span> HYSTERIC ERASER</header>
+  <section class="desk" aria-label="ヒステリックイレイザー">
+    <div class="hud" id="hud" hidden>
+      <div class="card"><span class="label">消しカススコア</span><strong class="number" id="score">0</strong><span class="starch">洗濯ノリ × <span id="starch">0</span></span><br><span class="starch">ミニゲーム <span id="events">0</span> 回</span></div>
+      <div class="side"><div class="card"><span class="label">消しゴムの大きさ</span><strong class="number"><span id="size">10.00</span><small>cm</small></strong><meter id="meter" aria-label="消しゴムの大きさ" min="0" max="10" low="2" high="5" optimum="10" value="10"></meter></div><button class="reset" id="reset">リセット</button></div>
+    </div>
+    <div class="board" id="board" tabindex="-1" role="group" aria-label="消しゴムをドラッグして擦る" style="grid-row:2"><canvas id="canvas" aria-hidden="true"></canvas><svg id="rings" hidden aria-hidden="true" viewBox="-115 -115 230 230" style="position:absolute;inset:0;width:100%;height:100%;background:#faf5e8ec"><circle r="35" fill="#f4f3ef" stroke="#171917" stroke-width="3"/><circle id="outer" r="103" fill="none" stroke="#84b760" stroke-width="4"/><circle r="2.5" fill="#171917"/></svg></div>
+    <div class="controls" id="controls" hidden>
+      <p class="hint" id="hint" role="status">消しゴムをドラッグして擦る</p>
+      <button class="sweep" id="sweep" disabled>払う <kbd>SPACE</kbd></button>
+    </div>
+    <div class="cover" id="title-screen">
+      <div class="cover-content"><span class="cover-eraser" aria-hidden="true">ERASER</span><h1>ヒステリック<br>イレイザー</h1><button class="start" id="start">スタート</button><button class="secondary" id="rank-open">ランキング</button></div>
+    </div>
+    <div class="cover" id="end-screen" hidden>
+      <div class="cover-content"><h2>消しゴムを<br>使い切った！</h2><p class="result">消しカス <span id="final-score">0</span> 個<br>洗濯ノリ <span id="final-starch">0</span> 個</p><button class="start" id="again">もう一度</button>
+        <form id="entry"><label for="nickname">名前入力でランキング登録</label>
+          <div class="entry-row"><input id="nickname" placeholder="ニックネーム" aria-label="ニックネーム" required maxlength="24" autocomplete="nickname"><button class="secondary">送信</button></div>
+          <small id="entry-status" role="status"></small>
+        </form></div>
+    </div>
+    <dialog id="ranking" aria-labelledby="rank-heading"><h2 id="rank-heading">ランキング</h2><p>消しカススコア順</p><ol id="rank-list"></ol><p id="rank-empty">まだ登録がありません。</p><button class="secondary" id="rank-close">閉じる</button></dialog>
+  </section>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const board = byId('board');
+const canvas = byId('canvas');
+const context = canvas.getContext('2d');
+const sweep = byId('sweep');
+const hint = byId('hint');
+const START_SIZE = 10;
+const recoveryRanges = [[25,25], [20,28], [15,28], [10,29], [5,29]];
+function drawRecovery(eventNumber, chained) {
+  if (chained && Math.random() < .15) return 3;
+  const [low, high] = recoveryRanges[Math.min(eventNumber, 5) - 1];
+  return (low + Math.floor(Math.random() * (high - low + 1))) / 10;
+}
+const WEAR_PER_PIXEL = 0.0015;
+const FIRST_INTERVAL = 1800;
+const MAX_INTERVAL = 2600;
+const SPEEDS = [1, 1.4, 1.9, 2.3, 2.7];
+const MATCH_WINDOW = 11;
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+let width = 0;
+let height = 0;
+let pixelRatio = 1;
+let game;
+let drag = null;
+
+function newGame(phase = 'playing') {
+  return { phase, size: START_SIZE, score: 0, starch: 0, events: 0, distance: 0,
+    covered: true, remaining: 0, chained: false, recovery: 2.5, interval: FIRST_INTERVAL, eraser: { x: width * .53, y: height * .55 },
+    crumbs: [], crumbDistance: 0, angle: -.22, timing: null, feedbackUntil: 0 };
+}
+
+function syncHud() {
+  byId('size').textContent = game.size.toFixed(2);
+  byId('meter').value = game.size;
+  byId('score').textContent = game.score.toLocaleString('ja-JP');
+  byId('starch').textContent = game.starch;
+  byId('events').textContent = game.events;
+  sweep.disabled = game.phase !== 'timing';
+}
+
+function stopDrag() {
+  if (drag && board.hasPointerCapture(drag.id)) board.releasePointerCapture(drag.id);
+  drag = null;
+  board.classList.remove('rubbing');
+}
+
+function startGame() {
+  stopDrag();
+  game = newGame();
+  byId('title-screen').hidden = true;
+  byId('end-screen').hidden = true;
+  byId('hud').hidden = false;
+  byId('controls').hidden = false;
+  hint.textContent = '消しゴムをドラッグして擦る';
+  syncHud();
+  board.focus({ preventScroll: true });
+}
+
+function endGame() {
+  byId('entry').reset();
+  byId('entry').querySelector('button').disabled = false;
+  byId('entry-status').textContent = '';
+  stopDrag();
+  game.phase = 'ended';
+  byId('final-score').textContent = game.score.toLocaleString('ja-JP');
+  byId('final-starch').textContent = game.starch.toLocaleString('ja-JP');
+  byId('end-screen').hidden = false;
+  syncHud();
+  byId('again').focus({ preventScroll: true });
+}
+
+function beginTiming(chained = false) {
+  game.chained = chained;
+  if (!chained && game.events >= 5) {
+    const roll = Math.random();
+    game.remaining = roll < .60 ? 0 : roll < .88 ? 1 : 2;
+  }
+  stopDrag();
+  game.phase = 'timing';
+  const speed = SPEEDS[game.events] ?? (1.05 + Math.random() * 1.8);
+  game.events++;
+  game.timing = { start: performance.now(), speed };
+  hint.textContent = '円が重なった瞬間に「払う」';
+  syncHud();
+}
+
+function circleOffset(now) {
+  return 68 - (now - game.timing.start) * .062 * game.timing.speed;
+}
+
+function resolveTiming(success, swept = false) {
+  game.phase = 'playing';
+  game.timing = null;
+  game.distance = 0;
+  if (swept) game.crumbs = [];
+  if (success) {
+    const recovered = Math.min(game.recovery, START_SIZE - game.size);
+    game.size += recovered;
+    game.starch++;
+
+    hint.textContent = `成功！ 洗濯ノリで ${recovered.toFixed(2)} cm 回復`;
+  } else {
+    hint.textContent = '失敗！ 消しゴムを擦って次のチャンスへ';
+  }
+  if (game.remaining > 0) {
+    game.remaining--;
+    game.recovery = drawRecovery(game.events + 1, true);
+    beginTiming(true);
+    return;
+  }
+  game.recovery = drawRecovery(game.events + 1, false);
+  game.interval = FIRST_INTERVAL;
+  if (game.events >= 5) {
+    game.interval = 1600 + Math.random() * (MAX_INTERVAL - 1600);
+    if (success) {
+      const safeWear = Math.min(game.size * .85, game.recovery + Math.max(0, game.size - 4));
+      game.interval = Math.min(game.interval, safeWear / WEAR_PER_PIXEL);
+    }
+  }
+  game.feedbackUntil = performance.now() + 1600;
+  syncHud();
+}
+
+function trySweep() {
+  if (game.phase === 'timing') resolveTiming(Math.abs(circleOffset(performance.now())) <= MATCH_WINDOW, true);
+}
+
+function eraserScale() {
+  return (.24 + .76 * game.size / START_SIZE) * (game.size < 5 ? 1.5 : 1);
+}
+
+function point(event) {
+  const bounds = board.getBoundingClientRect();
+  return { x: clamp(event.clientX - bounds.left, 0, width), y: clamp(event.clientY - bounds.top, 0, height) };
+}
+
+board.addEventListener('pointerdown', event => {
+  if (game.phase !== 'playing' || drag || event.button !== 0) return;
+  const position = point(event);
+  const scale = eraserScale();
+  const dx = position.x - game.eraser.x;
+  const dy = position.y - game.eraser.y;
+  if (Math.hypot(dx, dy) > 52 * scale + 14) return;
+  board.setPointerCapture(event.pointerId);
+  drag = { id: event.pointerId, position, dx, dy };
+  board.classList.add('rubbing');
+  event.preventDefault();
+});
+
+board.addEventListener('pointermove', event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  const samples = event.getCoalescedEvents?.();
+  for (const sample of samples?.length ? samples : [event]) {
+    if (!drag) break;
+    rub(point(sample));
+  }
+});
+
+function rub(position) {
+  const previous = game.eraser;
+  const next = { x: clamp(position.x - drag.dx, 12, width - 12), y: clamp(position.y - drag.dy, 12, height - 12) };
+  const total = Math.hypot(next.x - previous.x, next.y - previous.y);
+  if (total < .2) return;
+  const zoom = game.size < 5 ? 1.5 : 1;
+  const distance = Math.min(total / zoom, game.interval - game.distance, game.size / WEAR_PER_PIXEL);
+  const progress = distance * zoom / total;
+  game.eraser = { x: previous.x + (next.x - previous.x) * progress, y: previous.y + (next.y - previous.y) * progress };
+  game.angle = clamp((next.x - previous.x) / 160, -.18, .18) - .18;
+  game.distance += distance;
+  game.size = Math.max(0, game.size - distance * WEAR_PER_PIXEL);
+  if (game.size < 5) game.covered = false;
+  for (let step = 8 - game.crumbDistance; step <= distance; step += 8) {
+    const t = step * zoom / total;
+    game.crumbs.push({ x: previous.x + (next.x - previous.x) * t + (Math.random() - .5) * 34,
+      y: previous.y + (next.y - previous.y) * t + (Math.random() - .5) * 22,
+      color: ["#75685b","#8c8070","#b4a99b"][Math.floor(Math.random()*3)], aspect: .22 + Math.random() * .49, size: 1 + Math.random() * 3, angle: Math.random() * Math.PI });
+    game.score++;
+  }
+  game.crumbDistance = (game.crumbDistance + distance) % 8;
+  if (game.crumbs.length > 2000) game.crumbs.splice(0, game.crumbs.length - 2000);
+  if (game.size <= .000001) {
+    game.size = 0;
+    endGame();
+  } else if (game.distance >= game.interval - .000001) {
+    beginTiming();
+  } else {
+    syncHud();
+  }
+}
+
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  board.addEventListener(type, event => { if (drag?.id === event.pointerId) stopDrag(); });
+}
+
+const rankKey = 'hysteric-eraser.ranking.v1';
+function readRanks() {
+  return JSON.parse(localStorage.getItem(rankKey) || '[]');
+}
+function openRanks() {
+  const list = byId('rank-list');
+  list.replaceChildren();
+  try {
+    const ranks = readRanks().sort((a, b) => b.score - a.score);
+    for (const rank of ranks) {
+      const row = document.createElement('li');
+      const points = document.createElement('strong');
+      points.textContent = rank.score.toLocaleString('ja-JP') + ' 個';
+      row.append(points, document.createTextNode(rank.name));
+      list.append(row);
+    }
+    byId('rank-empty').textContent = ranks.length ? '' : 'まだ登録がありません。';
+  } catch {
+    byId('rank-empty').textContent = 'ランキングを読み込めませんでした。';
+  }
+  byId('ranking').showModal();
+}
+byId('rank-open').addEventListener('click', openRanks);
+byId('rank-close').addEventListener('click', () => byId('ranking').close());
+byId('entry').addEventListener('submit', event => {
+  event.preventDefault();
+  const button = byId('entry').querySelector('button');
+  if (game.phase !== 'ended' || button.disabled) return;
+  const name = byId('nickname').value.trim();
+  if (!name) {
+    byId('entry-status').textContent = 'ニックネームを入力してください。';
+    byId('nickname').focus();
+    return;
+  }
+  try {
+    const ranks = readRanks();
+    ranks.push({ name, score: game.score });
+    localStorage.setItem(rankKey, JSON.stringify(ranks));
+  } catch {
+    byId('entry-status').textContent = '保存できませんでした。ブラウザの保存設定を確認してください。';
+    return;
+  }
+  button.disabled = true;
+  byId('entry-status').textContent = 'ランキングに登録しました。';
+  openRanks();
+});
+byId('start').addEventListener('click', startGame);
+byId('again').addEventListener('click', startGame);
+byId('reset').addEventListener('click', startGame);
+sweep.addEventListener('click', trySweep);
+document.addEventListener('keydown', event => {
+  if (event.code !== 'Space' || game.phase !== 'timing' || event.target === byId('reset')) return;
+  event.preventDefault();
+  if (!event.repeat) trySweep();
+});
+
+function drawEraser() {
+  if (game.phase === 'ended') return;
+  context.save();
+  context.translate(game.eraser.x, game.eraser.y);
+  context.rotate(game.angle);
+  const scale = eraserScale();
+  context.scale(scale, scale);
+  context.shadowColor = '#30271866';
+  context.shadowBlur = 10;
+  context.shadowOffsetY = 6;
+  context.fillStyle = '#e0d8c3';
+  context.beginPath();
+  context.roundRect(-48, -20, 96, 44, 6);
+  context.fill();
+  context.shadowColor = 'transparent';
+  context.fillStyle = '#fff8e6';
+  context.beginPath();
+  context.roundRect(-48, -22, 96, 42, 6);
+  context.fill();
+  if (!game.covered) { context.restore(); return; }
+  context.fillStyle = '#27434b';
+  context.beginPath();
+  context.roundRect(-48, -22, 55, 42, [6, 1, 1, 6]);
+  context.fill();
+  context.fillStyle = '#8ec5ca';
+  context.fillRect(-48, -15, 55, 8);
+  context.fillStyle = '#fffaf0';
+  context.font = '800 10px system-ui, sans-serif';
+  context.textAlign = 'center';
+  context.fillText('ERASER', -20, 8);
+  context.restore();
+}
+
+function drawTiming(now) {
+  byId('outer').setAttribute('r', Math.max(3, 35 + circleOffset(now)));
+}
+
+function frame(now) {
+  if (game.phase === 'timing' && circleOffset(now) < -MATCH_WINDOW) resolveTiming(false);
+  if (game.feedbackUntil && now >= game.feedbackUntil) {
+    game.feedbackUntil = 0;
+    if (game.phase === 'playing') hint.textContent = '消しゴムをドラッグして擦る';
+  }
+  context.fillStyle = '#fcf9ed';
+  context.fillRect(0, 0, width, height);
+  const fold = context.createLinearGradient(width * .485, 0, width * .515, 0);
+  fold.addColorStop(0, '#fcf9ed');
+  fold.addColorStop(.5, '#ded9ca');
+  fold.addColorStop(1, '#fcf9ed');
+  context.fillStyle = fold;
+  context.fillRect(width * .485, 0, width * .03, height);
+  context.fillStyle = '#6f6757ae';
+  for (const crumb of game.crumbs) {
+    context.fillStyle = crumb.color;
+    context.beginPath();
+    context.ellipse(crumb.x, crumb.y, crumb.size, crumb.size * crumb.aspect, crumb.angle, 0, Math.PI * 2);
+    context.fill();
+  }
+  if (game.phase !== 'title') drawEraser();
+  byId('rings').toggleAttribute('hidden', game.phase !== 'timing');
+  if (game.phase === 'timing') drawTiming(now);
+  requestAnimationFrame(frame);
+}
+
+new ResizeObserver(() => {
+  const oldWidth = width;
+  const oldHeight = height;
+  width = board.clientWidth;
+  height = board.clientHeight;
+  pixelRatio = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
+  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  const marks = [game.eraser, ...game.crumbs];
+  for (const mark of marks) {
+    mark.x = oldWidth ? mark.x * width / oldWidth : width * .53;
+    mark.y = oldHeight ? mark.y * height / oldHeight : height * .55;
+  }
+}).observe(board);
+
+game = newGame('title');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
+
