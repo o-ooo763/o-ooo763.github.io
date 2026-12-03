@@ -19,3 +19,12 @@ small{color:#d7ccba}
 #shareX{background:#111;color:#fff;border-color:#777;box-shadow:0 4px 0 #333;cursor:pointer}#over{gap:clamp(4px,1.4vw,14px);padding:clamp(6px,2vw,20px);overflow-y:auto;justify-content:safe center}#over button,#over input{font-size:clamp(12px,2.4vw,18px);padding:clamp(4px,1vw,10px) clamp(10px,2vw,20px)}#over h1{font-size:clamp(24px,6vw,74px)}
 
 #menu h1{font-family:'New Tegomin','Yu Mincho',serif;font-weight:400;font-synthesis:none}
+
+/* Compact HUD on phones; desktop layout is unchanged. */
+@media (max-width: 600px), (pointer: coarse) and (max-width: 1024px) {
+  #hud{left:5px;top:5px;width:40%;max-width:220px;padding:4px;border-width:1px;font-size:clamp(8px,2.3vw,10px);line-height:1.15;background:#12181dc9}
+  #hud .rowtop{margin-bottom:3px;font-size:clamp(9px,2.6vw,12px)}
+  #hud .label{gap:3px;white-space:nowrap}
+  #hud .meter{height:5px;margin:2px 0 3px}
+  #hud .meter:last-child{margin-bottom:0}
+}
