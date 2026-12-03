@@ -85,7 +85,8 @@ h2{font-size:clamp(36px,7vw,74px)}
         <form id="entry"><label for="nickname">名前入力でランキング登録</label>
           <div class="entry-row"><input id="nickname" placeholder="ニックネーム" aria-label="ニックネーム" required maxlength="24" autocomplete="nickname"><button class="secondary">送信</button></div>
           <small id="entry-status" role="status"></small>
-        </form></div>
+        </form>
+        <a class="secondary" id="post-x" target="_blank" rel="noopener noreferrer" style="text-decoration:none;font-weight:800">Xでポスト</a></div>
     </div>
     <dialog id="ranking" aria-labelledby="rank-heading"><h2 id="rank-heading">ランキング</h2><p>消しカススコア順</p><ol id="rank-list"></ol><p id="rank-empty">まだ登録がありません。</p><button class="secondary" id="rank-close">閉じる</button></dialog>
   </section>
@@ -157,6 +158,10 @@ function endGame() {
   game.phase = 'ended';
   byId('final-score').textContent = game.score.toLocaleString('ja-JP');
   byId('final-starch').textContent = game.starch.toLocaleString('ja-JP');
+  const post = new URL('https://twitter.com/intent/tweet');
+  post.searchParams.set('text', `ヒステリックイレイザーで消しゴムを使い切った！ 消しカス ${game.score.toLocaleString('ja-JP')} 個、洗濯ノリ ${game.starch.toLocaleString('ja-JP')} 個。`);
+  post.searchParams.set('url', 'https://o-ooo763.github.io/hysteric-eraser/');
+  byId('post-x').href = post.href;
   byId('end-screen').hidden = false;
   syncHud();
   byId('again').focus({ preventScroll: true });
