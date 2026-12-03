@@ -22,7 +22,7 @@ function lerp(a,b,t){return a+(b-a)*t}
 function show(id,on){$(id).classList.toggle('hidden',!on)}
 function setText(id,t){$(id).textContent=t}
 function banner(t){setText('banner',t);$('banner').classList.add('show');bannerUntil=clock+1.15}
-function hud(){setText('stats',`WAVE ${wave}　KILL ${kills}`);setText('hpNum',`${Math.ceil(barricadeHp)} / ${maxBarricade}`);setText('enNum',`${Math.floor(energy/maxEnergy*100)}%`);setText('pct',`${Math.floor(energy/maxEnergy*100)}%`);$('hpBar').style.width=(barricadeHp/maxBarricade*100)+'%';$('enBar').style.width=(energy/maxEnergy*100)+'%';$('stop').disabled=energy<=0}
+function hud(){setText('stats',`WAVE ${wave}　KILL ${kills}`);setText('hpNum',`${Math.ceil(barricadeHp)} / ${maxBarricade}`);setText('enNum',`${Math.floor(energy/maxEnergy*100)}%`);setText('pct',`${Math.floor(energy/maxEnergy*100)}%`);$('hpBar').style.width=(barricadeHp/maxBarricade*100)+'%';$('enBar').style.width=(energy/maxEnergy*100)+'%'}
 function randLanes(n){const pool=[-0.88,-0.68,-0.48,-0.28,-0.08,0.08,0.28,0.48,0.68,0.88];for(let i=pool.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,n).sort((a,b)=>a-b)}
 function roadX(lane,p){return road.cx + lane*lerp(road.topHalf*0.92,road.bottomHalf*0.92,p)}
 function roadY(p){return lerp(road.topY+10,road.barricadeY+5,p)}
@@ -101,7 +101,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(state==='play')u
 function setAimFromEvent(e){const r=cv.getBoundingClientRect();aim.x=clamp((e.clientX-r.left)/r.width*W,12,W-12);aim.y=clamp((e.clientY-r.top)/r.height*H,90,road.barricadeY-4)}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);if(state==='play'&&!charging)setAimFromEvent(e)});cv.addEventListener('pointermove',e=>{if((e.pointerType==='mouse'||e.buttons||e.pointerType==='touch')&&state==='play'&&!charging)setAimFromEvent(e)});
 function ang(e){const r=wv.getBoundingClientRect();return Math.atan2((e.clientY-r.top)/r.height*220-110,(e.clientX-r.left)/r.width*220-110)}
-wv.addEventListener('pointerdown',e=>{if(charging){wv.setPointerCapture(e.pointerId);dragAngle=ang(e)}});wv.addEventListener('pointermove',e=>{if(!charging||dragAngle===null)return;const a=ang(e);let d=Math.atan2(Math.sin(a-dragAngle),Math.cos(a-dragAngle));dragAngle=a;chargeAngle+=Math.abs(d);energy=Math.min(maxEnergy,energy+Math.abs(d)*20);hud();if(energy>=maxEnergy)stopCharge()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>wv.addEventListener(ev,()=>dragAngle=null));$('stop').onclick=()=>stopCharge();
+wv.addEventListener('pointerdown',e=>{if(charging){wv.setPointerCapture(e.pointerId);dragAngle=ang(e)}});wv.addEventListener('pointermove',e=>{if(!charging||dragAngle===null)return;const a=ang(e);let d=Math.atan2(Math.sin(a-dragAngle),Math.cos(a-dragAngle));dragAngle=a;chargeAngle+=Math.abs(d);energy=Math.min(maxEnergy,energy+Math.abs(d)*20);hud();if(energy>=maxEnergy)stopCharge()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>wv.addEventListener(ev,()=>dragAngle=null));
 $('start').onclick=startGame;$('retry').onclick=()=>{show('over',false);show('menu',true);state='menu'};
 const rankKey='oreLaser2DRefinedRank';function readRank(){try{return JSON.parse(localStorage.getItem(rankKey)||'[]')}catch{return []}}
 function openRank(){const a=readRank();setText('scores',a.length?a.slice(0,12).map((v,i)=>`${String(i+1).padStart(2,'0')}　${v.name}　WAVE ${v.wave} / ${v.kills}体`).join('\n'):'まだ記録がありません');show('menu',false);show('over',false);show('ranking',true);state='rank'}

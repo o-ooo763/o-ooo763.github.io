@@ -28,3 +28,12 @@ small{color:#d7ccba}
   #hud .meter{height:5px;margin:2px 0 3px}
   #hud .meter:last-child{margin-bottom:0}
 }
+
+/* Keep the charging panel within the game on phones. */
+@media (max-width: 600px), (pointer: coarse) and (max-width: 1024px) {
+  #charge{padding:5px;gap:4px;overflow:hidden}
+  #charge h2{font-size:clamp(12px,3.5vw,18px);line-height:1.2;flex:none}
+  #wheel{flex:1 1 0;min-height:0;height:auto}
+  #charge > div:not(#pct){font-size:clamp(10px,2.8vw,14px);line-height:1.2;text-align:center;flex:none}
+  #pct{font-size:clamp(14px,4vw,20px);line-height:1.1;flex:none}
+}
