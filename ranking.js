@@ -33,6 +33,10 @@ const ranking=(()=>{
   }catch{if(entry===result){get('notice').textContent='送信できませんでした。もう一度お試しください。';get('send').disabled=false;}}
  };
  return {finish(score){
+  const post=new URL('https://twitter.com/intent/tweet');
+  post.searchParams.set('text','網目ポテトシミュレーターで'+score+'回カットしました！');
+  post.searchParams.set('url','https://o-ooo763.github.io/');
+  get('share').href=post.href;
   result={score,id:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')};
   get('registration').hidden=false;get('send').disabled=false;get('nickname').disabled=false;get('notice').textContent='';
  }};
