@@ -29,9 +29,11 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 #zoneG,#zoneR{position:absolute;top:0;height:100%}
 #zoneG{background:#50bd75}
 #zoneR{background:#ed3948}
-#arrow{position:absolute;top:-15px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:13px solid #ffda61;transform:translateX(-50%);filter:drop-shadow(0 1px 1px #000)}
+#arrowMotion{position:absolute;inset:0;pointer-events:none;transform:translate3d(0,0,0);will-change:transform}
+#arrow{position:absolute;left:0;top:-15px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:13px solid #ffda61;transform:translateX(-50%);filter:drop-shadow(0 1px 1px #000)}
 #arrow:after{content:'';position:absolute;width:2px;height:31px;background:#24212a;left:-1px;top:0}
 #hit{background:#f6cc78;border:0;border-radius:10px;color:#39231e;font-size:24px;font-weight:950;padding:12px;box-shadow:0 4px 0 #966338;min-height:54px}
+#hit{touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #hit:disabled{opacity:.48;cursor:default}
 #feedback{min-height:22px;font-size:14px;font-weight:800;color:#f9deac}
 #cover,#result{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;text-align:center;padding:20px;background:#160b13a8}
@@ -152,7 +154,7 @@ h1{font-size:clamp(35px,9vw,65px);margin:0;color:#ffe9b5;text-shadow:3px 4px #75
   </div>
   <div id="panel">
     <div id="timing"><span id="round">1回目</span><span id="timer">残り 3.0 秒</span></div>
-    <div id="bar"><div id="zoneG"></div><div id="zoneR"></div><div id="arrow"></div></div>
+    <div id="bar"><div id="zoneG"></div><div id="zoneR"></div><div id="arrowMotion"><div id="arrow"></div></div></div>
     <button id="hit" disabled>突っ込む！</button>
     <div id="feedback" aria-live="polite">ボケを聞いてタイミングを待とう</div>
   </div>
@@ -184,14 +186,17 @@ h1{font-size:clamp(35px,9vw,65px);margin:0;color:#ffe9b5;text-shadow:3px 4px #75
       $('zoneG').style.left=(center-gw/2)*100+'%';$('zoneG').style.width=gw*100+'%';
       $('zoneR').style.left=(center-rw/2)*100+'%';$('zoneR').style.width=rw*100+'%';
       speed=n<=5?.72+(n-1)*.32:.72+Math.random()*1.28;
-      pos=0;$('arrow').style.left='0%';t0=performance.now();active=true;$('bar').style.visibility='visible';$('hit').disabled=false;$('feedback').textContent='赤い範囲を狙え！';raf=requestAnimationFrame(frame)
+      pos=0;moveArrow(0);t0=performance.now();active=true;$('bar').style.visibility='visible';$('hit').disabled=false;$('feedback').textContent='赤い範囲を狙え！';raf=requestAnimationFrame(frame)
     },950)
   }
   function position(t){const v=(Math.max(0,t-t0)/1000*speed)%2;return v<=1?v:2-v}
-  function frame(t){if(!active)return;const limit=currentLimit();const elapsed=(t-t0)/1000;if(elapsed>=limit){judge(true);return}pos=position(t);$('arrow').style.left=pos*100+'%';$('timer').textContent='残り '+Math.max(0,limit-elapsed).toFixed(1)+' 秒';raf=requestAnimationFrame(frame)}
-  function judge(timeout=false){
+  const moveArrow=p=>{$('arrowMotion').style.transform='translate3d('+(p*100)+'%,0,0)'};
+  function frame(t){if(!active)return;const limit=currentLimit();const elapsed=(t-t0)/1000;if(elapsed>=limit){judge(true);return}pos=position(t);moveArrow(pos);const label='残り '+Math.max(0,limit-elapsed).toFixed(1)+' 秒';if($('timer').textContent!==label)$('timer').textContent=label;raf=requestAnimationFrame(frame)}
+  function judge(timeout=false,inputTime=performance.now()){
     if(!active)return;
-    const now=performance.now();const limit=currentLimit();if(now-t0>=limit*1000)timeout=true;pos=position(now);$('arrow').style.left=pos*100+'%';clean();
+    const limit=currentLimit();if(inputTime-t0>=limit*1000)timeout=true;
+    // Freeze the last displayed position; never advance it during input handling.
+    clean();moveArrow(pos);if(timeout)$('timer').textContent='残り 0.0 秒';
     let message;
     if(timeout){stress+=25;message='時間切れ　ストレス +25%';say('……突っ込まんのかい！')}
     else if(Math.abs(pos-center)<=.0475){score+=100;message='完璧！ +100';say(joke[2],'',true)}
@@ -208,7 +213,11 @@ h1{font-size:clamp(35px,9vw,65px);margin:0;color:#ffe9b5;text-shadow:3px 4px #75
     else{game.dataset.scene='stage';say('','もうええわ！！！')}
     $('endtitle').textContent=title;$('endscore').textContent='最終スコア：'+score+' 点'
   }
-  $('start').onclick=start;$('hit').onclick=()=>judge();$('back').onclick=home;
+  $('start').onclick=start;$('back').onclick=home;
+  const hit=$('hit');
+  hit.addEventListener('pointerdown',e=>{if(!active||!e.isPrimary||e.button!==0)return;e.preventDefault();const now=performance.now();const t=e.timeStamp;judge(false,Number.isFinite(t)&&t>=t0&&t<=now?t:now)},{passive:false});
+  // Keyboard and assistive technology clicks only; touch/mouse already judged on pointerdown.
+  hit.addEventListener('click',e=>{if(e.detail===0&&active)judge()});
   $('share').onclick=()=>{const text='「突っ込みの極意」で '+score+' 点！\n#突っ込みの極意';window.open('https://x.com/intent/post?text='+encodeURIComponent(text),'_blank','noopener,noreferrer')};
   document.addEventListener('keydown',e=>{if(e.code==='Space'&&mode==='play'){e.preventDefault();if(active&&!e.repeat)judge()}});
   home();
