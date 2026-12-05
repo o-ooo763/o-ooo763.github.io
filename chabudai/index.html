@@ -64,9 +64,30 @@ const f=norm(sub(target,eye)),right=norm(cross(f,[0,1,0])),up=cross(right,f);let
 function showBurst(text,now,duration){$('burst').textContent=text;$('burst').hidden=false;burstUntil=now+duration;}
 function ready(){state='ready';startTime=performance.now();cancelMeasurement();lastImpact=null;sim=0;dist=0;broken=false;tablePos=[0,.61,0];tableAngle=0;tableRotation=null;landingAt=0;rollElapsed=0;rollStartDistance=0;rollStartAngle=0;flipElapsed=0;flightElapsed=0;releasePos=[0,.61,0];particles=[];dishes=[];$('distance').textContent='0.0';$('best').textContent=best.toFixed(1);nextNews(startTime);for(let id of ['hud','news','controls'])$(id).hidden=false;for(let id of ['title','result','burst'])$(id).hidden=true;updateMotionHint();}
 function launch(pressure){if(state!=='ready')return;power=Math.min(1,Math.max(.08,typeof pressure==='number'?pressure:0));vx=12+power*64;vy=7+power*20;sim=0;flipElapsed=0;flightElapsed=0;state='windup';$('controls').hidden=true;$('news').hidden=true;}
+// Reference speeds in km/h: Full & Tu 1991 (cockroach), Smithsonian National Zoo (Komodo, ostrich), AMNH (dragonfly), Guinness World Records (kangaroo, falcon), Wilson et al. 2013 (wild cheetah).
+const animalSpeeds=[
+ {id:'cockroach',label:'ワモンゴキブリの全力疾走',speed:5.4},
+ {id:'komodo',label:'コモドドラゴンの最高速度',speed:20},
+ {id:'dragonfly',label:'トンボの最高飛行速度',speed:48},
+ {id:'kangaroo',label:'カンガルーの最高記録速度',speed:64},
+ {id:'ostrich',label:'ダチョウの全力疾走',speed:70},
+ {id:'cheetah',label:'野生のチーターの記録速度',speed:93},
+ {id:'falcon',label:'ハヤブサの急降下速度',speed:320}
+];
+let animalBag=[],lastAnimal='';
 function animalSpeedExample(vx,vy){
  const speed=Math.hypot(vx,vy)*3.6;
- return 'ちゃぶ台の初速はコモドドラゴンの最高速度の約'+(speed/20).toFixed(1)+'倍！';
+ if(!Number.isFinite(speed)||speed<=0)return '';
+ if(!animalBag.length)animalBag=animalSpeeds.slice();
+ const choices=animalBag.filter(a=>a.id!==lastAnimal);
+ const available=choices.length?choices:animalBag;
+ const weights=available.map(a=>1/(1+Math.abs(Math.log(speed/a.speed))));
+ let draw=Math.random()*weights.reduce((sum,w)=>sum+w,0);
+ let chosen=available[available.length-1];
+ for(let k=0;k<available.length;k++){draw-=weights[k];if(draw<0){chosen=available[k];break;}}
+ animalBag=animalBag.filter(a=>a.id!==chosen.id);lastAnimal=chosen.id;
+ const ratio=speed/chosen.speed;
+ return 'ちゃぶ台の初速は'+chosen.label+(ratio>=.95&&ratio<1.05?'に匹敵！':'の約'+ratio.toFixed(1)+'倍！');
 }
 function finish(){state='result';let rec=dist>best;if(rec){best=dist;try{localStorage.chabudaiBest=best}catch(e){}}$('best').textContent=best.toFixed(1);$('score').textContent=dist.toFixed(1)+' m';$('bestResult').textContent=(rec?'自己ベスト更新！　':'最高記録　')+best.toFixed(1)+' m';$('impactResult').textContent=lastImpact===null?'PC操作・固定威力':'計測した衝撃：'+lastImpact.toFixed(1)+' m/s²';$('animalSpeed').textContent=animalSpeedExample(vx,vy);$('result').hidden=false;}
 function home(){cancelMeasurement();state='title';titleSince=performance.now();$('titleBest').textContent='最高記録 '+best.toFixed(1)+' m';$('title').hidden=false;for(let id of ['hud','news','controls','result','burst'])$(id).hidden=true;dist=0;tablePos=[0,.61,0];tableAngle=0;tableRotation=null;landingAt=0;rollElapsed=0;rollStartDistance=0;rollStartAngle=0;flipElapsed=0;flightElapsed=0;releasePos=[0,.61,0];broken=false;particles=[];}
