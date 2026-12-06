@@ -148,7 +148,7 @@ function drawJackpotFx(t){
 let reelStarted=0,reelTarget=null,reelFrame=-1,lastClock=-1;
 function updateSpin(t){
   const elapsed=Math.max(0,t-reelStarted),jackpot=reelTarget==='7',reelTime=jackpot?jackpotReelTime(elapsed):elapsed,stops=REEL_STOPS.filter(v=>reelTime>=v).length;
-  if(jackpot&&elapsed>=JACKPOT_SLOW_START&&elapsed<JACKPOT_LOCK){const beat=Math.floor((elapsed-JACKPOT_SLOW_START)/700);if(beat!==lastClock){lastClock=beat;clockSound(beat);}}
+  if(jackpot&&elapsed>=JACKPOT_SLOW_START&&elapsed<JACKPOT_LOCK){clockSound();}else if(clockPlaying){stopClockSound();}
   const frame=Math.floor(reelTime/32)*4+stops;
   if(frame!==reelFrame){reelFrame=frame;updateReelTexture(reelPhases(reelTime,reelTarget),stops);}
   if(elapsed>=(jackpot?JACKPOT_END:REEL_END))beginCashCount();
@@ -190,7 +190,7 @@ function paintFallback(){ctx.fillStyle='#211b19';ctx.fillRect(0,0,canvas.width,c
 function draw(o,dx=0,dy=0,dz=0,rx=0,rz=0){if(fallback){if(o.sx>20||o.sz>20)return;let x=o.x+dx,y=o.y+dy,z=o.z+dz;paint.push({o,x,y,z,depth:project(x,y,z)[2]});return}if(currentMesh!==o.m){currentMesh=o.m;gl.bindBuffer(gl.ARRAY_BUFFER,o.m.b);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.m.e);for(let [k,size,offset] of [['p',3,0],['n',3,12],['uv',2,24]]){gl.enableVertexAttribArray(A[k]);gl.vertexAttribPointer(A[k],size,gl.FLOAT,false,32,offset)}}gl.uniformMatrix4fv(U.model,false,mat(o.x+dx,o.y+dy,o.z+dz,o.sx,o.sy,o.sz,o.rx+rx,o.ry,o.rz+rz));gl.uniform3fv(U.color,o.col);gl.uniform1f(U.metal,o.metal);gl.uniform1f(U.glow,o.glow);gl.uniform1f(U.useTex,o.tex?1:0);gl.bindTexture(gl.TEXTURE_2D,o.tex||whiteTex);gl.drawElements(gl.TRIANGLES,o.m.count,gl.UNSIGNED_SHORT,0)}
 function render(t){resize();if(state==='spin')updateSpin(t);gl.enable(gl.DEPTH_TEST);gl.clearColor(.13,.10,.095,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let aspect=canvas.width/canvas.height, dt=t-hitTime,shake=dt<260?Math.sin(dt*.09)*(.045*(1-dt/260)):0;let z=aspect<.75?8.0+(.75-aspect)*9.0:7.8, fov=aspect<.75?.69:.83;let eye=[shake,2.65+shake*.3,z],at=[0,2.35,0];if(state==='spin'){fov=.55;const screenY=2.56+3.07*(.5-472/1024);const zoomZ=.84+Math.max(2.6,1.18/(2*Math.tan(fov/2)*aspect*.76));eye=[0,screenY,zoomZ];at=[0,screenY,.84];if(reelTarget==='7'){const camera=jackpotCamera(t-reelStarted,aspect);eye=camera.eye;at=camera.at;fov=camera.fov}}if(state==='cash'||state==='result'){if(lightMode(reelTarget,t-reelStarted,state)){fov=.74;eye=[0,2.45,.84+Math.max(5.8,2.9/(2*Math.tan(fov/2)*aspect*.88))];at=[0,2.15,.84]}else{eye=[0,3.6,5.1+(aspect<.65?1.5:0)];at=[0,1.12,1.0];fov=.74}}cameraEye=eye;cameraAt=at;cameraFov=fov;paint=[];gl.uniformMatrix4fv(U.vp,false,mul(perspective(fov,aspect),look(eye,at)));gl.uniform3fv(U.eye,eye);currentMesh=null;for(let o of scene)draw(o);for(let o of machine)draw(o,shake*.45);for(let p of pins)draw(p,shake*.45);drawTulip(t,shake);if(state==='play'&&dt<380){let q=dt/380,reach=Math.sin(Math.PI*q),side=lastImpact%2?1:-1;for(let o of hand)draw(o,side*(.95-.6*reach),.15+1.8*reach,2.8-1.55*reach,-.35,side*-.15)}if(state==='cash'||state==='result'){for(let o of cashBox)draw(o,0,0,2.1);let elapsed=(t-cashStart)/1000;for(let b of ballsAnim){let p=elapsed-b.delay;if(p<0)continue;let y=p<.6?3.0-3.5*p*p:1.72+Math.abs(Math.sin((p-.6)*15))*Math.max(0,.3-(p-.6)*.7);draw(b.o,b.x,y,2.1+b.z)}}if(state==='eject'||state==='end'){let x=state==='end'?1.05:Math.max(1.05,3.6-(t-employeeStart)*.0035);for(let o of employee)draw(o,x,0,1.68)}if(fallback)paintFallback();drawJackpotFx(t);if(state==='end'&&!resultFile&&!capturePending)captureResult();requestAnimationFrame(render)}requestAnimationFrame(render);
 function updateHud(){$('remain').textContent=tr('remain',{kg:kg(target-hitSum)});$('total').textContent=yen(total);$('round').textContent=tr('round',{n:num(round)});$('mode').textContent=tr(motionEnabled?'sensor':'auto');$('stop').disabled=pending;}
-function newRound(){stopPayoutAudio();roundToken++;reelTarget=null;reelFrame=-1;lastClock=-1;jackpotFx.style.display='none';$('result').classList.remove('litResult');updateReelTexture(REEL_IDLE);target=ri(2200,6200);hitSum=0;pending=false;hitTime=-10000;for(let p of pins)p.x=p.base;$('hits').replaceChildren();showState('play');show('hint',true);updateHud();}
+function newRound(){stopClockSound();stopPayoutAudio();roundToken++;reelTarget=null;reelFrame=-1;lastClock=-1;jackpotFx.style.display='none';$('result').classList.remove('litResult');updateReelTexture(REEL_IDLE);target=ri(2200,3000);hitSum=0;pending=false;hitTime=-10000;for(let p of pins)p.x=p.base;$('hits').replaceChildren();showState('play');show('hint',true);updateHud();}
 function restart(){resetShare();total=0;round=1;newRound()}
 window.addEventListener('devicemotion',e=>{let a=e.acceleration;let fallback=false;if(!a||[a.x,a.y,a.z].every(v=>v==null)){a=e.accelerationIncludingGravity;fallback=true}if(!a||[a.x,a.y,a.z].every(v=>v==null))return;let v=Math.hypot(a.x||0,a.y||0,a.z||0);sensor.push({t:performance.now(),v,fallback});if(sensor.length>250)sensor.splice(0,sensor.length-250);if(!motionEnabled){motionEnabled=true;if(state==='play')updateHud()}},{passive:true});
 async function enableMotion(){try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')await DeviceMotionEvent.requestPermission()}catch(e){}}
@@ -230,9 +230,10 @@ function sound(){
     sfxTone(a,t,128,38,.19,.34,'sine');sfxNoiseHit(a,t,.12,.48,640,'lowpass');sfxNoiseHit(a,t,.035,.24,2400,'bandpass',1.4);
   }catch(e){}
 }
-function clockSound(beat){
-  const a=audioReady();if(!a)return;try{const t=a.currentTime,f=beat%2?760:1250;sfxNoiseHit(a,t,.027,.30,f,'bandpass',2);sfxTone(a,t,f,f*.55,.075,.095,'triangle');}catch(e){}
-}
+const clockAudio=new Audio('./clock.mp3');clockAudio.preload='auto';clockAudio.loop=true;
+let clockPlaying=false;
+function clockSound(){if(clockPlaying)return;clockPlaying=true;clockAudio.currentTime=0;clockAudio.play().catch(()=>{});}
+function stopClockSound(){clockPlaying=false;clockAudio.pause();clockAudio.currentTime=0;}
 const payoutAudioHigh=new Audio('./payout-high.mp3'),payoutAudioLow=new Audio('./payout-low.mp3');
 payoutAudioHigh.preload=payoutAudioLow.preload='auto';
 let payoutPlaying=null;
@@ -246,9 +247,9 @@ function ballSound(count){
 }
 function preparePayoutAudio(){
   // Unlock both media elements during the user's start gesture on mobile.
-  for(const sound of [payoutAudioHigh,payoutAudioLow]){
+  for(const sound of [payoutAudioHigh,payoutAudioLow,clockAudio]){
     sound.muted=true;
-    sound.play().then(()=>{if(payoutPlaying!==sound){sound.pause();sound.currentTime=0;}sound.muted=false;}).catch(()=>{sound.muted=false;});
+    sound.play().then(()=>{if(payoutPlaying!==sound&&!(sound===clockAudio&&clockPlaying)){sound.pause();sound.currentTime=0;}sound.muted=false;}).catch(()=>{sound.muted=false;});
   }
 }
 function strike(e){if(state!=='play'||pending)return;pending=true;let token=roundToken,start=performance.now();show('hint',false);hitTime=start;sound();updateHud();let wait=motionEnabled?190:0;setTimeout(()=>{if(state!=='play'||token!==roundToken)return;let g=impactValue(e,start);lastImpact=g;hitSum+=g;pending=false;floating(g);for(let p of pins)if(Math.random()<.14)p.x=clamp(p.x+rand(-.018,.018),p.base-.055,p.base+.055);updateHud();if(hitSum-target>=51)eject()},wait)}
