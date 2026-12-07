@@ -116,7 +116,7 @@ function renderRank(){
 }
 function finishFeatures(){currentEntry={id:(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random()),score,at:Date.now(),registered:false};rankMessage='';saveFailed=false;$('nickname').value=storageGet('tofu.nickname.v1')||'';$('rankBtn').hidden=false;$('rankSummary').hidden=false;localize();}
 function localize(){audioLabel();document.documentElement.lang=language;document.title=tr('title');$('language').value=language;$('langLabel').textContent=tr('language');$('title').textContent=tr('title');canvas.setAttribute('aria-label',tr('accessibility'));$('resultLabel').textContent=tr('result');$('unit').textContent=tr('unit');$('share').textContent=tr('share');$('rankBtn').textContent=tr('rank');$('score').textContent=score+' '+tr('unit');$('action').textContent=tr(state==='ready'?'start':state==='done'?'retry':'cut');
- const stage=currentStage(performance.now());$('phase').textContent=tr(stage==='slice'?'slice':stage==='stack'?(cuts[0].length?'stack':'prepare2'):stage==='shred'?'shred':'preparation');$('hint').textContent=state==='ready'?tr('initial'):state==='reveal'?tr('reveal'):state==='done'?'':tr('guide');const f=fineText();$('fineness').textContent=f.value;$('comparison').textContent=f.comparison;renderRank();}
+ const stage=currentStage(performance.now());$('phase').textContent=tr(stage==='slice'?'slice':stage==='stack'?(cuts[0].length?'stack':'prepare2'):stage==='shred'?'shred':'preparation');$('hint').textContent=state==='ready'?tr('initial'):(state==='reveal'||state==='done')?'':tr('guide');const f=fineText();$('fineness').textContent=f.value;$('comparison').textContent=f.comparison;renderRank();}
 $('language').addEventListener('change',()=>{language=$('language').value;storageSet('tofu.language.v1',language);localize()});
 $('rankBtn').addEventListener('click',()=>{renderRank();$('rankDialog').showModal()});$('closeRank').addEventListener('click',()=>$('rankDialog').close());
 $('rankForm').addEventListener('submit',e=>{e.preventDefault();if(!currentEntry||currentEntry.registered)return;const name=$('nickname').value.trim().slice(0,20);if(!name)return;currentEntry.registered=true;rankRows.push({id:currentEntry.id,name,score:currentEntry.score,at:currentEntry.at});rankRows.sort((a,b)=>b.score-a.score||a.at-b.at);rankRows=rankRows.slice(0,50);saveFailed=!storageSet(rankKey,JSON.stringify(rankRows));storageSet('tofu.nickname.v1',name);rankMessage=getRank()?'registered':'outside';renderRank()});
@@ -141,7 +141,7 @@ function update(now){
   }
   if(state==='active'){
     const elapsed=now-started;
-    if(elapsed>=2*DURATION+TURN){state='reveal';revealAt=started+2*DURATION+TURN;$('action').disabled=true;$('phase').hidden=true;$('time').hidden=true;$('hint').textContent=tr('reveal');resultMusic();return}
+    if(elapsed>=2*DURATION+TURN){state='reveal';revealAt=started+2*DURATION+TURN;$('action').disabled=true;$('phase').hidden=true;$('time').hidden=true;$('hint').textContent='';resultMusic();return}
     if(elapsed<DURATION){
       progress=clamp(elapsed/DURATION,0,1);
       $('phase').textContent=tr('slice');
