@@ -23,7 +23,7 @@ function resistance(n){const extra=Math.max(0,n-1);return 450+125*extra+45*extra
 function sound(f=440,d=.12,type='sine',vol=.07){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(35,f*.7),ac.currentTime+d);g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function showFlash(s,c='#fff'){let f=$('flash');f.textContent=s;f.style.color=c;f.classList.add('on');clearTimeout(feedbackId);feedbackId=setTimeout(()=>f.classList.remove('on'),650)}function setKind(k){kind=k===undefined?(Math.random()<.48?0:1+Math.floor(Math.random()*3)):k;seed=Math.random()*85+1;if(crackMesh){gl.deleteBuffer(crackMesh.b);gl.deleteBuffer(crackMesh.i);crackMesh=null}if(crackRoot){gl.deleteBuffer(crackRoot.b);gl.deleteBuffer(crackRoot.i);crackRoot=null}if(kind===1){crackMesh=makeCrack(seed);if(gpu)crackRoot=crackedRoot(seed);}turn=kind===1?(Math.random()-.5)*.32:(Math.random()-.5)*.4;}
 function ui(){ $('speedlines').hidden=phase!=='bonus';$('matchlabel').textContent=(phase==='animals'||phase==='bonus')?'残り時間':'残り時間（停止中）';$('matchvalue').textContent=matchRemaining.toFixed(1)+'秒';$('matchbar').style.width=(100*matchRemaining/MATCH_SECONDS)+'%';$('matchbar').style.background=matchRemaining<10?'#ff775f':'#f7edbf';$('guide').hidden=phase==='title'||phase==='result'; $('round').textContent=question;$('score').textContent=score;$('lives').textContent='猶予 '+Math.max(0,3-errors);$('sliderow').style.visibility=phase==='animals'?'visible':'hidden';$('count').textContent=animals.length+'匹';$('swipebar').style.width=Math.min(100,swipe/need*100)+'%';$('yes').hidden=$('no').hidden=phase!=='select';$('rapid').hidden=phase!=='bonus';$('timerlabel').textContent=phase==='bonus'?'ボーナス':'制限時間';$('timebar').style.background=phase==='bonus'?'#f3ba3f':remaining<2?'#f16b53':'#f5d376';$('timebar').style.width=Math.max(0,Math.min(100,(phase==='bonus'?bonus/6:remaining/limit)*100))+'%';$('timevalue').textContent=(phase==='bonus'?bonus:remaining).toFixed(1);let hints={lifting:'収穫中…',animals:'画面を何度もスライドして追い払え！',select:'カブを左右にスライドして仕分け',bonus:'何度もスライドして引き抜け！',feedback:'',title:'',result:''};$('hint').textContent=hints[phase]||'';$('bottom').hidden=phase==='title'||phase==='result';$('hud').hidden=phase==='title'||phase==='result';}
-function title(){rootX=rootXTarget=0;phase='title';pauseMatchClock();stopAmbience();stopOneShots();roosterPending=false;daylight=dayTarget=0;rootY=rootTarget=-.48;silenceAnimals();animals=[];setKind(0);$('overlay').hidden=false;$('panel').innerHTML='<h1>カブの出荷</h1><p>左スライド：出荷可能　右スライド：出荷不可<br>動物は連続スライドで追い払え！<br>ボーナス中はスライドで自動選別。<br>誤判定・時間切れは合わせて3回まで。</p><button id="start">スタート</button><button class="secondary" id="titlesound">音 '+(muted?'OFF':'ON')+'</button>';$('start').onclick=start;$('titlesound').onclick=()=>{toggleSound();$('titlesound').textContent='音 '+(muted?'OFF':'ON')};ui()}
+function title(){rootX=rootXTarget=0;phase='title';pauseMatchClock();stopAmbience();stopOneShots();roosterPending=false;daylight=dayTarget=0;rootY=rootTarget=-.48;silenceAnimals();animals=[];setKind(0);$('overlay').hidden=false;$('panel').innerHTML='<h1>カブ出荷</h1><p>左スライド：出荷可能　右スライド：出荷不可<br>動物は連続スライドで追い払え！<br>ボーナス中はスライドで自動選別。<br>誤判定・時間切れは合わせて3回まで。</p><button id="start">スタート</button><button class="secondary" id="titlesound">音 '+(muted?'OFF':'ON')+'</button>';$('start').onclick=start;$('titlesound').onclick=()=>{toggleSound();$('titlesound').textContent='音 '+(muted?'OFF':'ON')};ui()}
 function toggleSound(){muted=!muted;$('sound').textContent='音 '+(muted?'OFF':'ON');if(muted){silenceAnimals();stopAmbience();stopOneShots();roosterPending=false}else{loadAnimalAudio();syncAmbience();sound(520,.08);animals.forEach(a=>a.nextCall=now)}}$('sound').onclick=toggleSound;
 function start(){stopAmbience();stopOneShots();daylight=dayTarget=0;roosterPending=!muted;loadAnimalAudio();silenceAnimals();matchRemaining=MATCH_SECONDS;matchStartedAt=null;question=1;score=errors=0;depart=[];dust=[];$('overlay').hidden=true;sound(590,.14);next();syncAmbience()}
 function next(){rootX=rootXTarget=0;phase='lifting';stageAt=now;silenceAnimals();animals=[];swipe=0;need=1;arrivalsLeft=0;arrivalAt=Infinity;arrivalIndex=0;rootY=-.48;limit=Math.max(3,12-(question-1)*.52);remaining=limit;setKind();rootTarget=1.12;harvestSound();for(let i=0;i<23;i++){let a=Math.random()*TAU;dust.push({x:Math.cos(a)*.6,y:.05,z:Math.sin(a)*.6,dx:Math.cos(a)*(.5+Math.random()),dz:Math.sin(a)*(.5+Math.random()),dy:.9+Math.random()*1.5,s:.025+Math.random()*.035,t:now})}ui()}
@@ -53,7 +53,7 @@ function addSwipe(dist){if(phase!=='animals')return;if(!updateMatchClock()){resu
 function judge(yes,timeout=false){if(phase!=='select'&&!(timeout&&phase==='animals'))return;if(!updateMatchClock()){result();return}pauseMatchClock();let correct=!timeout&&yes===(kind===0);if(correct){score++;sound(780,.13,'sine');showFlash('正解！','#b9f490')}else{errors++;changeDay();sound(150,.25,'sawtooth',.035);let reason=timeout?'時間切れ':kind===0?'正常なカブ':kind===1?'裂球':kind===2?'虫食い':'奇形';showFlash((timeout?'時間切れ！':'不正解！')+' '+(timeout?'':reason),'#ffb19c')}silenceAnimals();animals=[];if(errors>3){result();return}phase='feedback';stageAt=now;rootTarget=1.25;rootXTarget=timeout?0:yes?-6:6;ui()}
 function rapid(){if(phase!=='bonus'||bonus<=0)return;if(!updateMatchClock()){result();return;}score++;question++;harvestSound();setKind();rootY=-.32;rootTarget=1.12;showFlash('+1','#ffdc65');ui()}
 function result(){rootX=rootXTarget=0;phase='result';pauseMatchClock();stopAmbience();stopOneShots();roosterPending=false;silenceAnimals();animals=[];rootTarget=-.48;$('overlay').hidden=false;let best=0;try{best=Math.max(score,Number(localStorage.getItem('kabu_60s_best')||0));localStorage.setItem('kabu_60s_best',best)}catch(e){best=score}$('panel').innerHTML='<h1 style="font-size:38px">出荷終了</h1><div class="big">'+score+'<span style="font-size:20px"> 個</span></div><p>正しく選別したカブ<br>最高記録：'+best+'個</p><button id="again">もう一度</button><button class="x" id="share">Xにポスト</button><button class="secondary" id="home">タイトルへ戻る</button>';$('again').onclick=start;$('home').onclick=title;$('share').onclick=share;ui()}
-async function share(){let txt='カブの出荷で '+score+' 個の選別に成功！ #カブの出荷';let c=document.createElement('canvas');c.width=800;c.height=450;let x=c.getContext('2d');x.fillStyle='#243d27';x.fillRect(0,0,800,450);x.fillStyle='#f2e6c5';x.textAlign='center';x.font='bold 48px sans-serif';x.fillText('カブの出荷',400,105);x.font='bold 105px sans-serif';x.fillText(score+' 個',400,260);x.font='28px sans-serif';x.fillText('正しく選別したカブ',400,325);let b=await new Promise(r=>c.toBlob(r,'image/png'));let f=new File([b],'kabu-result.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({text:txt,files:[f]});return}catch(e){if(e.name==='AbortError')return}}let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(txt),'_blank','noopener');}
+async function share(){let txt='カブ出荷で '+score+' 個の選別に成功！ #カブ出荷';let c=document.createElement('canvas');c.width=800;c.height=450;let x=c.getContext('2d');x.fillStyle='#243d27';x.fillRect(0,0,800,450);x.fillStyle='#f2e6c5';x.textAlign='center';x.font='bold 48px sans-serif';x.fillText('カブ出荷',400,105);x.font='bold 105px sans-serif';x.fillText(score+' 個',400,260);x.font='28px sans-serif';x.fillText('正しく選別したカブ',400,325);let b=await new Promise(r=>c.toBlob(r,'image/png'));let f=new File([b],'kabu-result.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({text:txt,files:[f]});return}catch(e){if(e.name==='AbortError')return}}let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(txt),'_blank','noopener');}
 let pointer=null;
  const swipeScale=()=>390/Math.max(320,Math.min(780,canvas.clientWidth));
  function clearDirection(){ $('yes').classList.remove('active');$('no').classList.remove('active'); }
@@ -98,5 +98,47 @@ let pointer=null;
    if(e.repeat)return;
    if(phase==='select'){if(e.key==='ArrowLeft')judge(true);if(e.key==='ArrowRight')judge(false)}
  });
-function loop(ms){let dt=Math.min(1,(ms-last)/1000);last=ms;now+=dt;daylight+=Math.sign(dayTarget-daylight)*Math.min(Math.abs(dayTarget-daylight),dt/DAY_FADE);if((phase==='animals'||phase==='bonus')&&!updateMatchClock()){result();}const shakeTarget=phase==='animals'&&now-lastAnimalSwipe<.09?1:0;animalShake+=(shakeTarget-animalShake)*Math.min(1,dt*(shakeTarget?24:16));if(animalShake<.001)animalShake=0;rootY+=(rootTarget-rootY)*Math.min(1,dt*10);rootX+=(rootXTarget-rootX)*Math.min(1,dt*18);if(phase==='lifting'&&now-stageAt>.24){rootY=rootTarget;beginSelection()}if(phase==='select'||phase==='animals'){remaining=Math.max(0,remaining-dt);if(remaining<=0)judge(false,true);else{if(now>=arrivalAt)arrive();tickAnimalAudio();ui()}}if(phase==='feedback'&&now-stageAt>.23){question++;next()}if(phase==='bonus'){bonus=Math.max(0,bonus-dt);if(bonus<=0){pauseMatchClock();if(question===bonusStart){phase='select';ui()}else next()}else ui()}if(phase==='title')turn= Math.sin(now*.5)*.35;else if(phase==='lifting'||phase==='feedback')ui();render(now);requestAnimationFrame(loop)}title();requestAnimationFrame(loop);
+function loop(ms){let dt=Math.min(1,(ms-last)/1000);last=ms;now+=dt;daylight+=Math.sign(dayTarget-daylight)*Math.min(Math.abs(dayTarget-daylight),dt/DAY_FADE);if((phase==='animals'||phase==='bonus')&&!updateMatchClock()){result();}const shakeTarget=phase==='animals'&&now-lastAnimalSwipe<.09?1:0;animalShake+=(shakeTarget-animalShake)*Math.min(1,dt*(shakeTarget?24:16));if(animalShake<.001)animalShake=0;rootY+=(rootTarget-rootY)*Math.min(1,dt*10);rootX+=(rootXTarget-rootX)*Math.min(1,dt*18);if(phase==='lifting'&&now-stageAt>.24){rootY=rootTarget;beginSelection()}if(phase==='select'||phase==='animals'){remaining=Math.max(0,remaining-dt);if(remaining<=0)judge(false,true);else{if(now>=arrivalAt)arrive();tickAnimalAudio();ui()}}if(phase==='feedback'&&now-stageAt>.23){question++;next()}if(phase==='bonus'){bonus=Math.max(0,bonus-dt);if(bonus<=0){pauseMatchClock();if(question===bonusStart){phase='select';ui()}else next()}else ui()}if(phase==='title')turn= Math.sin(now*.5)*.35;else if(phase==='lifting'||phase==='feedback')ui();render(now);requestAnimationFrame(loop)}
+function prepareGuide(){
+  const images=Array.from($('guide').querySelectorAll('img'));
+  // The 2D fallback uses these same root sprites in render2().
+  images.forEach((img,i)=>{img.src=visualData['root'+i+'_0']});
+  if(!gpu)return;
+  const textures=['rootPhoto','leafSurface'].map(key=>new Promise(resolve=>{
+    const im=visual[key];
+    if(im.complete){resolve();return;}
+    im.addEventListener('load',resolve,{once:true});
+    im.addEventListener('error',resolve,{once:true});
+  }));
+  Promise.all(textures).then(()=>requestAnimationFrame(()=>{
+    const saved={width:canvas.width,height:canvas.height,rootX,eye,VP,crackMesh,crackRoot};
+    let sampleCrack=null,sampleRoot=null;
+    try{
+      canvas.width=canvas.height=256;
+      gl.viewport(0,0,256,256);
+      gl.clearColor(0,0,0,0);
+      rootX=0;eye=[0,1.25,5.9];
+      VP=mul(perspective(.73,1,.1,70),look(eye,[0,.25,0]));
+      gl.uniformMatrix4fv(U.uVP,false,VP);
+      gl.uniform3fv(U.uEye,eye);
+      gl.uniform1f(U.uDay,0);
+      sampleCrack=makeCrack(12);sampleRoot=crackedRoot(12);
+      crackMesh=sampleCrack;crackRoot=sampleRoot;
+      images.forEach((img,i)=>{
+        gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+        lastMesh=null;
+        veggie(0,0,0,i,12);
+        img.src=canvas.toDataURL('image/png');
+      });
+    }catch(e){console.warn('選別見本の描画に失敗',e);}
+    finally{
+      for(const m of [sampleCrack,sampleRoot])if(m){gl.deleteBuffer(m.b);gl.deleteBuffer(m.i);}
+      crackMesh=saved.crackMesh;crackRoot=saved.crackRoot;rootX=saved.rootX;
+      eye=saved.eye;VP=saved.VP;lastMesh=null;
+      canvas.width=saved.width;canvas.height=saved.height;
+      render(now);
+    }
+  }));
+}
+title();prepareGuide();requestAnimationFrame(loop);
 </script></body></html>
