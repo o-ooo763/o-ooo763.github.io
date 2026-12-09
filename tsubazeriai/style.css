@@ -53,37 +53,6 @@ html,body {
   font-weight: bold;
 }
 
-#meter {
-  height: 11px;
-  background: #551a16;
-  border: 1px solid #c4ae84;
-  position: relative;
-  margin: 12px 0 6px;
-  box-shadow: 0 1px 8px #0009;
-}
-
-#fill {
-  height: 100%;
-  background: linear-gradient(90deg,#baa66a,#f5e1b6);
-  width: 50%;
-  transition: width .08s linear;
-}
-
-#mid {
-  position: absolute;
-  left: 50%;
-  top: -4px;
-  bottom: -4px;
-  width: 1px;
-  background: #fff9;
-}
-
-#sub {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-}
-
 #hint {
   position: absolute;
   bottom: max(36px,calc(env(safe-area-inset-bottom) + 20px));
