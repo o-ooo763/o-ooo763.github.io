@@ -192,8 +192,6 @@ function enterMusou(bonus) {
   pauseGrind();
   $('assistNotice').classList.remove('on');
   $('musouNotice').classList.add('on');
-  $('sub').style.visibility = 'hidden';
-  $('mid').style.visibility = 'hidden';
   setHint(false, true);
   musouDebris.length = 0;
   musouTargets = Array.from({length: assistCount}, (_, i) => newMusouTarget(i));
@@ -367,8 +365,6 @@ function startRound() {
   slashFx.length = 0;
   $('assistNotice').classList.remove('on');
   $('musouNotice').classList.remove('on');
-  $('sub').style.visibility = 'visible';
-  $('mid').style.visibility = 'visible';
   setHint(true, false);
   elapsed = 0;
   dir = 0;
