@@ -1,0 +1,404 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #151714 url(assets/background.jpg) center center/cover no-repeat;
+  color: #f5eee2;
+  font-family: system-ui,sans-serif;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+#scene,#fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#fx {
+  pointer-events: none;
+}
+
+#vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 43%,transparent 30%,#08080670 100%);
+  pointer-events: none;
+}
+
+#hud {
+  position: absolute;
+  top: max(16px,env(safe-area-inset-top));
+  left: 5%;
+  right: 5%;
+  display: none;
+  pointer-events: none;
+  text-shadow: 0 2px 4px black;
+}
+
+#top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: serif;
+  font-size: clamp(19px,4vw,28px);
+  font-weight: bold;
+}
+
+#meter {
+  height: 11px;
+  background: #551a16;
+  border: 1px solid #c4ae84;
+  position: relative;
+  margin: 12px 0 6px;
+  box-shadow: 0 1px 8px #0009;
+}
+
+#fill {
+  height: 100%;
+  background: linear-gradient(90deg,#baa66a,#f5e1b6);
+  width: 50%;
+  transition: width .08s linear;
+}
+
+#mid {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  background: #fff9;
+}
+
+#sub {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+#hint {
+  position: absolute;
+  bottom: max(36px,calc(env(safe-area-inset-bottom) + 20px));
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 2px 5px black;
+  display: none;
+}
+
+#hint b {
+  font-size: clamp(21px,5vw,32px);
+  font-family: serif;
+  letter-spacing: .15em;
+}
+
+#hint small {
+  display: block;
+  margin-top: 8px;
+  color: #e0d9c8;
+}
+
+#arrows {
+  font-size: 34px;
+  letter-spacing: 15px;
+  color: #e7cfa0;
+}
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 28px;
+  background: linear-gradient(0deg,#080a09ce,#10110f29 72%);
+  text-align: center;
+}
+
+#overlay.result-loss {
+  justify-content: flex-start;
+  padding-top: clamp(34px,7vh,82px);
+  background: linear-gradient(180deg,#070706c6,#08080666 36%,#08080614 58%,#0808068a 100%);
+}
+
+#overlay h1 {
+  font-family: 'Yu Mincho','Hiragino Mincho ProN',serif;
+  font-size: clamp(44px,11vw,100px);
+  letter-spacing: .12em;
+  margin: 0 0 8px;
+  text-shadow: 0 4px 18px #000,0 1px 1px #33231d;
+  font-weight: 900;
+}
+
+#overlay p {
+  margin: 10px 0 28px;
+  text-shadow: 0 2px 8px black;
+  line-height: 1.75;
+  font-size: 15px;
+}
+
+#overlay.result-loss p {
+  margin-bottom: 14px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  color: #f5e7cf;
+  background: #231c17e6;
+  border: 1px solid #b89c65;
+  border-radius: 4px;
+  padding: 14px 28px;
+  min-width: 180px;
+  box-shadow: 0 4px 15px #0006;
+}
+
+button: active {
+  transform: scale(.97);
+}
+
+#sound {
+  position: absolute;
+  bottom: max(14px,env(safe-area-inset-bottom));
+  right: 12px;
+  min-width: 0;
+  padding: 8px 11px;
+  font-size: 12px;
+  z-index: 5;
+}
+
+#flash {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-family: serif;
+  font-size: clamp(50px,15vw,105px);
+  font-weight: bold;
+  letter-spacing: .15em;
+  text-shadow: 0 2px 12px #000;
+  color: #f6dfaa;
+  opacity: 0;
+}
+
+#resultbtns {
+  display: none;
+  gap: 10px;
+  flex-direction: column;
+  margin-top: 10px;
+}
+
+#error {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: #171613;
+  place-items: center;
+  text-align: center;
+  padding: 25px;
+  z-index: 10;
+}
+
+@media (max-height:520px) {
+  #overlay.result-loss {
+    padding: 12px;
+    gap: 4px;
+  }
+
+  #overlay.result-loss h1 {
+    font-size: clamp(28px,7vh,48px);
+    margin: 0;
+  }
+
+  #overlay.result-loss p {
+    margin: 0 0 4px;
+    font-size: 12px;
+  }
+
+  #overlay.result-loss button {
+    min-width: 0;
+    padding: 7px 15px;
+    font-size: 13px;
+  }
+
+  #overlay.result-loss #resultbtns {
+    flex-direction: row;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+}
+
+#timebox {
+  margin: 7px auto 0;
+  text-align: center;
+  font-size: clamp(20px,5vw,30px);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+}
+
+#timebox.urgent {
+  color: #ff8170;
+}
+
+#assistNotice {
+  position: absolute;
+  top: clamp(135px,21%,180px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+  font: bold clamp(27px,7vw,48px) serif;
+  letter-spacing: .14em;
+  color: #ffdc8a;
+  text-shadow: 0 2px 8px #000,0 0 15px #a14600;
+  opacity: 0;
+  transition: opacity .85s ease-out;
+}
+
+#assistNotice small {
+  display: block;
+  font: 600 13px system-ui;
+  letter-spacing: .08em;
+  margin-top: 4px;
+}
+
+#assistNotice.on {
+  opacity: 1;
+  transition: opacity .12s ease-in;
+}
+
+#musouNotice {
+  position: absolute;
+  top: clamp(156px,22%,190px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+  font: 900 clamp(26px,7vw,50px) 'FOT-古今江戸','Yu Mincho','Hiragino Mincho ProN',serif;
+  letter-spacing: .12em;
+  color: #ffd766;
+  text-shadow: 0 2px 7px #000,0 0 16px #7a0000;
+  opacity: 0;
+  transition: opacity .5s ease-out;
+}
+
+#musouNotice.on {
+  opacity: 1;
+}
+
+#rankDialog {
+  box-sizing: border-box;
+  width: min(94vw,440px);
+  max-height: 85dvh;
+  overflow: auto;
+  touch-action: pan-y;
+  color: #f5eee2;
+  background: #1c1a16;
+  border: 1px solid #b89c65;
+  border-radius: 8px;
+  padding: 18px;
+  text-align: left;
+  box-shadow: 0 10px 40px #000a;
+}
+
+#rankDialog::backdrop {
+  background: #000b;
+}
+
+#rankDialog h2 {
+  font: 700 26px serif;
+  text-align: center;
+  margin: 0 0 8px;
+}
+
+#rankDialog p {
+  font-size: 13px;
+  margin: 8px 0;
+  color: #dacdb5;
+}
+
+#rankDialog form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+#rankDialog form[hidden] {
+  display: none;
+}
+
+#rankDialog input {
+  width: 100%;
+  min-width: 0;
+  background: #353029;
+  color: white;
+  border: 1px solid #b89c65;
+  border-radius: 4px;
+  padding: 10px;
+  font: 16px system-ui;
+  touch-action: manipulation;
+}
+
+#rankDialog button {
+  min-width: 0;
+  padding: 9px 12px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+#rankDialog ol {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  max-height: 40dvh;
+  overflow: auto;
+  touch-action: pan-y;
+}
+
+#rankDialog li {
+  display: grid;
+  grid-template-columns: 2.6em minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 3px;
+  border-bottom: 1px solid #7c694b55;
+  font-size: 14px;
+}
+
+#rankDialog li span:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+
+#rankDialog li.empty {
+  display: block;
+  text-align: center;
+  overflow-wrap: normal;
+}
+
+#rankDialog li.current {
+  color: #ffdc8a;
+  background: #b89c6520;
+}
+
+#rankDialog .close {
+  display: block;
+  margin: 12px auto 0;
+  width: 100%;
+}
+
+#resultbtns #rankButton {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
