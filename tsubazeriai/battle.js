@@ -154,7 +154,20 @@ function drawMusouSlash(s, f) {
   }
   ctx.restore();
 }
-const musouPoses = [{h: [-.50, 1.12, .18], d: [.30, .95, -.02]}, {h: [.50, 1.12, .18], d: [-.30, .95, -.02]}, {h: [-.58, 1.46, .18], d: [.99, .10, 0]}, {h: [.58, 1.46, .18], d: [-.99, .10, 0]}, {h: [-.48, 1.80, .20], d: [.76, -.65, 0]}, {h: [.48, 1.80, .20], d: [-.76, -.65, 0]}, {h: [-.18, 1.06, .18], d: [0, .99, -.02]}, {h: [.18, 1.86, .20], d: [0, -.99, 0]}, {h: [-.58, 1.26, .18], d: [.62, .78, 0]}, {h: [.58, 1.26, .18], d: [-.62, .78, 0]}, {h: [-.30, 1.72, .20], d: [.92, -.38, 0]}, {h: [.30, 1.72, .20], d: [-.92, -.38, 0]}];
+const musouPoses = [
+  {h: [-.50, 1.12, .18], d: [.30, .95, -.02]},
+  {h: [.50, 1.12, .18], d: [-.30, .95, -.02]},
+  {h: [-.58, 1.46, .18], d: [.99, .10, 0]},
+  {h: [.58, 1.46, .18], d: [-.99, .10, 0]},
+  {h: [-.48, 1.80, .20], d: [.76, -.65, 0]},
+  {h: [.48, 1.80, .20], d: [-.76, -.65, 0]},
+  {h: [-.18, 1.06, .18], d: [0, .99, -.02]},
+  {h: [.18, 1.86, .20], d: [0, -.99, 0]},
+  {h: [-.58, 1.26, .18], d: [.62, .78, 0]},
+  {h: [.58, 1.26, .18], d: [-.62, .78, 0]},
+  {h: [-.30, 1.72, .20], d: [.92, -.38, 0]},
+  {h: [.30, 1.72, .20], d: [-.92, -.38, 0]}
+];
 function newMusouTarget(i, refresh = false) {
   const live = (typeof musouTargets !== 'undefined' && Array.isArray(musouTargets)) ? musouTargets.filter(t => t && !t.broken): [];
   let best = null, bestScore = -1;
@@ -345,7 +358,13 @@ function startRound() {
   swipes = 0;
   required = Math.min(30, 9 + wins * 2);
   roundLimit = Math.max(7, 13 - wins * .6);
-  assistCount = wins === 2 ? 1: ((wins >= 4 || (wins === 3 && Math.random() < .45)) ? 1 + Math.floor(Math.random() * 10): 0);
+  if (wins === 2) {
+    assistCount = 1;
+  } else if (wins >= 4 || (wins === 3 && Math.random() < .45)) {
+    assistCount = 1 + Math.floor(Math.random() * 10);
+  } else {
+    assistCount = 0;
+  }
   assistAt = assistCount ? roundLimit * (.08 + Math.random() * .14): Infinity;
   assistStart = -1;
   assistJoined = false;
@@ -374,7 +393,12 @@ function startRound() {
   active = false;
   lastHit = -10;
   enemyIndex = wins % 4;
-  enemyColor = [[.23, .055, .035], [.10, .19, .17], [.16, .13, .25], [.35, .24, .10]][enemyIndex];
+  enemyColor = [
+    [.23, .055, .035],
+    [.10, .19, .17],
+    [.16, .13, .25],
+    [.35, .24, .10]
+  ][enemyIndex];
   updateHud();
   lastOutcome = '';
   playImpactCue();
@@ -491,8 +515,32 @@ let shareFile = null, shareImageUrl = '', shareVersion = 0;
 let shareMessage = '';
 const shareDialog = document.createElement('dialog');
 shareDialog.id = 'shareDialog';
-shareDialog.style.cssText = 'width:min(92vw,440px);max-height:85dvh;overflow:auto;touch-action:pan-y;background:#1c1a16;color:#f5eee2;border:1px solid #b89c65;border-radius:8px;padding:18px;text-align:center';
-shareDialog.innerHTML = '<h2>画像付きでポスト</h2><p>画像と投稿文を保存・コピーして、Xの投稿画面に貼り付けてください。</p><img alt="鍔迫り合いのリザルト" style="display:block;max-width:100%;max-height:28vh;margin:0 auto 12px"><div style="display:grid;gap:8px"><a id="saveShareImage" download="tsubazeriai-result.png" style="color:#f5e7cf;border:1px solid #b89c65;padding:12px;border-radius:4px">画像を保存</a><button id="copyShareImage">画像をコピー</button><button id="copyShareText">投稿文をコピー</button><textarea id="shareText" readonly rows="4" style="width:100%;font:14px system-ui;touch-action:manipulation"></textarea><a href="https://x.com/compose/post" target="_blank" rel="noopener noreferrer" style="color:#f5e7cf">Xを開く（画像を添付）</a><p id="shareStatus" role="status" style="margin:0;font-size:13px"></p><button id="closeShareDialog">閉じる</button></div>';
+shareDialog.style.cssText = [
+  'width:min(92vw,440px)',
+  'max-height:85dvh',
+  'overflow:auto',
+  'touch-action:pan-y',
+  'background:#1c1a16',
+  'color:#f5eee2',
+  'border:1px solid #b89c65',
+  'border-radius:8px',
+  'padding:18px',
+  'text-align:center'
+].join(';');
+shareDialog.innerHTML = [
+  '<h2>画像付きでポスト</h2>',
+  '<p>画像と投稿文を保存・コピーして、Xの投稿画面に貼り付けてください。</p>',
+  '<img alt="鍔迫り合いのリザルト" style="display:block;max-width:100%;max-height:28vh;margin:0 auto 12px">',
+  '<div style="display:grid;gap:8px">',
+  '<a id="saveShareImage" download="tsubazeriai-result.png" style="color:#f5e7cf;border:1px solid #b89c65;padding:12px;border-radius:4px">画像を保存</a>',
+  '<button id="copyShareImage">画像をコピー</button>',
+  '<button id="copyShareText">投稿文をコピー</button>',
+  '<textarea id="shareText" readonly rows="4" style="width:100%;font:14px system-ui;touch-action:manipulation"></textarea>',
+  '<a href="https://x.com/compose/post" target="_blank" rel="noopener noreferrer" style="color:#f5e7cf">Xを開く（画像を添付）</a>',
+  '<p id="shareStatus" role="status" style="margin:0;font-size:13px"></p>',
+  '<button id="closeShareDialog">閉じる</button>',
+  '</div>'
+].join('');
 document.body.append(shareDialog);
 
 function resetShareImage() {
@@ -514,44 +562,44 @@ function captureShareImage() {
   const scale = Math.min(1080 / W, 1440 / H, 2);
   image.width = Math.max(1, Math.round(W * scale));
   image.height = Math.max(1, Math.round(H * scale));
-  const pen = image.getContext('2d');
-  if (!pen) {
+  const imageCtx = image.getContext('2d');
+  if (!imageCtx) {
     $('share').disabled = false;
     return;
   }
-  const w = image.width, h = image.height;
-  pen.fillStyle = '#151714';
-  pen.fillRect(0, 0, w, h);
+  const width = image.width, height = image.height;
+  imageCtx.fillStyle = '#151714';
+  imageCtx.fillRect(0, 0, width, height);
   if (shareBackground.complete && shareBackground.naturalWidth) {
-    const ratio = Math.max(w / shareBackground.naturalWidth, h / shareBackground.naturalHeight);
-    const bw = shareBackground.naturalWidth * ratio, bh = shareBackground.naturalHeight * ratio;
-    pen.drawImage(shareBackground, (w - bw) / 2, (h - bh) / 2, bw, bh);
+    const ratio = Math.max(width / shareBackground.naturalWidth, height / shareBackground.naturalHeight);
+    const backgroundWidth = shareBackground.naturalWidth * ratio, backgroundHeight = shareBackground.naturalHeight * ratio;
+    imageCtx.drawImage(shareBackground, (width - backgroundWidth) / 2, (height - backgroundHeight) / 2, backgroundWidth, backgroundHeight);
   }
   // WebGLの描画バッファが消える前に同じフレーム内で合成する。
-  pen.drawImage(canvas, 0, 0, w, h);
-  pen.drawImage(fx, 0, 0, w, h);
-  const shade = pen.createLinearGradient(0, 0, 0, h);
+  imageCtx.drawImage(canvas, 0, 0, width, height);
+  imageCtx.drawImage(fx, 0, 0, width, height);
+  const shade = imageCtx.createLinearGradient(0, 0, 0, height);
   shade.addColorStop(0, '#080806e8');
   shade.addColorStop(.43, '#08080640');
   shade.addColorStop(1, '#080806c0');
-  pen.fillStyle = shade;
-  pen.fillRect(0, 0, w, h);
-  const size = Math.min(w, h);
-  pen.textAlign = 'center';
-  pen.textBaseline = 'middle';
-  pen.shadowColor = '#000';
-  pen.shadowBlur = size * .025;
-  pen.fillStyle = '#e9d5aa';
-  pen.font = `bold ${Math.round(size * .056)}px serif`;
-  pen.fillText('鍔迫り合い', w / 2, h * .09, w * .92);
-  pen.fillStyle = '#fff2dc';
-  pen.font = `bold ${Math.round(size * .13)}px serif`;
-  pen.fillText(`${peopleCount} 人抜き`, w / 2, h * .20, w * .92);
-  pen.font = `${Math.round(size * .045)}px sans-serif`;
-  pen.fillText(`助太刀を切った人数：${assistKillsTotal}人`, w / 2, h * .31, w * .92);
+  imageCtx.fillStyle = shade;
+  imageCtx.fillRect(0, 0, width, height);
+  const size = Math.min(width, height);
+  imageCtx.textAlign = 'center';
+  imageCtx.textBaseline = 'middle';
+  imageCtx.shadowColor = '#000';
+  imageCtx.shadowBlur = size * .025;
+  imageCtx.fillStyle = '#e9d5aa';
+  imageCtx.font = `bold ${Math.round(size * .056)}px serif`;
+  imageCtx.fillText('鍔迫り合い', width / 2, height * .09, width * .92);
+  imageCtx.fillStyle = '#fff2dc';
+  imageCtx.font = `bold ${Math.round(size * .13)}px serif`;
+  imageCtx.fillText(`${peopleCount} 人抜き`, width / 2, height * .20, width * .92);
+  imageCtx.font = `${Math.round(size * .045)}px sans-serif`;
+  imageCtx.fillText(`助太刀を切った人数：${assistKillsTotal}人`, width / 2, height * .31, width * .92);
   if (url) {
-    pen.font = `${Math.round(size * .032)}px sans-serif`;
-    pen.fillText(url.split('://').pop(), w / 2, h * .94, w * .92);
+    imageCtx.font = `${Math.round(size * .032)}px sans-serif`;
+    imageCtx.fillText(url.split('://').pop(), width / 2, height * .94, width * .92);
   }
   image.toBlob(blob => {
     if (version !== shareVersion || mode !== 'result') return;
@@ -756,7 +804,8 @@ function updateGame(now, realDt) {
 }
 
 function animate(now) {
-  let realDt = Math.max(0, (now - t0) / 1000), dt = Math.min(.05, realDt);
+  const realDt = Math.max(0, (now - t0) / 1000);
+  const dt = Math.min(.05, realDt);
   t0 = now;
   phase += (['won', 'lost'].includes(mode) ? Math.min(.12, realDt): dt);
   let t = now / 1000;
@@ -773,7 +822,14 @@ function animate(now) {
   let aspect = W / H;
   let fov = aspect < .85 ? 1.03: .83;
   let resultDistance = Math.max(.48, 1.26 / (2 * Math.tan(fov / 2) * aspect));
-  let eye = resultLost ? [0, 1.55, .24 + resultDistance]: mode === 'musou' ? [0, 1.56, Math.max(1.36, .18 + 1.55 / (2 * Math.tan(fov / 2) * aspect))]: [sh + sway, 1.79 + sh, 1.05 - lost * .12];
+  let eye;
+  if (resultLost) {
+    eye = [0, 1.55, .24 + resultDistance];
+  } else if (mode === 'musou') {
+    eye = [0, 1.56, Math.max(1.36, .18 + 1.55 / (2 * Math.tan(fov / 2) * aspect))];
+  } else {
+    eye = [sh + sway, 1.79 + sh, 1.05 - lost * .12];
+  }
   vp = multiplyMatrices(perspectiveMatrix(fov, aspect, .045, 80), viewMatrix(eye, resultLost ? [0, 1.55, .24]: mode === 'musou' ? [0, 1.52, .18]: [0, 1.55, .09]));
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(U.VP, false, vp);
