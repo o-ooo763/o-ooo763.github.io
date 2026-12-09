@@ -537,7 +537,7 @@ function captureShareImage() {
   pen.fillText(`助太刀を切った人数：${assistKillsTotal}人`, w / 2, h * .31, w * .92);
   if (url) {
     pen.font = `${Math.round(size * .032)}px sans-serif`;
-    pen.fillText(url.replace(/^https?:\\/\\//, ''), w / 2, h * .94, w * .92);
+    pen.fillText(url.split('://').pop(), w / 2, h * .94, w * .92);
   }
   image.toBlob(blob => {
     if (version !== shareVersion || mode !== 'result') return;
