@@ -27,10 +27,7 @@ async function bootGame() {
   function seeded(k){let v=Math.sin(k*127.1+71.7)*43758.5453;return v-Math.floor(v)}
   function plant(base,seed,small=false){for(let i=0;i<(small?5:8);i++){let angle=i*2.399+seed*.2,sz=.68+seeded(i+seed)*.42,tilt=.55+seeded(i+seed*2)*.55;let b=mul(base,mul(rotY(angle),rotX(tilt)));draw(leaf,mul(b,scale(sz,sz,sz)),[.22+seeded(i)*.07,.43+seeded(i+3)*.12,.12],2,seed+i);rod(b,[0,-.04,0],[0,.43*sz,.17*sz],.033*sz,colors.stem);}}
   let crackMesh=null,crackRoot=null;function crackCenter(t,sd){return .235+.022*Math.sin(t*19+sd)+.01*Math.sin(t*43)}function crackedRoot(sd){return surface(112,76,(u,v)=>{let p=rootPoint(u,v),t=(v-.19)/.60;if(t<0||t>1)return p;let w=.008+.011*Math.sin(Math.PI*t),d=Math.abs(u-crackCenter(t,sd));let depth=.16*Math.max(0,1-d/(w*1.9))*Math.sin(t*Math.PI)**.45;return p.map((x,i)=>i===1?x:x*(1-depth));},true);}function makeCrack(seed){let v=[],ind=[];for(let j=0;j<=32;j++){let t=j/32,w=.19+t*.60,u=.235+.022*Math.sin(t*19+seed)+.01*Math.sin(t*43),width=(.008+.011*Math.sin(Math.PI*t))*(.65+.35*seeded(j+seed));for(let k of [-1,1]){let p=rootPoint(u+k*width,w).map((x,i)=>i===1?x:x*(.997-.07*Math.sin(Math.PI*t))),n=norm(p);v.push(...p,...n,k*.5+.5,t)}if(j<32){let a=j*2;ind.push(a,a+1,a+2,a+1,a+3,a+2)}}return mesh(v,ind)}
-  const MATCH_SECONDS=30;let matchRemaining=MATCH_SECONDS,matchStartedAt=null;
-  function updateMatchClock(){if(matchStartedAt!==null){const t=performance.now();matchRemaining=Math.max(0,matchRemaining-(t-matchStartedAt)/1000);matchStartedAt=t;}return matchRemaining>0;}
-  function pauseMatchClock(){updateMatchClock();matchStartedAt=null;}
-  let kind=0,seed=12,rootY=-.48,rootTarget=-.48,turn=0,animals=[],depart=[],dust=[],phase='title',question=1,score=0,errors=0,limit=12,remaining=12,swipe=0,need=1,bonus=0,bonusStart=0,now=0,last=performance.now(),stageAt=0,feedbackId=0,muted=false,ac;
+  let kind=0,seed=12,rootY=-.48,rootTarget=-.48,turn=0,animals=[],depart=[],dust=[],phase='title',question=1,score=0,errors=0,limit=12,remaining=0,swipe=0,need=1,bonus=0,bonusStart=0,now=0,last=performance.now(),stageAt=0,feedbackId=0,muted=false,ac;
   let arrivalsLeft=0,arrivalAt=Infinity,arrivalIndex=0;
   let daylight=0,dayTarget=0;const DAY_FADE=3;
   const dayMix=(a,b,c)=>daylight<=1?a+(b-a)*daylight:b+(c-b)*(daylight-1);
@@ -97,7 +94,7 @@ async function bootGame() {
   }
   function sound(f=440,d=.12,type='sine',vol=.07){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(35,f*.7),ac.currentTime+d);g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
   function showFlash(s,c='#fff'){let f=$('flash');f.textContent=s;f.style.color=c;f.classList.add('on');clearTimeout(feedbackId);feedbackId=setTimeout(()=>f.classList.remove('on'),650)}function setKind(k){kind=k===undefined?(Math.random()<.48?0:1+Math.floor(Math.random()*3)):k;seed=Math.random()*85+1;if(crackMesh){gl.deleteBuffer(crackMesh.b);gl.deleteBuffer(crackMesh.i);crackMesh=null}if(crackRoot){gl.deleteBuffer(crackRoot.b);gl.deleteBuffer(crackRoot.i);crackRoot=null}if(kind===1){crackMesh=makeCrack(seed);if(gpu)crackRoot=crackedRoot(seed);}turn=kind===1?(Math.random()-.5)*.32:(Math.random()-.5)*.4;}
-  function ui(){ $('speedlines').hidden=phase!=='bonus';$('matchlabel').textContent=(phase==='animals'||phase==='bonus')?'残り時間':'残り時間（停止中）';$('matchvalue').textContent=matchRemaining.toFixed(1)+'秒';$('matchbar').style.width=(100*matchRemaining/MATCH_SECONDS)+'%';$('matchbar').style.background=matchRemaining<10?'#ff775f':'#f7edbf';$('guide').hidden=phase==='title'||phase==='result'; $('round').textContent=question;$('score').textContent=score;$('lives').textContent='猶予 '+Math.max(0,3-errors);$('sliderow').style.visibility=phase==='animals'?'visible':'hidden';$('count').textContent=animals.length+'匹';$('swipebar').style.width=Math.min(100,swipe/need*100)+'%';$('yes').hidden=$('no').hidden=phase!=='select';$('rapid').hidden=phase!=='bonus';$('timerlabel').textContent=phase==='bonus'?'ボーナス':'制限時間';$('timebar').style.background=phase==='bonus'?'#f3ba3f':remaining<2?'#f16b53':'#f5d376';$('timebar').style.width=Math.max(0,Math.min(100,(phase==='bonus'?bonus/6:remaining/limit)*100))+'%';$('timevalue').textContent=(phase==='bonus'?bonus:remaining).toFixed(1);let hints={lifting:'収穫中…',animals:'画面を何度もスライドして追い払え！',select:'カブを左右にスライドして仕分け',bonus:'何度もスライドして引き抜け！',feedback:'',title:'',result:''};$('hint').textContent=hints[phase]||'';$('bottom').hidden=phase==='title'||phase==='result';$('hud').hidden=phase==='title'||phase==='result';}
+  function ui(){ $('speedlines').hidden=phase!=='bonus';$('guide').hidden=phase==='title'||phase==='result'; $('round').textContent=question;$('score').textContent=score;$('lives').textContent='猶予 '+Math.max(0,3-errors);$('sliderow').hidden=phase!=='animals';$('count').textContent=animals.length+'匹';$('swipebar').style.width=Math.min(100,swipe/need*100)+'%';$('yes').hidden=$('no').hidden=phase!=='select';$('rapid').hidden=phase!=='bonus';$('timerrow').hidden=phase!=='animals'&&phase!=='bonus';$('timerlabel').textContent=phase==='bonus'?'ボーナス':'追い払い猶予';$('timebar').style.background=phase==='bonus'?'#f3ba3f':remaining<2?'#f16b53':'#f5d376';$('timebar').style.width=Math.max(0,Math.min(100,(phase==='bonus'?bonus/6:remaining/limit)*100))+'%';$('timevalue').textContent=(phase==='bonus'?bonus:remaining).toFixed(1)+'秒';let hints={lifting:'収穫中…',animals:'画面を何度もスライドして追い払え！',select:'カブを左右にスライドして仕分け',bonus:'何度もスライドして引き抜け！',feedback:'',title:'',result:''};$('hint').textContent=hints[phase]||'';$('bottom').hidden=phase==='title'||phase==='result';$('hud').hidden=phase==='title'||phase==='result';}
   const MAX_STREAK_POINTS = 143;
   let fibCurrent = 1, fibNext = 1, cleanSelection = true;
   let animalsRepelled = 0;
@@ -120,7 +117,6 @@ async function bootGame() {
   function title() {
     rootX = rootXTarget = 0;
     phase = 'title';
-    pauseMatchClock();
     stopAmbience();
     stopOneShots();
     roosterPending = false;
@@ -131,7 +127,7 @@ async function bootGame() {
     setKind(0);
 
     $('overlay').hidden = false;
-    $('panel').innerHTML = '<h1>カブ出荷</h1><p>左スライド：出荷可能　右スライド：出荷不可<br>動物は連続スライドで追い払え！<br>ボーナス中はスライドで自動選別。<br>動物にかみつかれる前の連続正解で得点アップ！<br>誤判定・時間切れは合わせて3回まで。</p><button id="start">スタート</button><button class="secondary" id="rankTitleButton">ランキング</button><button class="secondary" id="titlesound">音 '+(muted?'OFF':'ON')+'</button>';
+    $('panel').innerHTML = '<h1>カブ出荷</h1><p>左スライド：出荷可能　右スライド：出荷不可<br>動物は連続スライドで追い払え！<br>ボーナス中はスライドで自動選別。<br>動物にかみつかれる前の連続正解で得点アップ！<br>選別ミス・追い払い失敗の合計3回で終了。</p><button id="start">スタート</button><button class="secondary" id="rankTitleButton">ランキング</button><button class="secondary" id="titlesound">音 '+(muted?'OFF':'ON')+'</button>';
     $('start').onclick = start;
     $('rankTitleButton').onclick = () => ranking.show(false);
     $('titlesound').onclick = () => {
@@ -148,8 +144,6 @@ async function bootGame() {
     roosterPending = !muted;
     loadAnimalAudio();
     silenceAnimals();
-    matchRemaining = MATCH_SECONDS;
-    matchStartedAt = null;
     question = 1;
     score = errors = 0;
     animalsRepelled = 0;
@@ -161,7 +155,7 @@ async function bootGame() {
     next();
     syncAmbience();
   }
-  function next(){cleanSelection=true;rootX=rootXTarget=0;phase='lifting';stageAt=now;silenceAnimals();animals=[];swipe=0;need=1;arrivalsLeft=0;arrivalAt=Infinity;arrivalIndex=0;rootY=-.48;limit=Math.max(3,12-(question-1)*.52);remaining=limit;setKind();rootTarget=1.12;harvestSound();for(let i=0;i<23;i++){let a=Math.random()*TAU;dust.push({x:Math.cos(a)*.6,y:.05,z:Math.sin(a)*.6,dx:Math.cos(a)*(.5+Math.random()),dz:Math.sin(a)*(.5+Math.random()),dy:.9+Math.random()*1.5,s:.025+Math.random()*.035,t:now})}ui()}
+  function next(){cleanSelection=true;rootX=rootXTarget=0;phase='lifting';stageAt=now;silenceAnimals();animals=[];swipe=0;need=1;arrivalsLeft=0;arrivalAt=Infinity;arrivalIndex=0;rootY=-.48;limit=Math.max(3,12-(question-1)*.52);remaining=0;setKind();rootTarget=1.12;harvestSound();for(let i=0;i<23;i++){let a=Math.random()*TAU;dust.push({x:Math.cos(a)*.6,y:.05,z:Math.sin(a)*.6,dx:Math.cos(a)*(.5+Math.random()),dz:Math.sin(a)*(.5+Math.random()),dy:.9+Math.random()*1.5,s:.025+Math.random()*.035,t:now})}ui()}
   function arrivalDelay(seconds) {
     return Math.max(.05, seconds - .3);
   }
@@ -169,7 +163,7 @@ async function bootGame() {
     phase='select';
     arrivalsLeft=question===3?1:question>=4?Math.min(10,question-1):0;
     arrivalIndex=0;
-    arrivalAt=arrivalsLeft?now+arrivalDelay(Math.min(1.1,limit*.18)):Infinity;
+    arrivalAt=arrivalsLeft?now+Math.max(.36,arrivalDelay(Math.min(1.1,limit*.18))):Infinity;
     ui();
   }
   function arrive(){
@@ -178,7 +172,7 @@ async function bootGame() {
     let slot=animals.filter(a=>a.type===type).length;
     let progress=swipe/need;
     const animal={type,slot,arrived:now,nextCall:now,voice:null};
-    if(animals.length===0)matchStartedAt=performance.now();
+    if(animals.length===0)remaining=limit;
     animals.push(animal);
     cleanSelection = false;
     resetStreak();
@@ -191,14 +185,13 @@ async function bootGame() {
   }
   function addSwipe(dist) {
     if (phase !== 'animals') return;
-    if (!updateMatchClock()) {
-      result();
+    if (remaining <= 0) {
+      judge(false, true);
       return;
     }
     swipe += dist;
     if (swipe < need) return;
 
-    pauseMatchClock();
     const count = animals.length;
     animalsRepelled += count;
     arrivalsLeft = 0;
@@ -212,7 +205,6 @@ async function bootGame() {
 
     if (count >= 5) {
       phase = 'bonus';
-      matchStartedAt = performance.now();
       bonus = 6;
       bonusDistance = 0;
       bonusStart = question;
@@ -225,12 +217,7 @@ async function bootGame() {
     ui();
   }
   function judge(yes, timeout = false) {
-    if (phase !== 'select' && !(timeout && phase === 'animals')) return;
-    if (!updateMatchClock()) {
-      result();
-      return;
-    }
-    pauseMatchClock();
+    if (timeout ? phase !== 'animals' : phase !== 'select') return;
     const correct = !timeout && yes === (kind === 0);
     if (correct) {
       const points = awardSelection(cleanSelection);
@@ -241,11 +228,13 @@ async function bootGame() {
       resetStreak();
       changeDay();
       sound(150, .25, 'sawtooth', .035);
-      const reason = timeout ? '時間切れ' : ['正常なカブ','裂球','虫食い','奇形'][kind];
-      showFlash((timeout ? '時間切れ！' : '不正解！') + ' ' + (timeout ? '' : reason), '#ffb19c');
+      const reason = timeout ? '追い払い失敗' : ['正常なカブ','裂球','虫食い','奇形'][kind];
+      showFlash((timeout ? '追い払い失敗！' : '不正解！') + ' ' + (timeout ? '' : reason), '#ffb19c');
     }
     silenceAnimals();
     animals = [];
+    arrivalsLeft = 0;
+    arrivalAt = Infinity;
     if (errors >= 3) {
       result();
       return;
@@ -258,10 +247,6 @@ async function bootGame() {
   }
   function rapid() {
     if (phase !== 'bonus' || bonus <= 0) return;
-    if (!updateMatchClock()) {
-      result();
-      return;
-    }
     awardSelection(false);
     cleanSelection = false;
     question++;
@@ -275,7 +260,6 @@ async function bootGame() {
   function result() {
     rootX = rootXTarget = 0;
     phase = 'result';
-    pauseMatchClock();
     stopAmbience();
     stopOneShots();
     roosterPending = false;
@@ -348,7 +332,6 @@ async function bootGame() {
     last = ms;
     now += dt;
     daylight += Math.sign(dayTarget - daylight) * Math.min(Math.abs(dayTarget - daylight), dt / DAY_FADE);
-    if ((phase === 'animals' || phase === 'bonus') && !updateMatchClock()) result();
 
     const shakeTarget = phase === 'animals' && now - lastAnimalSwipe < .09 ? 1 : 0;
     animalShake += (shakeTarget - animalShake) * Math.min(1, dt * (shakeTarget ? 24 : 16));
@@ -360,15 +343,14 @@ async function bootGame() {
       rootY = rootTarget;
       beginSelection();
     }
-    if (phase === 'select' || phase === 'animals') {
+    if (phase === 'animals') {
       remaining = Math.max(0, remaining - dt);
-      if (remaining <= 0) {
-        judge(false, true);
-      } else {
-        if (now >= arrivalAt) arrive();
-        tickAnimalAudio();
-        ui();
-      }
+      if (remaining <= 0) judge(false, true);
+    }
+    if (phase === 'select' || phase === 'animals') {
+      if (now >= arrivalAt) arrive();
+      tickAnimalAudio();
+      ui();
     }
     if (phase === 'feedback' && now - stageAt > .23) {
       question++;
@@ -377,8 +359,7 @@ async function bootGame() {
     if (phase === 'bonus') {
       bonus = Math.max(0, bonus - dt);
       if (bonus <= 0) {
-        pauseMatchClock();
-        if (question === bonusStart) {
+          if (question === bonusStart) {
           phase = 'select';
           ui();
         } else {

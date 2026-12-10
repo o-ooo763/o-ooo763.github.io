@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>カブ出荷</title>
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=23">
 <link rel="stylesheet" href="ranking.css?v=20">
 </head>
 <body>
@@ -95,23 +95,15 @@
 <span id="lives">猶予 3</span>
 <button id="sound">音 ON</button>
 </div>
-<div id="matchrow">
-<span id="matchlabel">残り時間</span>
-<div class="track">
-<div class="fill" id="matchbar">
-</div>
-</div>
-<span id="matchvalue">30.0秒</span>
-</div>
-<div id="timerrow">
-<span id="timerlabel">制限時間</span>
+<div id="timerrow" hidden>
+<span id="timerlabel">追い払い猶予</span>
 <div class="track">
 <div id="timebar" class="fill">
 </div>
 </div>
 <span id="timevalue">12.0</span>
 </div>
-<div id="sliderow">
+<div id="sliderow" hidden>
 <span>追い払い</span>
 <div class="track">
 <div id="swipebar" class="fill swipefill">
@@ -162,6 +154,6 @@
 <script defer src="ranking-config.js?v=18"></script>
 <script defer src="assets.js?v=18"></script>
 <script defer src="ranking.js?v=20"></script>
-<script defer src="game.js?v=22"></script>
+<script defer src="game.js?v=23"></script>
 </body>
 </html>

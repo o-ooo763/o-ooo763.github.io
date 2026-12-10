@@ -12,7 +12,7 @@ canvas{position:absolute;width:100%;height:100%;display:block;touch-action:none}
 .track{flex:1;height:12px;border:1px solid #fff9;border-radius:9px;background:#172016a8;overflow:hidden}
 .fill{height:100%;width:100%;background:#f5d376;transition:width .06s linear}
 .swipefill{background:#95e565;width:0}
-#sliderow{visibility:hidden}
+
 #bottom{position:absolute;bottom:max(13px,env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;pointer-events:none}
 #hint{display:inline-block;padding:7px 14px;background:#252419d9;border-radius:8px;font-size:15px;font-weight:700;min-height:32px;margin-bottom:9px;text-shadow:0 1px #000}
 #actions{display:flex;gap:10px;justify-content:center}
@@ -34,9 +34,7 @@ h1{font-family:serif;letter-spacing:.08em;margin:6px 0 18px;font-size:clamp(40px
 #panel .big{font-size:52px;font-weight:900;color:#f3dc9d}
 [hidden]{display:none!important}
 #fallback{position:absolute;inset:20% 10%;display:none;background:#282e23;padding:20px;z-index:10}
-#matchrow{display:flex;gap:7px;align-items:center;margin-top:7px;font-size:12px;font-weight:800;text-shadow:0 1px 3px #000}
-#matchbar{background:#f7edbf}
-#guide{position:absolute;right:8px;top:130px;z-index:2;width:clamp(72px,20%,112px);padding:5px;background:#202c20d9;border:1px solid #ffffff55;border-radius:8px;pointer-events:none;display:flex;flex-direction:column;gap:4px}
+#guide{position:absolute;right:8px;top:100px;z-index:2;width:clamp(72px,20%,112px);padding:5px;background:#202c20d9;border:1px solid #ffffff55;border-radius:8px;pointer-events:none;display:flex;flex-direction:column;gap:4px}
 #guide strong{font-size:11px;text-align:center;color:#f7e9ca}
 #guide figure{position:relative;margin:0;background:#111b13;border-radius:5px;overflow:hidden}
 #guide img{width:100%;height:clamp(36px,5.3vh,54px);display:block;object-fit:contain}
@@ -48,7 +46,7 @@ h1{font-family:serif;letter-spacing:.08em;margin:6px 0 18px;font-size:clamp(40px
 #hud{z-index:3}
 #bottom{z-index:3}
 #flash{z-index:3}
-@media(max-height:600px){#guide{top:112px;gap:2px}
+@media(max-height:600px){#guide{top:90px;gap:2px}
 #guide img{height:32px}
 #guide figcaption{line-height:13px}
 #guide .model{display:none}
@@ -60,7 +58,7 @@ h1{font-family:serif;letter-spacing:.08em;margin:6px 0 18px;font-size:clamp(40px
 #actions .bonuslabel{max-width:100%;background:#e3b44a;color:#302009;text-shadow:none}
 #actions .bonuslabel small{font-size:12px}
 #actions .direction.active{outline:2px solid white;transform:scale(1.04)}
-@media(max-width:480px){#guide{width:76px;top:128px}
+@media(max-width:480px){#guide{width:76px;top:100px}
 #guide img{height:34px}
 #guide figcaption{font-size:10px;line-height:14px}
 #guide .model{font-size:8px;line-height:11px}
