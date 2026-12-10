@@ -1,7 +1,7 @@
 'use strict';
 
 async function readAssetGroup(name, count) {
-  const files = Array.from({length: count}, (_, i) => 'assets/' + name + '-' + i + '.txt?v=17');
+  const files = Array.from({length: count}, (_, i) => `assets/${name}-${i}.txt?v=17`);
   const parts = await Promise.all(files.map(async file => {
     const response = await fetch(file);
     if (!response.ok) throw new Error(file + ': ' + response.status);

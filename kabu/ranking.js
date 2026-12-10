@@ -4,6 +4,9 @@ const ranking = (() => {
   const config = KABU_RANKING_CONFIG;
   const get = id => document.getElementById(id);
   const limit = 50;
+  const gameId = 'kabu';
+  const endpoint = config.url + '/rest/v1/game_scores';
+  const headers = {apikey: config.publishableKey};
   let dialog, entry, saved = false, sending = false, resultView = false;
   let requestNumber = 0;
   let returnFocus = null;
@@ -12,19 +15,18 @@ const ranking = (() => {
     return /^https:\/\/[^/]+\/?$/.test(config.url) && Boolean(config.publishableKey);
   }
 
-  const gameId = 'kabu';
   async function read(query) {
-    const response = await fetch(config.url + '/rest/v1/game_scores?' + query, {
-      headers: {apikey: config.publishableKey}, cache: 'no-store'
+    const response = await fetch(endpoint + '?' + query, {
+      headers, cache: 'no-store'
     });
     if (!response.ok) throw new Error('Ranking API: ' + response.status);
     return response.json();
   }
 
   async function submit(record, name) {
-    const response = await fetch(config.url + '/rest/v1/game_scores', {
+    const response = await fetch(endpoint, {
       method: 'POST',
-      headers: {apikey: config.publishableKey, 'Content-Type': 'application/json', Prefer: 'return=minimal'},
+      headers: {...headers, 'Content-Type': 'application/json', Prefer: 'return=minimal'},
       body: JSON.stringify({game_id: gameId, id: record.id, name, score: record.score})
     });
     if (response.status === 409) {
@@ -40,36 +42,50 @@ const ranking = (() => {
     dialog.hidden = true;
     dialog.innerHTML = `
       <section id="kabuRanking" role="dialog" aria-modal="true" aria-labelledby="rankHeading">
-      <h2 id="rankHeading">ランキング TOP 50</h2>
-      <p class="rank-description">全プレイヤー共通</p>
-      <p id="rankCurrent"></p>
-      <form id="rankForm" hidden>
-        <input id="rankName" aria-label="ニックネーム" placeholder="ニックネーム"
-          maxlength="20" autocomplete="nickname" required>
-        <button id="rankSubmit" type="submit">登録</button>
-      </form>
-      <p id="rankNotice" role="status"></p>
-      <ol id="rankList"></ol>
-      <button id="rankClose" type="button">閉じる</button>
+        <h2 id="rankHeading">ランキング TOP 50</h2>
+        <p class="rank-description">全プレイヤー共通</p>
+        <p id="rankCurrent"></p>
+        <form id="rankForm" hidden>
+          <input id="rankName" aria-label="ニックネーム" placeholder="ニックネーム"
+            maxlength="20" autocomplete="nickname" required>
+          <button id="rankSubmit" type="submit">登録</button>
+        </form>
+        <p id="rankNotice" role="status"></p>
+        <ol id="rankList"></ol>
+        <button id="rankClose" type="button">閉じる</button>
       </section>
     `;
     document.body.append(dialog);
     get('rankClose').addEventListener('click', close);
     get('rankForm').addEventListener('submit', register);
-    dialog.addEventListener('keydown', event => {
-      if (event.key === 'Escape') { event.preventDefault(); close(); }
-      if (event.key !== 'Tab') return;
-      const controls = [...dialog.querySelectorAll('button, input')].filter(el => !el.disabled && !el.closest('[hidden]'));
-      if (!controls.length) return;
-      const first = controls[0], last = controls[controls.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    });
+    dialog.addEventListener('keydown', handleKeys);
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', fitViewport);
       window.visualViewport.addEventListener('scroll', fitViewport);
     }
     window.addEventListener('resize', fitViewport);
+  }
+
+  function handleKeys(event) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+    }
+    if (event.key !== 'Tab') return;
+
+    const controls = [...dialog.querySelectorAll('button, input')]
+      .filter(element => !element.disabled && !element.closest('[hidden]'));
+    if (!controls.length) return;
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   function fitViewport() {

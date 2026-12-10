@@ -1,159 +1,159 @@
 <!doctype html>
 <html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>カブ出荷</title>
-<link rel="stylesheet" href="style.css?v=23">
-<link rel="stylesheet" href="ranking.css?v=20">
-</head>
-<body>
-<main id="game">
-<canvas id="view">
-</canvas>
-<div id="speedlines" hidden aria-hidden="true">
-<svg viewBox="0 0 100 100" preserveAspectRatio="none">
-<polygon points="104.69,50.36 149.94,49.64 149.93,51.66" fill="#fff2b3" opacity="0.84"/>
-<polygon points="101.21,54.54 157.77,58.30 157.55,60.79" fill="#fff" opacity="0.34"/>
-<polygon points="106.24,58.85 157.43,66.29 157.24,67.49" fill="#fff" opacity="0.73"/>
-<polygon points="92.28,60.50 146.67,73.46 146.42,74.48" fill="#fff" opacity="0.40"/>
-<polygon points="96.59,66.98 140.32,81.94 139.69,83.67" fill="#fff" opacity="0.86"/>
-<polygon points="88.35,66.74 131.88,84.78 131.19,86.38" fill="#fff2b3" opacity="0.55"/>
-<polygon points="85.74,70.47 145.64,103.45 144.49,105.46" fill="#fff" opacity="0.57"/>
-<polygon points="83.03,74.04 128.80,105.83 127.37,107.80" fill="#fff" opacity="0.45"/>
-<polygon points="78.56,73.01 133.61,115.84 132.11,117.70" fill="#fff" opacity="0.35"/>
-<polygon points="81.38,81.30 118.39,117.50 117.66,118.22" fill="#fff" opacity="0.53"/>
-<polygon points="86.43,91.69 111.26,118.94 110.10,119.95" fill="#fff2b3" opacity="0.67"/>
-<polygon points="76.03,87.88 108.77,133.30 106.69,134.73" fill="#fff" opacity="0.42"/>
-<polygon points="71.78,86.31 106.46,142.60 105.12,143.41" fill="#fff" opacity="0.53"/>
-<polygon points="67.16,84.63 97.46,144.55 96.46,145.05" fill="#fff" opacity="0.57"/>
-<polygon points="65.13,89.75 83.76,135.57 81.68,136.36" fill="#fff" opacity="0.66"/>
-<polygon points="60.59,89.41 79.82,157.28 77.97,157.78" fill="#fff2b3" opacity="0.39"/>
-<polygon points="60.70,104.92 69.00,144.01 67.67,144.27" fill="#fff" opacity="0.37"/>
-<polygon points="52.73,91.07 57.90,152.86 55.79,153.00" fill="#fff" opacity="0.62"/>
-<polygon points="50.29,91.47 51.34,157.05 50.15,157.06" fill="#fff" opacity="0.66"/>
-<polygon points="43.77,105.03 38.97,155.82 37.08,155.60" fill="#fff" opacity="0.41"/>
-<polygon points="39.48,104.10 31.90,144.93 31.21,144.80" fill="#fff2b3" opacity="0.61"/>
-<polygon points="36.26,102.06 23.00,155.45 21.46,155.04" fill="#fff" opacity="0.61"/>
-<polygon points="32.99,96.90 15.00,149.46 13.10,148.77" fill="#fff" opacity="0.44"/>
-<polygon points="33.74,83.37 9.50,134.97 8.05,134.27" fill="#fff" opacity="0.33"/>
-<polygon points="28.41,86.90 1.66,133.35 1.03,132.98" fill="#fff" opacity="0.53"/>
-<polygon points="28.64,80.23 -13.08,141.74 -15.41,140.09" fill="#fff2b3" opacity="0.61"/>
-<polygon points="15.69,90.65 -17.49,131.55 -19.05,130.23" fill="#fff" opacity="0.58"/>
-<polygon points="19.11,80.82 -12.60,113.82 -13.96,112.45" fill="#fff" opacity="0.69"/>
-<polygon points="10.85,84.74 -36.08,127.49 -37.17,126.26" fill="#fff" opacity="0.83"/>
-<polygon points="10.08,78.90 -38.85,115.29 -39.76,114.03" fill="#fff" opacity="0.48"/>
-<polygon points="9.41,74.55 -31.29,100.03 -32.06,98.76" fill="#fff2b3" opacity="0.66"/>
-<polygon points="9.92,69.42 -28.36,88.90 -29.10,87.39" fill="#fff" opacity="0.72"/>
-<polygon points="12.19,64.26 -48.26,87.90 -48.82,86.41" fill="#fff" opacity="0.77"/>
-<polygon points="5.90,61.16 -45.83,75.15 -46.26,73.46" fill="#fff" opacity="0.65"/>
-<polygon points="3.29,58.30 -45.70,67.99 -46.04,66.09" fill="#fff" opacity="0.59"/>
-<polygon points="1.01,55.30 -45.33,60.93 -45.47,59.71" fill="#fff2b3" opacity="0.64"/>
-<polygon points="5.55,49.08 -48.30,48.89 -48.27,47.04" fill="#fff" opacity="0.79"/>
-<polygon points="-6.45,44.10 -37.71,41.57 -37.56,40.12" fill="#fff" opacity="0.52"/>
-<polygon points="8.07,42.93 -52.74,33.80 -52.37,31.63" fill="#fff" opacity="0.68"/>
-<polygon points="5.49,39.21 -58.11,24.57 -57.75,23.09" fill="#fff" opacity="0.47"/>
-<polygon points="3.96,33.66 -40.00,18.54 -39.69,17.68" fill="#fff2b3" opacity="0.33"/>
-<polygon points="4.00,29.70 -30.95,14.87 -30.50,13.86" fill="#fff" opacity="0.47"/>
-<polygon points="4.21,22.49 -25.21,5.26 -24.82,4.60" fill="#fff" opacity="0.46"/>
-<polygon points="11.77,24.32 -45.52,-13.20 -44.62,-14.53" fill="#fff" opacity="0.69"/>
-<polygon points="7.61,14.39 -25.66,-12.32 -24.45,-13.76" fill="#fff" opacity="0.38"/>
-<polygon points="23.83,24.20 -23.04,-20.68 -21.71,-22.03" fill="#fff2b3" opacity="0.43"/>
-<polygon points="17.61,11.49 -12.67,-22.69 -10.86,-24.21" fill="#fff" opacity="0.36"/>
-<polygon points="17.19,3.92 -17.64,-43.41 -16.14,-44.48" fill="#fff" opacity="0.42"/>
-<polygon points="27.39,11.67 0.10,-33.19 1.32,-33.91" fill="#fff" opacity="0.52"/>
-<polygon points="35.17,16.31 4.31,-51.89 5.69,-52.50" fill="#fff" opacity="0.86"/>
-<polygon points="32.31,-2.20 16.11,-46.32 18.34,-47.08" fill="#fff2b3" opacity="0.40"/>
-<polygon points="39.62,12.66 25.51,-34.13 27.57,-34.70" fill="#fff" opacity="0.53"/>
-<polygon points="39.66,-3.74 28.13,-58.32 30.11,-58.70" fill="#fff" opacity="0.48"/>
-<polygon points="45.80,11.59 37.38,-53.82 39.90,-54.09" fill="#fff" opacity="0.67"/>
-<polygon points="49.46,10.63 47.30,-61.34 49.67,-61.37" fill="#fff" opacity="0.59"/>
-<polygon points="53.41,13.03 57.17,-40.09 59.46,-39.88" fill="#fff2b3" opacity="0.34"/>
-<polygon points="57.53,11.18 70.14,-56.41 71.10,-56.22" fill="#fff" opacity="0.37"/>
-<polygon points="64.93,-3.67 76.04,-48.18 78.40,-47.52" fill="#fff" opacity="0.69"/>
-<polygon points="67.25,5.43 89.67,-55.57 91.72,-54.77" fill="#fff" opacity="0.54"/>
-<polygon points="72.39,1.32 86.18,-30.29 87.42,-29.72" fill="#fff" opacity="0.38"/>
-<polygon points="74.53,9.32 106.69,-45.50 108.00,-44.72" fill="#fff2b3" opacity="0.56"/>
-<polygon points="78.06,10.13 103.41,-26.45 103.95,-26.07" fill="#fff" opacity="0.60"/>
-<polygon points="79.13,13.69 105.92,-21.01 107.20,-19.98" fill="#fff" opacity="0.62"/>
-<polygon points="86.69,11.91 118.77,-23.19 120.55,-21.47" fill="#fff" opacity="0.49"/>
-<polygon points="83.87,21.57 131.84,-19.59 132.72,-18.53" fill="#fff" opacity="0.64"/>
-<polygon points="82.95,26.85 143.77,-16.77 144.59,-15.60" fill="#fff2b3" opacity="0.81"/>
-<polygon points="89.19,27.65 134.61,1.13 135.15,2.07" fill="#fff" opacity="0.39"/>
-<polygon points="100.26,25.89 131.79,9.96 132.41,11.26" fill="#fff" opacity="0.58"/>
-<polygon points="84.15,37.20 151.36,11.05 151.98,12.71" fill="#fff" opacity="0.65"/>
-<polygon points="103.12,35.61 148.14,22.38 148.66,24.32" fill="#fff" opacity="0.44"/>
-<polygon points="98.17,41.25 161.94,28.43 162.37,30.82" fill="#fff2b3" opacity="0.77"/>
-<polygon points="101.79,45.40 159.66,39.06 159.87,41.46" fill="#fff" opacity="0.40"/>
-</svg>
-</div>
-<div id="hud" hidden>
-<div id="stats">
-<span>第 <b id="round">1</b> 問</span>
-<span>得点 <b id="score">0</b>
-</span>
-<span id="lives">猶予 3</span>
-<button id="sound">音 ON</button>
-</div>
-<div id="timerrow" hidden>
-<span id="timerlabel">追い払い猶予</span>
-<div class="track">
-<div id="timebar" class="fill">
-</div>
-</div>
-<span id="timevalue">12.0</span>
-</div>
-<div id="sliderow" hidden>
-<span>追い払い</span>
-<div class="track">
-<div id="swipebar" class="fill swipefill">
-</div>
-</div>
-<span id="count">0匹</span>
-</div>
-</div>
-<aside id="guide" hidden aria-label="選別見本">
-<strong>選別見本</strong>
-<figure>
-<img alt="正常のゲーム内見本">
-<figcaption class="ok">〇 正常</figcaption>
-</figure>
-<figure>
-<img alt="裂球のゲーム内見本">
-<figcaption class="bad">✕ 裂球</figcaption>
-</figure>
-<figure>
-<img alt="虫食いのゲーム内見本">
-<figcaption class="bad">✕ 虫食い</figcaption>
-</figure>
-<figure>
-<img alt="奇形のゲーム内見本">
-<figcaption class="bad">✕ 奇形</figcaption>
-</figure>
-</aside>
-<div id="flash">
-</div>
-<div id="bottom" hidden>
-<div id="hint">収穫中…</div>
-<div id="actions">
-<div class="direction" id="yes" hidden>← 〇<small>出荷可能</small>
-</div>
-<div class="direction bad" id="no" hidden>✕ →<small>出荷不可</small>
-</div>
-<div class="direction bonuslabel" id="rapid" hidden>↔ スライドで収穫！<small>指を離さず何度も往復できます</small>
-</div>
-</div>
-</div>
-<div id="overlay">
-<div id="panel">
-<p>読み込み中…</p>
-</div>
-</div>
-<div id="fallback">この端末ではWebGLを使用できません。WebGL対応のブラウザで開いてください。</div>
-</main>
-<script defer src="ranking-config.js?v=18"></script>
-<script defer src="assets.js?v=18"></script>
-<script defer src="ranking.js?v=20"></script>
-<script defer src="game.js?v=25"></script>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+    <title>カブ出荷</title>
+    <link rel="stylesheet" href="style.css?v=26">
+    <link rel="stylesheet" href="ranking.css?v=26">
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="view">
+      </canvas>
+      <div id="speedlines" hidden aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <polygon points="104.69,50.36 149.94,49.64 149.93,51.66" fill="#fff2b3" opacity="0.84"/>
+          <polygon points="101.21,54.54 157.77,58.30 157.55,60.79" fill="#fff" opacity="0.34"/>
+          <polygon points="106.24,58.85 157.43,66.29 157.24,67.49" fill="#fff" opacity="0.73"/>
+          <polygon points="92.28,60.50 146.67,73.46 146.42,74.48" fill="#fff" opacity="0.40"/>
+          <polygon points="96.59,66.98 140.32,81.94 139.69,83.67" fill="#fff" opacity="0.86"/>
+          <polygon points="88.35,66.74 131.88,84.78 131.19,86.38" fill="#fff2b3" opacity="0.55"/>
+          <polygon points="85.74,70.47 145.64,103.45 144.49,105.46" fill="#fff" opacity="0.57"/>
+          <polygon points="83.03,74.04 128.80,105.83 127.37,107.80" fill="#fff" opacity="0.45"/>
+          <polygon points="78.56,73.01 133.61,115.84 132.11,117.70" fill="#fff" opacity="0.35"/>
+          <polygon points="81.38,81.30 118.39,117.50 117.66,118.22" fill="#fff" opacity="0.53"/>
+          <polygon points="86.43,91.69 111.26,118.94 110.10,119.95" fill="#fff2b3" opacity="0.67"/>
+          <polygon points="76.03,87.88 108.77,133.30 106.69,134.73" fill="#fff" opacity="0.42"/>
+          <polygon points="71.78,86.31 106.46,142.60 105.12,143.41" fill="#fff" opacity="0.53"/>
+          <polygon points="67.16,84.63 97.46,144.55 96.46,145.05" fill="#fff" opacity="0.57"/>
+          <polygon points="65.13,89.75 83.76,135.57 81.68,136.36" fill="#fff" opacity="0.66"/>
+          <polygon points="60.59,89.41 79.82,157.28 77.97,157.78" fill="#fff2b3" opacity="0.39"/>
+          <polygon points="60.70,104.92 69.00,144.01 67.67,144.27" fill="#fff" opacity="0.37"/>
+          <polygon points="52.73,91.07 57.90,152.86 55.79,153.00" fill="#fff" opacity="0.62"/>
+          <polygon points="50.29,91.47 51.34,157.05 50.15,157.06" fill="#fff" opacity="0.66"/>
+          <polygon points="43.77,105.03 38.97,155.82 37.08,155.60" fill="#fff" opacity="0.41"/>
+          <polygon points="39.48,104.10 31.90,144.93 31.21,144.80" fill="#fff2b3" opacity="0.61"/>
+          <polygon points="36.26,102.06 23.00,155.45 21.46,155.04" fill="#fff" opacity="0.61"/>
+          <polygon points="32.99,96.90 15.00,149.46 13.10,148.77" fill="#fff" opacity="0.44"/>
+          <polygon points="33.74,83.37 9.50,134.97 8.05,134.27" fill="#fff" opacity="0.33"/>
+          <polygon points="28.41,86.90 1.66,133.35 1.03,132.98" fill="#fff" opacity="0.53"/>
+          <polygon points="28.64,80.23 -13.08,141.74 -15.41,140.09" fill="#fff2b3" opacity="0.61"/>
+          <polygon points="15.69,90.65 -17.49,131.55 -19.05,130.23" fill="#fff" opacity="0.58"/>
+          <polygon points="19.11,80.82 -12.60,113.82 -13.96,112.45" fill="#fff" opacity="0.69"/>
+          <polygon points="10.85,84.74 -36.08,127.49 -37.17,126.26" fill="#fff" opacity="0.83"/>
+          <polygon points="10.08,78.90 -38.85,115.29 -39.76,114.03" fill="#fff" opacity="0.48"/>
+          <polygon points="9.41,74.55 -31.29,100.03 -32.06,98.76" fill="#fff2b3" opacity="0.66"/>
+          <polygon points="9.92,69.42 -28.36,88.90 -29.10,87.39" fill="#fff" opacity="0.72"/>
+          <polygon points="12.19,64.26 -48.26,87.90 -48.82,86.41" fill="#fff" opacity="0.77"/>
+          <polygon points="5.90,61.16 -45.83,75.15 -46.26,73.46" fill="#fff" opacity="0.65"/>
+          <polygon points="3.29,58.30 -45.70,67.99 -46.04,66.09" fill="#fff" opacity="0.59"/>
+          <polygon points="1.01,55.30 -45.33,60.93 -45.47,59.71" fill="#fff2b3" opacity="0.64"/>
+          <polygon points="5.55,49.08 -48.30,48.89 -48.27,47.04" fill="#fff" opacity="0.79"/>
+          <polygon points="-6.45,44.10 -37.71,41.57 -37.56,40.12" fill="#fff" opacity="0.52"/>
+          <polygon points="8.07,42.93 -52.74,33.80 -52.37,31.63" fill="#fff" opacity="0.68"/>
+          <polygon points="5.49,39.21 -58.11,24.57 -57.75,23.09" fill="#fff" opacity="0.47"/>
+          <polygon points="3.96,33.66 -40.00,18.54 -39.69,17.68" fill="#fff2b3" opacity="0.33"/>
+          <polygon points="4.00,29.70 -30.95,14.87 -30.50,13.86" fill="#fff" opacity="0.47"/>
+          <polygon points="4.21,22.49 -25.21,5.26 -24.82,4.60" fill="#fff" opacity="0.46"/>
+          <polygon points="11.77,24.32 -45.52,-13.20 -44.62,-14.53" fill="#fff" opacity="0.69"/>
+          <polygon points="7.61,14.39 -25.66,-12.32 -24.45,-13.76" fill="#fff" opacity="0.38"/>
+          <polygon points="23.83,24.20 -23.04,-20.68 -21.71,-22.03" fill="#fff2b3" opacity="0.43"/>
+          <polygon points="17.61,11.49 -12.67,-22.69 -10.86,-24.21" fill="#fff" opacity="0.36"/>
+          <polygon points="17.19,3.92 -17.64,-43.41 -16.14,-44.48" fill="#fff" opacity="0.42"/>
+          <polygon points="27.39,11.67 0.10,-33.19 1.32,-33.91" fill="#fff" opacity="0.52"/>
+          <polygon points="35.17,16.31 4.31,-51.89 5.69,-52.50" fill="#fff" opacity="0.86"/>
+          <polygon points="32.31,-2.20 16.11,-46.32 18.34,-47.08" fill="#fff2b3" opacity="0.40"/>
+          <polygon points="39.62,12.66 25.51,-34.13 27.57,-34.70" fill="#fff" opacity="0.53"/>
+          <polygon points="39.66,-3.74 28.13,-58.32 30.11,-58.70" fill="#fff" opacity="0.48"/>
+          <polygon points="45.80,11.59 37.38,-53.82 39.90,-54.09" fill="#fff" opacity="0.67"/>
+          <polygon points="49.46,10.63 47.30,-61.34 49.67,-61.37" fill="#fff" opacity="0.59"/>
+          <polygon points="53.41,13.03 57.17,-40.09 59.46,-39.88" fill="#fff2b3" opacity="0.34"/>
+          <polygon points="57.53,11.18 70.14,-56.41 71.10,-56.22" fill="#fff" opacity="0.37"/>
+          <polygon points="64.93,-3.67 76.04,-48.18 78.40,-47.52" fill="#fff" opacity="0.69"/>
+          <polygon points="67.25,5.43 89.67,-55.57 91.72,-54.77" fill="#fff" opacity="0.54"/>
+          <polygon points="72.39,1.32 86.18,-30.29 87.42,-29.72" fill="#fff" opacity="0.38"/>
+          <polygon points="74.53,9.32 106.69,-45.50 108.00,-44.72" fill="#fff2b3" opacity="0.56"/>
+          <polygon points="78.06,10.13 103.41,-26.45 103.95,-26.07" fill="#fff" opacity="0.60"/>
+          <polygon points="79.13,13.69 105.92,-21.01 107.20,-19.98" fill="#fff" opacity="0.62"/>
+          <polygon points="86.69,11.91 118.77,-23.19 120.55,-21.47" fill="#fff" opacity="0.49"/>
+          <polygon points="83.87,21.57 131.84,-19.59 132.72,-18.53" fill="#fff" opacity="0.64"/>
+          <polygon points="82.95,26.85 143.77,-16.77 144.59,-15.60" fill="#fff2b3" opacity="0.81"/>
+          <polygon points="89.19,27.65 134.61,1.13 135.15,2.07" fill="#fff" opacity="0.39"/>
+          <polygon points="100.26,25.89 131.79,9.96 132.41,11.26" fill="#fff" opacity="0.58"/>
+          <polygon points="84.15,37.20 151.36,11.05 151.98,12.71" fill="#fff" opacity="0.65"/>
+          <polygon points="103.12,35.61 148.14,22.38 148.66,24.32" fill="#fff" opacity="0.44"/>
+          <polygon points="98.17,41.25 161.94,28.43 162.37,30.82" fill="#fff2b3" opacity="0.77"/>
+          <polygon points="101.79,45.40 159.66,39.06 159.87,41.46" fill="#fff" opacity="0.40"/>
+        </svg>
+      </div>
+      <div id="hud" hidden>
+        <div id="stats">
+          <span>第 <b id="round">1</b> 問</span>
+          <span>得点 <b id="score">0</b>
+          </span>
+          <span id="lives">猶予 3</span>
+          <button id="sound">音 ON</button>
+        </div>
+        <div id="timerrow" hidden>
+          <span id="timerlabel">追い払い猶予</span>
+          <div class="track">
+            <div id="timebar" class="fill">
+            </div>
+          </div>
+          <span id="timevalue">12.0</span>
+        </div>
+        <div id="sliderow" hidden>
+          <span>追い払い</span>
+          <div class="track">
+            <div id="swipebar" class="fill swipefill">
+            </div>
+          </div>
+          <span id="count">0匹</span>
+        </div>
+      </div>
+      <aside id="guide" hidden aria-label="選別見本">
+        <strong>選別見本</strong>
+        <figure>
+          <img alt="正常のゲーム内見本">
+          <figcaption class="ok">〇 正常</figcaption>
+        </figure>
+        <figure>
+          <img alt="裂球のゲーム内見本">
+          <figcaption class="bad">✕ 裂球</figcaption>
+        </figure>
+        <figure>
+          <img alt="虫食いのゲーム内見本">
+          <figcaption class="bad">✕ 虫食い</figcaption>
+        </figure>
+        <figure>
+          <img alt="奇形のゲーム内見本">
+          <figcaption class="bad">✕ 奇形</figcaption>
+        </figure>
+      </aside>
+      <div id="flash">
+      </div>
+      <div id="bottom" hidden>
+        <div id="hint">収穫中…</div>
+        <div id="actions">
+          <div class="direction" id="yes" hidden>← 〇<small>出荷可能</small>
+          </div>
+          <div class="direction bad" id="no" hidden>✕ →<small>出荷不可</small>
+          </div>
+          <div class="direction bonuslabel" id="rapid" hidden>↔ スライドで収穫！<small>指を離さず何度も往復できます</small>
+          </div>
+        </div>
+      </div>
+      <div id="overlay">
+        <div id="panel">
+          <p>読み込み中…</p>
+        </div>
+      </div>
+      <div id="fallback">この端末ではWebGLを使用できません。WebGL対応のブラウザで開いてください。</div>
+    </main>
+    <script defer src="ranking-config.js?v=26"></script>
+    <script defer src="assets.js?v=26"></script>
+    <script defer src="ranking.js?v=26"></script>
+    <script defer src="game.js?v=26"></script>
+  </body>
 </html>

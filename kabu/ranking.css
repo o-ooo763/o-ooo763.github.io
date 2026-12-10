@@ -13,7 +13,9 @@
   background: #0009;
   overflow: hidden;
 }
-#kabuRankingOverlay[hidden] { display: none !important; }
+#kabuRankingOverlay[hidden] {
+  display: none !important;
+}
 #kabuRanking {
   width: min(100%, 390px);
   max-height: 100%;
@@ -27,11 +29,21 @@
   padding: 18px;
   touch-action: pan-y;
 }
-
-#kabuRanking h2 { margin: 0 0 8px; color: #f3dc9d; }
-#kabuRanking .rank-description { font-size: 12px; color: #d8dfd1; }
-#rankForm { display: flex; gap: 8px; }
-#rankForm[hidden] { display: none !important; }
+#kabuRanking h2 {
+  margin: 0 0 8px;
+  color: #f3dc9d;
+}
+#kabuRanking .rank-description {
+  font-size: 12px;
+  color: #d8dfd1;
+}
+#rankForm {
+  display: flex;
+  gap: 8px;
+}
+#rankForm[hidden] {
+  display: none !important;
+}
 #rankName {
   min-width: 0;
   flex: 1;
@@ -43,12 +55,50 @@
   user-select: text;
   touch-action: auto;
 }
-#rankSubmit { background: #e6d6a5; color: #292417; padding: 10px 14px; border-radius: 6px; font-weight: bold; }
-#rankSubmit:disabled { opacity: .5; }
-#rankNotice { font-size: 13px; min-height: 18px; }
-#rankList { padding: 0; margin: 8px 0 16px; list-style: none; max-height: 40dvh; overflow: auto; touch-action: pan-y; }
-#rankList li { display: grid; grid-template-columns: 3em minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 4px; border-bottom: 1px solid #ffffff25; }
-#rankList .rank-empty { display: block; text-align: center; padding: 16px 0; }
-#rankList .rank-name { overflow-wrap: anywhere; }
-#rankList .rank-own { background: #40513d; }
-#rankClose { width: 100%; background: #40513d; padding: 12px; border-radius: 8px; }
+#rankSubmit {
+  background: #e6d6a5;
+  color: #292417;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+#rankSubmit:disabled {
+  opacity: .5;
+}
+#rankNotice {
+  font-size: 13px;
+  min-height: 18px;
+}
+#rankList {
+  padding: 0;
+  margin: 8px 0 16px;
+  list-style: none;
+  max-height: 40dvh;
+  overflow: auto;
+  touch-action: pan-y;
+}
+#rankList li {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 4px;
+  border-bottom: 1px solid #ffffff25;
+}
+#rankList .rank-empty {
+  display: block;
+  text-align: center;
+  padding: 16px 0;
+}
+#rankList .rank-name {
+  overflow-wrap: anywhere;
+}
+#rankList .rank-own {
+  background: #40513d;
+}
+#rankClose {
+  width: 100%;
+  background: #40513d;
+  padding: 12px;
+  border-radius: 8px;
+}
