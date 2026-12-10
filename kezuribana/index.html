@@ -2,7 +2,7 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>削り華</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#211c17;color:#f3e9d9;font-family:system-ui,'Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif}button,input{font:inherit}button{cursor:pointer;color:inherit}#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}#shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#201b1799,transparent 27%,transparent 65%,#211b18b5)}.top{position:absolute;top:max(16px,env(safe-area-inset-top));left:clamp(15px,4vw,44px);right:clamp(15px,4vw,44px);display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}.brand{font-family:'Yu Mincho','Hiragino Mincho ProN',serif;font-size:clamp(25px,5vw,42px);letter-spacing:.15em;line-height:1.1;text-shadow:0 2px 10px #000}.sub{font-size:10px;letter-spacing:.24em;color:#c2b49d;margin-top:6px}.sound{pointer-events:auto;border:1px solid #b3a78b55;background:#211c179c;border-radius:30px;padding:8px 13px;font-size:12px}.stat{position:absolute;top:100px;left:clamp(15px,4vw,44px);pointer-events:none}.stat small{display:block;color:#e5d6bb;font-size:11px;letter-spacing:.13em}.stat b{font:500 33px Georgia,serif;color:#fff6df;display:block;font-variant-numeric:tabular-nums}.pips{display:flex;gap:5px;margin-top:8px}.pip{width:22px;height:3px;background:#d9cbb638;border-radius:5px}.pip.done{background:#f5ce8e}.pip.now{background:#fff4db}.hud{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,465px);padding:15px 18px 14px;border:1px solid #d9c4a33e;background:#251e18dc;backdrop-filter:blur(12px);border-radius:15px;box-shadow:0 8px 36px #100c0990;display:none}.hint{text-align:center;font-size:13px;margin:0 0 12px;color:#fff0d3;letter-spacing:.02em}.control{display:flex;align-items:center;gap:10px;margin:9px 0}.control label{font-size:11px;color:#d3c2a7;width:74px;flex-shrink:0}.control input{accent-color:#d4ae70;min-width:0;flex:1;touch-action:auto}.val{font-size:11px;width:40px;text-align:right;color:#f3d6a5;font-variant-numeric:tabular-nums}.meter{position:relative;height:7px;background:#b8a98d30;flex:1;border-radius:4px;overflow:hidden}.target{position:absolute;left:26%;width:23%;height:100%;background:#e8b97070}.needle{height:100%;width:0%;background:#f5e5cb;border-radius:3px;transition:width .07s linear}.progress{height:2px;background:#d0bda33d;margin-top:12px}.progress div{height:100%;width:0;background:#e4b76e}.readout{position:absolute;top:100px;right:clamp(15px,4vw,44px);text-align:right;color:#fff3d8;pointer-events:none}.readout small{font-size:11px;letter-spacing:.11em;color:#e4d5ba}.readout strong{display:block;font:500 28px Georgia,serif;font-variant-numeric:tabular-nums}.readout em{font:normal 12px system-ui}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#1a151151;backdrop-filter:blur(2px)}.panel{width:min(390px,94vw);padding:29px 25px 25px;text-align:center;background:linear-gradient(145deg,#30271feF,#1d1916f5);border:1px solid #b8a18477;border-radius:7px;box-shadow:0 15px 90px #120c087d}.panel h1{font-family:'Yu Mincho','Hiragino Mincho ProN',serif;font-size:52px;font-weight:500;letter-spacing:.19em;margin:0 0 8px;padding-left:.19em}.panel h2{font:500 28px 'Yu Mincho',serif;letter-spacing:.14em;margin:0 0 15px}.panel p{font-size:13px;color:#d9cbb5;line-height:1.8;margin:12px 0}.primary,.secondary{display:block;width:100%;padding:12px;border-radius:5px;margin-top:10px;border:1px solid #ddc08e88;font-weight:600;font-size:14px}.primary{background:#e5c28b;color:#30251a}.secondary{background:transparent;color:#ead6b9}.score{font:500 52px Georgia,serif;color:#f6d69b;line-height:1.15;font-variant-numeric:tabular-nums}.score span{font:13px system-ui;margin-left:4px}.details{font-size:12px;line-height:1.8;color:#d2c3ad;margin:12px 0}.resultlist{display:flex;justify-content:space-between;gap:2px;padding:9px 0;border-top:1px solid #ddc08e30;border-bottom:1px solid #ddc08e30}.resultlist div{font-size:10px;color:#b9a88e;flex:1}.resultlist b{display:block;font-size:12px;color:#f0dcc0;font-weight:500}.overlay[hidden]{display:none}#toast{position:absolute;left:50%;top:28%;transform:translateX(-50%);text-align:center;background:#211a15e6;color:#f7e6c5;border:1px solid #c6a36d80;padding:11px 18px;border-radius:6px;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .18s}#toast.show{opacity:1}#ranking{max-height:170px;overflow:auto;font-size:12px;text-align:left}.rankrow{display:flex;justify-content:space-between;border-bottom:1px solid #a58b6240;padding:6px 0}#error{display:none;position:absolute;inset:0;background:#211c17;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:10}@media(max-height:570px){.hud{padding:8px 12px}.hint{margin-bottom:4px}.control{margin:4px 0}.stat,.readout{top:65px}.panel{padding:14px 20px}.panel h1{font-size:36px}.panel p{margin:5px 0}.score{font-size:35px}.top{top:10px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#211c17;color:#f3e9d9;font-family:system-ui,'Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif}button,input{font:inherit}button{cursor:pointer;color:inherit}#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}#shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#201b1799,transparent 27%,transparent 65%,#211b18b5)}.top{position:absolute;top:max(16px,env(safe-area-inset-top));left:clamp(15px,4vw,44px);right:clamp(15px,4vw,44px);display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}.brand{font-family:'Yu Mincho','Hiragino Mincho ProN',serif;font-size:clamp(25px,5vw,42px);letter-spacing:.15em;line-height:1.1;text-shadow:0 2px 10px #000}.sub{font-size:10px;letter-spacing:.24em;color:#c2b49d;margin-top:6px}.sound{pointer-events:auto;border:1px solid #b3a78b55;background:#211c179c;border-radius:30px;padding:8px 13px;font-size:12px}.stat{position:absolute;top:100px;left:clamp(15px,4vw,44px);pointer-events:none}.stat small{display:block;color:#e5d6bb;font-size:11px;letter-spacing:.13em}.stat b{font:500 33px Georgia,serif;color:#fff6df;display:block;font-variant-numeric:tabular-nums}.pips{display:flex;gap:5px;margin-top:8px}.pip{width:22px;height:3px;background:#d9cbb638;border-radius:5px}.pip.done{background:#f5ce8e}.pip.now{background:#fff4db}.hud{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,465px);padding:15px 18px 14px;border:1px solid #d9c4a33e;background:#251e18dc;backdrop-filter:blur(12px);border-radius:15px;box-shadow:0 8px 36px #100c0990;display:none}.hint{text-align:center;font-size:13px;margin:0 0 12px;color:#fff0d3;letter-spacing:.02em}.control{display:flex;align-items:center;gap:10px;margin:9px 0}.control label{font-size:11px;color:#d3c2a7;width:74px;flex-shrink:0}.control input{accent-color:#d4ae70;min-width:0;flex:1;touch-action:auto}.val{font-size:11px;width:40px;text-align:right;color:#f3d6a5;font-variant-numeric:tabular-nums}.progress{height:2px;background:#d0bda33d;margin-top:12px}.progress div{height:100%;width:0;background:#e4b76e}.readout{position:absolute;top:100px;right:clamp(15px,4vw,44px);text-align:right;color:#fff3d8;pointer-events:none}.readout small{font-size:11px;letter-spacing:.11em;color:#e4d5ba}.readout strong{display:block;font:500 28px Georgia,serif;font-variant-numeric:tabular-nums}.readout em{font:normal 12px system-ui}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#1a151151;backdrop-filter:blur(2px)}.panel{width:min(390px,94vw);padding:29px 25px 25px;text-align:center;background:linear-gradient(145deg,#30271feF,#1d1916f5);border:1px solid #b8a18477;border-radius:7px;box-shadow:0 15px 90px #120c087d}.panel h1{font-family:'Yu Mincho','Hiragino Mincho ProN',serif;font-size:52px;font-weight:500;letter-spacing:.19em;margin:0 0 8px;padding-left:.19em}.panel h2{font:500 28px 'Yu Mincho',serif;letter-spacing:.14em;margin:0 0 15px}.panel p{font-size:13px;color:#d9cbb5;line-height:1.8;margin:12px 0}.primary,.secondary{display:block;width:100%;padding:12px;border-radius:5px;margin-top:10px;border:1px solid #ddc08e88;font-weight:600;font-size:14px}.primary{background:#e5c28b;color:#30251a}.secondary{background:transparent;color:#ead6b9}.score{font:500 52px Georgia,serif;color:#f6d69b;line-height:1.15;font-variant-numeric:tabular-nums}.score span{font:13px system-ui;margin-left:4px}.details{font-size:12px;line-height:1.8;color:#d2c3ad;margin:12px 0}.resultlist{display:flex;justify-content:space-between;gap:2px;padding:9px 0;border-top:1px solid #ddc08e30;border-bottom:1px solid #ddc08e30}.resultlist div{font-size:10px;color:#b9a88e;flex:1}.resultlist b{display:block;font-size:12px;color:#f0dcc0;font-weight:500}.overlay[hidden]{display:none}#ranking{max-height:170px;overflow:auto;font-size:12px;text-align:left}.rankrow{display:flex;justify-content:space-between;border-bottom:1px solid #a58b6240;padding:6px 0}#error{display:none;position:absolute;inset:0;background:#211c17;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:10}@media(max-height:570px){.hud{padding:8px 12px}.hint{margin-bottom:4px}.control{margin:4px 0}.stat,.readout{top:65px}.panel{padding:14px 20px}.panel h1{font-size:36px}.panel p{margin:5px 0}.score{font-size:35px}.top{top:10px}}
 
 #nextpass[hidden]{display:none}#nextpass{margin-top:8px}#depthrow{justify-content:space-between}#depthrow .val{width:auto;font-size:16px;font-variant-numeric:tabular-nums}#hud .hint{line-height:1.5}#shade{background:linear-gradient(180deg,#201b1740,transparent 25%,transparent 73%,#211b1850)}
 #reloadRank[hidden]{display:none}#entry input{width:100%;padding:9px;background:#211c17;color:#f3e9d9;border:1px solid #a58b62;border-radius:4px}#rankStatus,#shareStatus{font-size:12px;margin:8px 0}.panel{max-height:95dvh;overflow:auto}.rankrow span:first-child{overflow-wrap:anywhere;padding-right:10px}.rankrow span:last-child{white-space:nowrap}</style></head>
@@ -10,10 +10,10 @@
 <div class="top"><div><div class="brand">削り華</div><div class="sub">KEZURIBANA</div></div><button class="sound" id="sound">音 ON</button></div>
 <div class="stat" id="stat" hidden><small>削り回数</small><b id="count">1 / 3</b><div class="pips" id="pips"></div></div><div class="readout" id="readout" hidden><small>合計厚み</small><strong><span id="total">0.000</span> <em>mm</em></strong></div>
 
-<div class="hud" id="hud"><p class="hint" id="hint">鉋を左から右へ、まっすぐ引く</p><div class="control" id="depthrow"><label>現在の厚み</label><span class="val" id="depthval">0.010 mm</span></div><div class="progress"><div id="progress"></div></div><button class="primary" id="nextpass" hidden>次の削りへ</button></div>
-<div class="overlay" id="title"><div class="panel"><h1>削り華</h1><p>鉋を左から右へ、まっすぐ引く。<br>深く削ると厚くなる。刃が浮くと失格。<br>3回の合計厚みを競う。</p><button class="primary" id="start">始める</button><button class="secondary" id="showrank">ランキング</button><p style="font-size:10px;margin-bottom:0">マウス・タッチ操作対応</p></div></div>
+<div class="hud" id="hud"><p class="hint" id="hint">鉋を左から右へ、まっすぐ引く</p><div class="control" id="depthrow"><label>現在の厚み</label><span class="val" id="depthval">0.020 mm</span></div><div class="progress"><div id="progress"></div></div><button class="primary" id="nextpass" hidden>次の削りへ</button></div>
+<div class="overlay" id="title"><div class="panel"><h1>削り華</h1><p>鉋を左から右へ引く。<br>刃が浮きすぎると失格。<br>3回の合計厚みで競う。</p><button class="primary" id="start">始める</button><button class="secondary" id="showrank">ランキング</button></div></div>
 <div class="overlay" id="result" hidden><div class="panel"><h2>削り上がり</h2><div class="score" id="score"></div><div class="details" id="sum"></div><div class="resultlist" id="results"></div><button class="primary" id="retry">もう一度</button><button class="secondary" id="share">Xにポスト</button><button class="secondary" id="resrank">ランキング</button><button class="secondary" id="home">タイトルへ戻る</button></div></div>
-<div class="overlay" id="failed" hidden><div class="panel"><h2>失格</h2><p>削り華が切れました。</p><button class="primary" id="failRetry">もう一度</button><button class="secondary" id="failHome">タイトルへ戻る</button></div></div><div class="overlay" id="rank" hidden><div class="panel"><h2>ランキング</h2><form id="entry" hidden><input id="playerName" maxlength="20" required placeholder="名前" aria-label="名前"><button class="primary" id="register" type="submit">記録を登録</button></form><p id="rankStatus" role="status"></p><div id="ranking"></div><button class="secondary" id="reloadRank" hidden>再読み込み</button><button class="secondary" id="closeRank">戻る</button></div></div><div class="overlay" id="sharePanel" hidden><div class="panel"><h2>結果を共有</h2><img id="sharePreview" alt="結果画像" style="width:100%;display:block"><button class="primary" id="saveImage">画像を保存</button><button class="secondary" id="copyImage">画像をコピー</button><button class="secondary" id="copyPost">投稿文をコピー</button><p id="shareStatus" role="status"></p><button class="secondary" id="closeShare">戻る</button></div></div><div id="toast"></div><div id="error">この端末ではWebGLを利用できません。<br>WebGL対応ブラウザで開いてください。</div>
+<div class="overlay" id="failed" hidden><div class="panel"><h2>失格</h2><p>削り華が切れました。</p><button class="primary" id="failRetry">もう一度</button><button class="secondary" id="failHome">タイトルへ戻る</button></div></div><div class="overlay" id="rank" hidden><div class="panel"><h2>ランキング</h2><form id="entry" hidden><input id="playerName" maxlength="20" required placeholder="名前" aria-label="名前"><button class="primary" id="register" type="submit">記録を登録</button></form><p id="rankStatus" role="status"></p><div id="ranking"></div><button class="secondary" id="reloadRank" hidden>再読み込み</button><button class="secondary" id="closeRank">戻る</button></div></div><div class="overlay" id="sharePanel" hidden><div class="panel"><h2>結果を共有</h2><img id="sharePreview" alt="結果画像" style="width:100%;display:block"><button class="primary" id="saveImage">画像を保存</button><button class="secondary" id="copyImage">画像をコピー</button><button class="secondary" id="copyPost">投稿文をコピー</button><p id="shareStatus" role="status"></p><button class="secondary" id="closeShare">戻る</button></div></div><div id="error">この端末ではWebGLを利用できません。<br>WebGL対応ブラウザで開いてください。</div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('stage');
@@ -58,40 +58,113 @@ function cube(w,h,d){let x=w/2,y=h/2,z=d/2,a=[];const face=(p,n)=>{const uv=[[0,
 function roundBox(w,h,d,r){let a=[], corners=[ [w/2-r,d/2-r,0],[-w/2+r,d/2-r,Math.PI/2],[-w/2+r,-d/2+r,Math.PI],[w/2-r,-d/2+r,Math.PI*1.5] ];let pts=[];for(let [x,z,t] of corners)for(let j=0;j<=5;j++){let b=t+j*Math.PI/10;pts.push([x+r*Math.cos(b),z+r*Math.sin(b),Math.cos(b),Math.sin(b)]);}const v=(p,y,n)=>[p[0],y,p[1],...n,0,0];for(let i=0;i<pts.length;i++){let p=pts[i],q=pts[(i+1)%pts.length],n=[p[2],0,p[3]],m=[q[2],0,q[3]];let A=v(p,-h/2,n),B=v(q,-h/2,m),C=v(q,h/2,m),D=v(p,h/2,n);a.push(...A,...D,...C,...A,...C,...B);let T=[0,h/2,0,0,1,0,0,0],P=v(p,h/2,[0,1,0]),Q=v(q,h/2,[0,1,0]);a.push(...T,...Q,...P);let U=[0,-h/2,0,0,-1,0,0,0];a.push(...U,...v(p,-h/2,[0,-1,0]),...v(q,-h/2,[0,-1,0]));}return mesh(a);}
 function quad(w,d){return mesh([-w/2,0,-d/2,0,1,0,0,0,-w/2,0,d/2,0,1,0,0,1,w/2,0,d/2,0,1,0,1,1,-w/2,0,-d/2,0,1,0,0,0,w/2,0,d/2,0,1,0,1,1,w/2,0,-d/2,0,1,0,1,0]);}
 function draw(m,matrix,color,type=0,alpha=1){if(!m.count)return;gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);for(let [name,n,off] of [['aP',3,0],['aN',3,12],['aUV',2,24]]){gl.enableVertexAttribArray(loc[name]);gl.vertexAttribPointer(loc[name],n,gl.FLOAT,false,32,off);}gl.uniformMatrix4fv(loc.uM,false,matrix);gl.uniform3fv(loc.uColor,color);gl.uniform1f(loc.uType,type);gl.uniform1f(loc.uAlpha,alpha);gl.drawArrays(gl.TRIANGLES,0,m.count);}
-const wood=[.77,.53,.29], maple=[.86,.68,.43], planeWood=[.76,.64,.45], steel=[.57,.60,.61], black=[.09,.073,.053];
+const maple=[.86,.68,.43], planeWood=[.76,.64,.45];
 const passLimit=3;
-const bench=cube(9,.35,10),benchSide=cube(.16,.41,9.9),plank=roundBox(1.65,.48,5.65,.035),support=cube(2.3,.19,.40),wall=cube(24,10,.3),floor=cube(24,.2,24),shadowBoard=quad(2.5,6.35),shadowPlane=quad(1.85,3.4),shadowCoil=quad(1.8,1.5),leftRail=roundBox(.20,.39,1.72,.035),frontBody=roundBox(.96,.39,.61,.027),backBody=roundBox(.96,.39,.71,.027),sole=cube(1.35,.07,1.72),slot=cube(.97,.07,.40),blade=cube(.87,.64,.10),bevel=cube(.86,.14,.045),cap=cube(.86,.43,.08),pin=cube(1.1,.07,.09),facePatch=quad(1.50,5.55),ribbon=mesh([],true),coils=Array.from({length:passLimit},()=>mesh([],true));
+const bench=cube(9,.35,10), plank=roundBox(1.65,.48,5.65,.035);
+const support=cube(2.3,.19,.40), wall=cube(24,10,.3), floor=cube(24,.2,24);
+const shadowBoard=quad(2.5,6.35), shadowPlane=quad(1.85,3.4);
+const ribbon=mesh([],true), coils=Array.from({length:passLimit},()=>mesh([],true));
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
-const baseThickness=.010, liftLimit=.025;
-let profile=[], verticalOffset=0, thicknessIntegral=0, profileVersion=0;
+// SI units; thickness is displayed in mm.
+const mass=.65, inertia=.0012, gravity=9.81, boardLength=.26;
+const baseThickness=.020, minChip=.010, stepSize=.001;
+const handK=12000, handD=200, woodK=60000, woodD=150;
+const padSpan=.045, handArm=.018, bladeArm=.002;
+const restingIndent=mass*gravity/(2*woodK);
+function newPlane(){
+ return {sink:0,vy:0,pitch:0,omega:0,travel:0,vx:0,normal:mass*gravity};
+}
+function chipDepth(p){
+ return (baseThickness/1000+p.sink+bladeArm*Math.sin(p.pitch))*1000;
+}
+function planeStep(p,targetY,targetX,dt){
+ const handForce=handK*(targetY-p.sink-handArm*Math.sin(p.pitch))-handD*(p.vy+handArm*p.omega*Math.cos(p.pitch));
+ let normal=0,torque=handForce*handArm*Math.cos(p.pitch);
+ for(const arm of [-padSpan,padSpan]){
+  const indent=restingIndent+p.sink+arm*Math.sin(p.pitch);
+  const reaction=indent>0?Math.max(0,woodK*indent+woodD*(p.vy+arm*p.omega*Math.cos(p.pitch))):0;
+  normal+=reaction;
+  torque-=reaction*arm*Math.cos(p.pitch);
+ }
+ const cuttingForce=1.2e6*.0435*Math.max(0,chipDepth(p)/1000);
+ const edgeForce=.12*cuttingForce*Math.min(1,p.vx/.03);
+ torque-=edgeForce*bladeArm;
+ p.vy+=(mass*gravity+handForce-normal-edgeForce)/mass*dt;
+ p.omega+=torque/inertia*dt;
+ p.sink+=p.vy*dt;
+ p.pitch+=p.omega*dt;
+ p.normal=normal;
+ const drive=1300*(targetX-p.travel)-55*p.vx;
+ const resistance=.15*normal+cuttingForce;
+ p.vx=clamp(p.vx+(drive-resistance)/mass*dt,0,1.5);
+ p.travel=Math.min(boardLength,p.travel+p.vx*dt);
+}
+function cutFraction(before,after){
+ if(before<minChip)return 0;
+ if(after>=minChip)return 1;
+ return clamp((before-minChip)/(before-after),0,1);
+}
+let physics=newPlane(), targetProgress=0, verticalOffset=0, accumulator=0;
+let profile=[], thicknessIntegral=0, profileVersion=0;
 let cutBroken=false, breakTime=0;
 const brokenRibbon=mesh([],true);
-function resetCut(){cutBroken=false;profile=[];verticalOffset=0;thicknessIntegral=0;profileVersion++;depth=baseThickness;progress=0;position=cutStart;drag=null;passDone=false;speed=0;ribbon.key=null;}
-function localThickness(offset){return clamp(baseThickness+Math.max(0,offset-.003)*2.8,baseThickness,2.5);}
-function recordCut(start,end,from,to){
- let brokenAt=null;
- if(from<=-liftLimit)return start;
- if(to<=-liftLimit){
-  end=start+(end-start)*(-liftLimit-from)/(to-from);
-  to=-liftLimit;
-  brokenAt=end;
- }
- const count=Math.max(1,Math.ceil((end-start)*240));
- for(let i=0;i<count;i++){
-  const a=start+(end-start)*i/count,b=start+(end-start)*(i+1)/count;
-  const mm=localThickness(from+(to-from)*(i+.5)/count);
-  profile.push({start:a,end:b,mm});
-  thicknessIntegral+=mm*(b-a);
- }
+function resetCut(){
+ cutBroken=false;
+ physics=newPlane();
+ targetProgress=verticalOffset=accumulator=0;
+ profile=[];
+ thicknessIntegral=0;
  profileVersion++;
- return brokenAt;
+ depth=baseThickness;
+ progress=0;
+ position=cutStart;
+ drag=null;
+ passDone=false;
+ speed=0;
+ ribbon.key=null;
+}
+function recordCut(start,end,mm){
+ if(end<=start)return;
+ profile.push({start,end,mm});
+ thicknessIntegral+=mm*(end-start);
+ profileVersion++;
+}
+function advanceCut(elapsed){
+ accumulator+=Math.min(elapsed,.05);
+ const oldProgress=progress,oldDepth=depth;
+ while(accumulator>=stepSize){
+  accumulator-=stepSize;
+  const start=physics.travel/boardLength,before=chipDepth(physics);
+  const pull=targetProgress*boardLength+(targetProgress>=1?.03:0);
+  planeStep(physics,verticalOffset*.004,pull,stepSize);
+  const end=physics.travel/boardLength,after=chipDepth(physics);
+  const fraction=cutFraction(before,after);
+  if(physics.travel>0&&fraction<1){
+   const at=start+(end-start)*fraction;
+   recordCut(start,at,(Math.max(minChip,before)+minChip)*.5);
+   failCut(at);
+   return;
+  }
+  recordCut(start,end,(before+after)*.5);
+  progress=end;
+  depth=Math.max(0,after);
+  position=cutStart+progress*(cutEnd-cutStart);
+  if(progress>=1){
+   finishPass();
+   return;
+  }
+ }
+ speed=physics.vx;
+ audioVolume(speed>.001?Math.min(.15,.03+.12*speed):0);
+ if(oldProgress!==progress||Math.round(oldDepth*1000)!==Math.round(depth*1000))update();
 }
 function profileAt(p){if(!profile.length)return baseThickness;let lo=0,hi=profile.length-1;while(lo<hi){let mid=(lo+hi)>>1;if(profile[mid].end<p)lo=mid+1;else hi=mid;}return profile[lo].mm;}
 function computeThickness(){return Math.round((progress?thicknessIntegral/progress:baseThickness)*1000)/1000;}
-let mode='title',pass=0,values=[],progress=0,drag=null,depth=baseThickness,speed=0,position=-2.60,passDone=false,passTime=0,toastTime=0,showSound=true,rankReturn='title',totalThickness=0,ac=null,gain=null,noiseSource=null;
+let mode='title',pass=0,values=[],progress=0,drag=null,depth=baseThickness,speed=0,position=-2.60,passDone=false,showSound=true,rankReturn='title',totalThickness=0,ac=null,gain=null,noiseSource=null;
 // A ribbon starts at the mouth and extends backwards along a curling path.
-let reviewStart=0, cutStart=-2.60, cutEnd=2.60, lastThickness=0;
-const tilt=.85, ironLength=1.02, bodyHalf=1.10, bodyFront=2.03, bodyHeight=.40, mouthBack=.012, mouthFront=.22;
+const cutStart=-2.60, cutEnd=2.60;
+let reviewStart=0, lastThickness=0;
+const tilt=.85, bodyHalf=1.10, bodyFront=2.03, bodyHeight=.40, mouthBack=.012, mouthFront=.22;
 // The oak body is one solid envelope with a through mortise, rather than overlapping blocks.
 function surface(out,points,normal){
   let n=norm(normal);if(dot(cross(sub(points[1],points[0]),sub(points[2],points[0])),n)<0)points=points.slice().reverse();
@@ -133,8 +206,8 @@ const ironEdge=honedEdge();
 const chipIron=metalPlate([[-.405,0],[.405,0],[.405,.39],[.35,.47],[-.35,.47],[-.405,.39]],.047);
 const chipLip=metalPlate([[-.405,0],[.405,0],[.405,.025],[-.405,.025]],.049);
 const fresh=mesh([],true);
-function displayDrop(){return baseThickness*.19;}
-function ribbonData(len,thickness,seed,loose=false,useProfile=true){
+function displayDrop(){return baseThickness*.02-.038*Math.sin(tilt);}
+function ribbonData(len,thickness,seed,useProfile=true){
  let a=[];if(len<.02)return a;const count=Math.max(4,Math.ceil(len*55)),across=9,centers=[[0,0,0]],widths=[];let y=0,z=0,angle=0;
  // The newest shaving is at the mouth; older sections extend away from it.
  for(let j=0;j<=count;j++){const p=clamp((len/5.2)*(1-j/count),0,1);widths.push(useProfile?profileAt(p):thickness);}
@@ -160,32 +233,39 @@ const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 function transparent(m,root,thickness){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);draw(m,root,[.99,.83,.54],2,1);gl.depthMask(true);gl.disable(gl.BLEND);}
 function size(){const d=Math.min(devicePixelRatio||1,1.7);let w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}gl.viewport(0,0,w,h);}
 function shadow(m,x,y,z,a){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);draw(m,trans(x,y,z),[0,0,0],3,a);gl.depthMask(true);gl.disable(gl.BLEND);}
-function render(now){size();const aspect=canvas.width/canvas.height,portrait=aspect<.9;const review=mode==='play'&&passDone||mode==='result';let eye,target,fov;
+function render(now){size();const aspect=canvas.width/canvas.height;const review=mode==='play'&&passDone||mode==='result';let eye,target,fov;
 let t=review?clamp((now-reviewStart)/850,0,1):0;t=t*t*(3-2*t);eye=mix([-8.8,2.75,0],[-7.5,6.8,3.3],t);target=mix([0,1.17,0],[0,1.28,0],t);const dist=Math.hypot(...sub(eye,target));fov=2*Math.atan(Math.max(3.1,3.85/aspect)/dist);
  let vp=mul(perspective(fov,aspect,.1,65),look(eye,target));gl.uniformMatrix4fv(loc.uVP,false,vp);gl.uniform3fv(loc.uEye,eye);gl.clearColor(.155,.128,.105,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
  draw(floor,trans(0,-.65,0),[.18,.145,.11],4);draw(wall,trans(0,3.4,-6.5),[.24,.205,.165],4);draw(bench,trans(0,.05,0),[.45,.32,.20]);
  draw(support,trans(0,.31,-2.28),[.34,.22,.115]);draw(support,trans(0,.31,2.28),[.34,.22,.115]);shadow(shadowBoard,0,.23,.10,.73);draw(plank,trans(0,.63,0),maple);
  if(progress>0||pass>0){let len=Math.min(5.55,progress*5.2+.08);if(pass>0)len=5.55;let key=len.toFixed(3);if(fresh.key!==key){let q=quadData(1.08,len);upload(fresh,q);fresh.key=key;}draw(fresh,trans(0,.872,-2.77+len/2),[.93,.77,.52]);}
- let idle=mode==='title',pz=idle?-1.3:position;let py=.875+((mode==='play'&&!passDone||mode==='failed')?clamp(-verticalOffset,0,liftLimit)*2.4:0);shadow(shadowPlane,0,.874,pz+.46,.68);plane(trans(0,py,pz),displayDrop());
- if(cutBroken){const t=clamp((now-breakTime)/600,0,1);transparent(brokenRibbon,mul(trans(0,py+.43-.37*t,pz+.04-.22*t),rotX(.65*t)),depth);}
+ let idle=mode==='title',pz=idle?-1.3:position;
+ const cuttingPose=mode==='play'&&!passDone||mode==='failed';
+ const py=.87-(cuttingPose?physics.sink*20:0);
+ const planePose=mul(trans(0,py,pz),rotX(cuttingPose?physics.pitch:0));
+ shadow(shadowPlane,0,.874,pz+.46,.68);
+ plane(planePose,displayDrop());
+ if(cutBroken){
+  const t=Math.max(0,(now-breakTime)/1000),fall=Math.min(.43,.5*gravity*t*t*20);
+  transparent(brokenRibbon,mul(trans(0,py+.43-fall,pz+.04),rotX(Math.min(.65,1.4*t))),depth);
+ }
  else if(review&&pass>0){let t=clamp((now-reviewStart)/850,0,1);let lift=.30+.57*t;transparent(coils[pass-1],mul(trans(0,py+lift,.0),rotY(-.14)),lastThickness);}
- else {let length=idle?1.6:progress*5.2;if(length>.025){let key=length.toFixed(3)+':'+profileVersion+':'+pass+':'+idle;if(ribbon.key!==key){upload(ribbon,ribbonData(length,idle?baseThickness:depth,pass,false,!idle));ribbon.key=key;}transparent(ribbon,trans(0,py+.43,pz+.04),depth);}}
+ else {let length=idle?1.6:progress*5.2;if(length>.025){let key=length.toFixed(3)+':'+profileVersion+':'+pass+':'+idle;if(ribbon.key!==key){upload(ribbon,ribbonData(length,idle?baseThickness:depth,pass,!idle));ribbon.key=key;}transparent(ribbon,mul(planePose,trans(0,.43,.04)),depth);}}
 }
 function quadData(w,d){return [-w/2,0,-d/2,0,1,0,0,0,-w/2,0,d/2,0,1,0,0,1,w/2,0,d/2,0,1,0,1,1,-w/2,0,-d/2,0,1,0,0,0,w/2,0,d/2,0,1,0,1,1,w/2,0,-d/2,0,1,0,1,0];}
 function initAudio(){if(!showSound)return;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();let buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=buf.getChannelData(0),last=0;for(let i=0;i<d.length;i++){last=.68*last+.32*(Math.random()*2-1);d[i]=last;}noiseSource=ac.createBufferSource();noiseSource.buffer=buf;noiseSource.loop=true;let filter=ac.createBiquadFilter();filter.type='bandpass';filter.frequency.value=1500;filter.Q.value=.55;gain=ac.createGain();gain.gain.value=0;noiseSource.connect(filter);filter.connect(gain);gain.connect(ac.destination);noiseSource.start();}ac.resume();}catch(e){}}
 function audioVolume(v){if(ac&&gain)gain.gain.setTargetAtTime(showSound?v:0,ac.currentTime,.045);}
-function toast(s){$('toast').textContent=s;$('toast').classList.add('show');toastTime=performance.now()+1300;}
 function update(){let sum=values.reduce((a,b)=>a+b,0);$('count').textContent=Math.min(passDone?pass:pass+1,passLimit)+' / '+passLimit;$('total').textContent=sum.toFixed(3);$('pips').replaceChildren(...Array.from({length:passLimit},(_,i)=>{let e=document.createElement('span');e.className='pip '+(i<pass?'done':i===pass?'now':'');return e;}));$('progress').style.width=progress*100+'%';$('depthval').textContent=depth.toFixed(3)+' mm';}
 function start(){mode='play';pass=0;values=[];resetCut();for(const id of ['title','result','rank','nextpass','failed'])$(id).hidden=true;$('stat').hidden=false;$('readout').hidden=false;$('hud').style.display='block';$('hint').textContent='鉋を左から右へ、まっすぐ引く';initAudio();update();}
 function failCut(at){
- cutBroken=true;verticalOffset=-liftLimit;progress=at;position=cutStart+at*(cutEnd-cutStart);
+ cutBroken=true;progress=at;position=cutStart+at*(cutEnd-cutStart);
  depth=profileAt(at);breakTime=performance.now();
- upload(brokenRibbon,ribbonData(at*5.2,depth,pass,true));
+ upload(brokenRibbon,ribbonData(at*5.2,depth,pass));
  drag=null;audioVolume(0);mode='failed';resultId=null;registered=false;
  $('hud').style.display='none';$('nextpass').hidden=true;update();
  setTimeout(()=>{if(mode==='failed')$('failed').hidden=false;},600);
 }
-function finishPass(){if(passDone)return;passDone=true;drag=null;audioVolume(0);lastThickness=computeThickness();depth=lastThickness;values.push(lastThickness);upload(coils[pass],ribbonData(5.2,lastThickness,pass,true));pass++;reviewStart=performance.now();$('hint').textContent=pass+'回目の削り華　'+lastThickness.toFixed(3)+' mm';$('nextpass').hidden=false;$('nextpass').textContent=pass===passLimit?'結果を見る':'次の削りへ';update();}
+function finishPass(){if(passDone)return;passDone=true;drag=null;audioVolume(0);lastThickness=computeThickness();depth=lastThickness;values.push(lastThickness);upload(coils[pass],ribbonData(5.2,lastThickness,pass));pass++;reviewStart=performance.now();$('hint').textContent=pass+'回目の削り華　'+lastThickness.toFixed(3)+' mm';$('nextpass').hidden=false;$('nextpass').textContent=pass===passLimit?'結果を見る':'次の削りへ';update();}
 function next(){if(!passDone)return;$('nextpass').hidden=true;if(pass===passLimit){showResult();return;}resetCut();$('hint').textContent='鉋を左から右へ、まっすぐ引く';update();}
 $('nextpass').onclick=next;
 const rankingUrl = 'https://hfxeeliebgszguzuuvxu.supabase.co/rest/v1/kezuribana_scores';
@@ -253,10 +333,10 @@ function rankingError(error) {
   console.warn('Ranking:', error);
   if (error.name === 'AbortError') return '通信がタイムアウトしました。';
   if (error.status) return 'サーバーエラー（' + error.status + (error.code ? ' / ' + error.code : '') + '）。';
-  if (rankBlocked) return 'プレビューでは通信できません。HTMLを保存してブラウザで開いてください。';
+  if (rankBlocked) return 'プレビューでは通信できません。ブラウザで開いてください。';
   if (navigator.onLine === false) return 'インターネットに接続されていません。';
-  if (window.self !== window.top) return '接続できません。HTMLを保存し、通常のブラウザで開いてお試しください。';
-  return 'サーバーに接続できません。通信環境をご確認ください。';
+  if (window.self !== window.top) return '接続できません。ブラウザで開いてください。';
+  return 'サーバーに接続できません。';
 }
 
 async function loadRanking() {
@@ -332,23 +412,15 @@ function rank() {
 }
 function closeRank(){rankRequest++;mode=rankReturn;$('rank').hidden=true;$(mode==='result'?'result':'title').hidden=false;}
 $('failRetry').onclick=start;$('failHome').onclick=home;$('start').onclick=start;$('retry').onclick=start;$('home').onclick=home;$('showrank').onclick=rank;$('resrank').onclick=rank;$('closeRank').onclick=closeRank;$('sound').onclick=()=>{showSound=!showSound;$('sound').textContent='音 '+(showSound?'ON':'OFF');if(showSound)initAudio();else audioVolume(0);};
-canvas.addEventListener('pointerdown',e=>{if(mode!=='play'||passDone||drag||e.button!==0)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};initAudio();});
+canvas.addEventListener('pointerdown',e=>{if(mode!=='play'||passDone||drag||e.button!==0)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};initAudio();});
 function moveCut(e){
  if(!drag||e.pointerId!==drag.id||mode!=='play'||passDone)return;
  const scale=Math.max(160,Math.min(innerWidth*.65,innerHeight*.87));
- const dx=e.clientX-drag.x,dy=e.clientY-drag.y,t=performance.now(),dt=Math.max(8,t-drag.t);
- const from=verticalOffset;verticalOffset+=dy/scale;drag.x=e.clientX;drag.y=e.clientY;drag.t=t;
- depth=localThickness(verticalOffset);
- if(dx<=0){
-   if(progress>0&&verticalOffset<=-liftLimit){failCut(progress);return;}
-   update();return;
-  }
- const delta=dx/scale,step=Math.min(1-progress,delta),end=progress+step;
- const brokenAt=recordCut(progress,end,from,from+(verticalOffset-from)*step/delta);
- if(brokenAt!==null){failCut(brokenAt);return;}
- progress=end;position=cutStart+progress*(cutEnd-cutStart);
- speed=.65*speed+.35*clamp((dx/dt)/(scale/800),0,1.3);
- audioVolume(.045+Math.min(.12,speed*.12));update();if(progress>=1-1e-9){progress=1;finishPass();}
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ verticalOffset=clamp(verticalOffset+dy/scale,-1.5,1.5);
+ if(dx>0)targetProgress=Math.min(1,targetProgress+dx/scale);
+ drag.x=e.clientX;
+ drag.y=e.clientY;
 }
 canvas.addEventListener('pointermove',e=>{const events=e.getCoalescedEvents?.();if(events&&events.length){for(const point of events)moveCut(point);const last=events[events.length-1];if(last.clientX!==e.clientX||last.clientY!==e.clientY)moveCut(e);}else moveCut(e);});
 function release(e){if(drag&&drag.id===e.pointerId){drag=null;audioVolume(0);}}canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);
@@ -432,5 +504,13 @@ $('copyPost').onclick = async () => {
     field.select();
   }
 };
-function frame(t){if(toastTime&&t>toastTime){$('toast').classList.remove('show');toastTime=0;}if(mode==='play'&&(!drag||t-drag.t>120)){speed*=.86;audioVolume(0);}render(t);requestAnimationFrame(frame);}requestAnimationFrame(frame);
+let lastFrame=performance.now();
+function frame(t){
+ const elapsed=Math.max(0,(t-lastFrame)/1000);
+ lastFrame=t;
+ if(mode==='play'&&!passDone)advanceCut(elapsed);
+ render(t);
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 </script></body></html>
