@@ -28,7 +28,7 @@ async function bootGame() {
   function plant(base,seed,small=false){for(let i=0;i<(small?5:8);i++){let angle=i*2.399+seed*.2,sz=.68+seeded(i+seed)*.42,tilt=.55+seeded(i+seed*2)*.55;let b=mul(base,mul(rotY(angle),rotX(tilt)));draw(leaf,mul(b,scale(sz,sz,sz)),[.22+seeded(i)*.07,.43+seeded(i+3)*.12,.12],2,seed+i);rod(b,[0,-.04,0],[0,.43*sz,.17*sz],.033*sz,colors.stem);}}
   let crackMesh=null,crackRoot=null;function crackCenter(t,sd){return .235+.022*Math.sin(t*19+sd)+.01*Math.sin(t*43)}function crackedRoot(sd){return surface(112,76,(u,v)=>{let p=rootPoint(u,v),t=(v-.19)/.60;if(t<0||t>1)return p;let w=.008+.011*Math.sin(Math.PI*t),d=Math.abs(u-crackCenter(t,sd));let depth=.16*Math.max(0,1-d/(w*1.9))*Math.sin(t*Math.PI)**.45;return p.map((x,i)=>i===1?x:x*(1-depth));},true);}function makeCrack(seed){let v=[],ind=[];for(let j=0;j<=32;j++){let t=j/32,w=.19+t*.60,u=.235+.022*Math.sin(t*19+seed)+.01*Math.sin(t*43),width=(.008+.011*Math.sin(Math.PI*t))*(.65+.35*seeded(j+seed));for(let k of [-1,1]){let p=rootPoint(u+k*width,w).map((x,i)=>i===1?x:x*(.997-.07*Math.sin(Math.PI*t))),n=norm(p);v.push(...p,...n,k*.5+.5,t)}if(j<32){let a=j*2;ind.push(a,a+1,a+2,a+1,a+3,a+2)}}return mesh(v,ind)}
   let kind=0,seed=12,rootY=-.48,rootTarget=-.48,turn=0,animals=[],depart=[],dust=[],phase='title',question=1,score=0,errors=0,limit=12,remaining=0,selectionRemaining=0,swipe=0,need=1,bonus=0,bonusStart=0,now=0,last=performance.now(),stageAt=0,feedbackId=0,muted=false,ac;
-  let arrivalsLeft=0,arrivalAt=Infinity,arrivalIndex=0;
+  let arrivalsLeft=0,arrivalAt=Infinity;
   let daylight=0,dayTarget=0;const DAY_FADE=3;
   const dayMix=(a,b,c)=>daylight<=1?a+(b-a)*daylight:b+(c-b)*(daylight-1);
   function dayColor(a,b,c){return a.map((v,i)=>dayMix(v,b[i],c[i]));}
@@ -155,20 +155,26 @@ async function bootGame() {
     next();
     syncAmbience();
   }
-  function next(){cleanSelection=true;rootX=rootXTarget=0;phase='lifting';stageAt=now;silenceAnimals();animals=[];swipe=0;need=1;arrivalsLeft=0;arrivalAt=Infinity;arrivalIndex=0;rootY=-.48;limit=Math.max(3,12-(question-1)*.52);selectionRemaining=limit;remaining=0;setKind();rootTarget=1.12;harvestSound();for(let i=0;i<23;i++){let a=Math.random()*TAU;dust.push({x:Math.cos(a)*.6,y:.05,z:Math.sin(a)*.6,dx:Math.cos(a)*(.5+Math.random()),dz:Math.sin(a)*(.5+Math.random()),dy:.9+Math.random()*1.5,s:.025+Math.random()*.035,t:now})}ui()}
-  function arrivalDelay(seconds) {
-    return Math.max(.05, seconds - .3);
+  function next(){cleanSelection=true;rootX=rootXTarget=0;phase='lifting';stageAt=now;silenceAnimals();animals=[];swipe=0;need=1;arrivalsLeft=0;arrivalAt=Infinity;rootY=-.48;limit=Math.max(3,12-(question-1)*.52);selectionRemaining=limit;remaining=0;setKind();rootTarget=1.12;harvestSound();for(let i=0;i<23;i++){let a=Math.random()*TAU;dust.push({x:Math.cos(a)*.6,y:.05,z:Math.sin(a)*.6,dx:Math.cos(a)*(.5+Math.random()),dz:Math.sin(a)*(.5+Math.random()),dy:.9+Math.random()*1.5,s:.025+Math.random()*.035,t:now})}ui()}
+  function randomArrivalCount(round, random = Math.random) {
+    if (round < 3) return 0;
+    const chance = Math.min(.9, .65 + (round - 3) * .02);
+    if (random() >= chance) return 0;
+    return 1 + Math.floor(random() * (round === 3 ? 1 : Math.min(10, round - 1)));
+  }
+  function randomArrivalDelay(base, minimum, random = Math.random) {
+    return Math.max(minimum, base - .3 + (random() - .5) * .3);
   }
   function beginSelection(){
     phase='select';
-    arrivalsLeft=question===3?1:question>=4?Math.min(10,question-1):0;
-    arrivalIndex=0;
-    arrivalAt=arrivalsLeft?now+Math.max(.36,arrivalDelay(Math.min(1.1,limit*.18))):Infinity;
+    arrivalsLeft = randomArrivalCount(question);
+    arrivalAt = arrivalsLeft ? now + randomArrivalDelay(Math.min(1.1, limit * .18), .36) : Infinity;
     ui();
   }
   function arrive(){
     if(!arrivalsLeft||animals.length>=10)return;
-    let type=['dog','crow','boar'][arrivalIndex%3];
+    const types = ['dog', 'crow', 'boar'];
+    const type = types[Math.floor(Math.random() * types.length)];
     let slot=animals.filter(a=>a.type===type).length;
     let progress=swipe/need;
     const animal={type,slot,arrived:now,nextCall:now,voice:null};
@@ -179,8 +185,8 @@ async function bootGame() {
     need=resistance(animals.length);
     swipe=progress*need;
     phase='animals';rootXTarget=0;clearDirection();
-    arrivalIndex++;arrivalsLeft--;
-    arrivalAt=arrivalsLeft?now+arrivalDelay(Math.min(.85,limit*.075)):Infinity;
+    arrivalsLeft--;
+    arrivalAt = arrivalsLeft ? now + randomArrivalDelay(Math.min(.85, limit * .075), .05) : Infinity;
     callAnimal(animal);ui();
   }
   function addSwipe(dist) {
