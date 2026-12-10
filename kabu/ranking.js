@@ -6,6 +6,7 @@ const ranking = (() => {
   const limit = 50;
   let dialog, entry, saved = false, sending = false, resultView = false;
   let requestNumber = 0;
+  let returnFocus = null;
 
   function isConfigured() {
     return /^https:\/\/[^/]+\/?$/.test(config.url) && Boolean(config.publishableKey);
@@ -34,14 +35,15 @@ const ranking = (() => {
   }
 
   function setup() {
-    dialog = document.createElement('dialog');
-    dialog.id = 'kabuRanking';
-    dialog.setAttribute('aria-labelledby', 'rankHeading');
+    dialog = document.createElement('div');
+    dialog.id = 'kabuRankingOverlay';
+    dialog.hidden = true;
     dialog.innerHTML = `
+      <section id="kabuRanking" role="dialog" aria-modal="true" aria-labelledby="rankHeading">
       <h2 id="rankHeading">ランキング TOP 50</h2>
       <p class="rank-description">全プレイヤー共通</p>
       <p id="rankCurrent"></p>
-      <form id="rankForm">
+      <form id="rankForm" hidden>
         <input id="rankName" aria-label="ニックネーム" placeholder="ニックネーム"
           maxlength="20" autocomplete="nickname" required>
         <button id="rankSubmit" type="submit">登録</button>
@@ -49,10 +51,44 @@ const ranking = (() => {
       <p id="rankNotice" role="status"></p>
       <ol id="rankList"></ol>
       <button id="rankClose" type="button">閉じる</button>
+      </section>
     `;
     document.body.append(dialog);
-    get('rankClose').addEventListener('click', () => dialog.close());
+    get('rankClose').addEventListener('click', close);
     get('rankForm').addEventListener('submit', register);
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { event.preventDefault(); close(); }
+      if (event.key !== 'Tab') return;
+      const controls = [...dialog.querySelectorAll('button, input')].filter(el => !el.disabled && !el.closest('[hidden]'));
+      if (!controls.length) return;
+      const first = controls[0], last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', fitViewport);
+      window.visualViewport.addEventListener('scroll', fitViewport);
+    }
+    window.addEventListener('resize', fitViewport);
+  }
+
+  function fitViewport() {
+    if (!dialog || dialog.hidden) return;
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    dialog.style.top = viewport.offsetTop + 'px';
+    dialog.style.left = viewport.offsetLeft + 'px';
+    dialog.style.width = viewport.width + 'px';
+    dialog.style.height = viewport.height + 'px';
+  }
+
+  function close() {
+    const active = document.activeElement;
+    if (active && dialog.contains(active)) active.blur();
+    dialog.hidden = true;
+    ++requestNumber;
+    get('game').inert = false;
+    if (returnFocus && returnFocus.isConnected) returnFocus.focus({preventScroll: true});
   }
 
   function updateForm() {
@@ -149,7 +185,14 @@ const ranking = (() => {
     show(fromResult) {
       if (!dialog) setup();
       resultView = fromResult;
-      if (!dialog.open) dialog.showModal();
+      updateForm();
+      returnFocus = document.activeElement;
+      if (returnFocus && returnFocus !== document.body) returnFocus.blur();
+      get('game').inert = true;
+      dialog.hidden = false;
+      fitViewport();
+      get('kabuRanking').scrollTop = 0;
+      get('rankClose').focus({preventScroll: true});
       load();
     }
   };

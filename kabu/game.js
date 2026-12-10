@@ -99,6 +99,7 @@ async function bootGame() {
   function showFlash(s,c='#fff'){let f=$('flash');f.textContent=s;f.style.color=c;f.classList.add('on');clearTimeout(feedbackId);feedbackId=setTimeout(()=>f.classList.remove('on'),650)}function setKind(k){kind=k===undefined?(Math.random()<.48?0:1+Math.floor(Math.random()*3)):k;seed=Math.random()*85+1;if(crackMesh){gl.deleteBuffer(crackMesh.b);gl.deleteBuffer(crackMesh.i);crackMesh=null}if(crackRoot){gl.deleteBuffer(crackRoot.b);gl.deleteBuffer(crackRoot.i);crackRoot=null}if(kind===1){crackMesh=makeCrack(seed);if(gpu)crackRoot=crackedRoot(seed);}turn=kind===1?(Math.random()-.5)*.32:(Math.random()-.5)*.4;}
   function ui(){ $('speedlines').hidden=phase!=='bonus';$('matchlabel').textContent=(phase==='animals'||phase==='bonus')?'残り時間':'残り時間（停止中）';$('matchvalue').textContent=matchRemaining.toFixed(1)+'秒';$('matchbar').style.width=(100*matchRemaining/MATCH_SECONDS)+'%';$('matchbar').style.background=matchRemaining<10?'#ff775f':'#f7edbf';$('guide').hidden=phase==='title'||phase==='result'; $('round').textContent=question;$('score').textContent=score;$('lives').textContent='猶予 '+Math.max(0,3-errors);$('sliderow').style.visibility=phase==='animals'?'visible':'hidden';$('count').textContent=animals.length+'匹';$('swipebar').style.width=Math.min(100,swipe/need*100)+'%';$('yes').hidden=$('no').hidden=phase!=='select';$('rapid').hidden=phase!=='bonus';$('timerlabel').textContent=phase==='bonus'?'ボーナス':'制限時間';$('timebar').style.background=phase==='bonus'?'#f3ba3f':remaining<2?'#f16b53':'#f5d376';$('timebar').style.width=Math.max(0,Math.min(100,(phase==='bonus'?bonus/6:remaining/limit)*100))+'%';$('timevalue').textContent=(phase==='bonus'?bonus:remaining).toFixed(1);let hints={lifting:'収穫中…',animals:'画面を何度もスライドして追い払え！',select:'カブを左右にスライドして仕分け',bonus:'何度もスライドして引き抜け！',feedback:'',title:'',result:''};$('hint').textContent=hints[phase]||'';$('bottom').hidden=phase==='title'||phase==='result';$('hud').hidden=phase==='title'||phase==='result';}
   let fibCurrent = 1, fibNext = 1, cleanSelection = true;
+  let animalsRepelled = 0;
   function resetStreak() {
     fibCurrent = fibNext = 1;
   }
@@ -150,6 +151,7 @@ async function bootGame() {
     matchStartedAt = null;
     question = 1;
     score = errors = 0;
+    animalsRepelled = 0;
     resetStreak();
     depart = [];
     dust = [];
@@ -194,6 +196,7 @@ async function bootGame() {
 
     pauseMatchClock();
     const count = animals.length;
+    animalsRepelled += count;
     arrivalsLeft = 0;
     arrivalAt = Infinity;
     silenceAnimals();
@@ -283,7 +286,7 @@ async function bootGame() {
     } catch (e) {
       best = score;
     }
-    $('panel').innerHTML = '<h1 style="font-size:38px">出荷終了</h1><div class="big">'+score+'<span style="font-size:20px"> 点</span></div><p>選別スコア<br>最高記録：'+best+'点</p><button id="again">もう一度</button><button class="secondary" id="rankResultButton">ランキング</button><button class="x" id="share">Xにポスト</button><button class="secondary" id="home">タイトルへ戻る</button>';
+    $('panel').innerHTML = '<h1 style="font-size:38px">出荷終了</h1><div class="big">'+score+'<span style="font-size:20px"> 点</span></div><p>選別スコア<br>最高記録：'+best+'点<br>追い払った動物：'+animalsRepelled+'匹</p><button id="again">もう一度</button><button class="secondary" id="rankResultButton">ランキング</button><button class="x" id="share">Xにポスト</button><button class="secondary" id="home">タイトルへ戻る</button>';
     ranking.record(score);
     $('again').onclick = start;
     $('rankResultButton').onclick = () => ranking.show(true);
