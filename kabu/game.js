@@ -907,7 +907,7 @@ async function bootGame() {
     setKind(0);
 
     $('overlay').hidden = false;
-    $('panel').innerHTML = '<h1>カブ出荷</h1><p>左スライド：出荷可能　右スライド：出荷不可<br>動物は連続スライドで追い払え！<br>ボーナス中はスライドで自動選別。<br>動物にかみつかれる前の連続正解で出荷数アップ！<br>カブ1個につき11円。<br>選別ミス・選別時間切れ・追い払い失敗の合計3回で終了。</p><button id="start">スタート</button><button class="secondary" id="rankTitleButton">ランキング</button><button class="secondary" id="titlesound">音 '+(muted?'OFF':'ON')+'</button>';
+    $('panel').innerHTML = '<h1>カブ出荷</h1><p>左：出荷　右：廃棄<br>動物は連続スライドで追い払え！<br>連続正解で出荷数アップ<br>1個11円／3ミスで終了</p><button id="start">スタート</button><button class="secondary" id="rankTitleButton">ランキング</button><button class="secondary" id="titlesound">音 '+(muted?'OFF':'ON')+'</button>';
     $('start').onclick = start;
     $('rankTitleButton').onclick = () => ranking.show(false);
     $('titlesound').onclick = () => {
