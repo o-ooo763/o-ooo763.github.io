@@ -1,8 +1,9 @@
 // ランキング
 const recordRankingResult = (() => {
   'use strict';
-  const key = 'tsubazeriai-ranking-v1', cap = 50;
-  let entry = null, registered = false;
+  const endpoint = ''; // Supabase project URL
+  const publicKey = ''; // Publishable or anon key only
+  let entry = null, registered = false, sending = false, requestId = 0;
   function el(tag, text) {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -17,7 +18,7 @@ const recordRankingResult = (() => {
   dialog.setAttribute('aria-labelledby', 'rankTitle');
   const heading = el('h2', 'ランキング TOP 50');
   heading.id = 'rankTitle';
-  const note = el('p', 'このブラウザ内の記録・上位50件');
+  const note = el('p', '世界ランキング・上位50件');
   const current = el('p');
   const form = el('form');
   const name = el('input');
@@ -37,24 +38,32 @@ const recordRankingResult = (() => {
   close.className = 'close';
   dialog.append(heading, note, current, form, notice, list, close);
   document.body.append(dialog);
-  function sorted(rows) {
-    rows.sort((a, b) => b.score - a.score || a.time - b.time || a.id.localeCompare(b.id));
-    return rows.slice(0, cap);
+  async function rpc(name, data = {}) {
+    if (!endpoint || !publicKey) throw Error('Ranking not configured');
+    const response = await fetch(endpoint.replace(/\/$/, '') + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: {'apikey': publicKey, 'Content-Type': 'application/json'},
+      body: JSON.stringify(data),
+      cache: 'no-store'
+    });
+    if (!response.ok) throw Error('Ranking request failed');
+    return response.json();
   }
-  function read() {
-    const raw = JSON.parse(localStorage.getItem(key) || '[]');
-    if (!Array.isArray(raw)) return [];
-    return sorted(raw.filter(r => r && typeof r.id === 'string' && typeof r.name === 'string' && Number.isSafeInteger(r.score) && r.score >= 0 && Number.isFinite(r.time)));
-  }
-  function render(message = '') {
+  async function render(message = '') {
+    const request = ++requestId;
+    form.hidden = !entry || registered;
+    current.textContent = entry ? '今回の記録：' + entry.score + '人抜き' : '';
     list.replaceChildren();
+    notice.textContent = 'ランキングを取得中…';
     let rows;
     try {
-      rows = read();
+      rows = await rpc('tsubazeriai_top50');
+      if (!Array.isArray(rows)) throw Error('Invalid ranking response');
     } catch {
-      notice.textContent = 'ランキングを読み込めませんでした。';
+      if (request === requestId) notice.textContent = (message ? message + ' ' : '') + 'ランキングを読み込めませんでした。';
       return;
     }
+    if (request !== requestId) return;
     const rank = entry ? rows.findIndex(r => r.id === entry.id) + 1: 0;
     current.textContent = entry ? '今回の記録：' + entry.score + '人抜き' + (rank ? ' ／ ' + rank + '位': ''): '';
     form.hidden = !entry || registered;
@@ -76,24 +85,36 @@ const recordRankingResult = (() => {
     if (!dialog.open) dialog.showModal();
   });
   close.addEventListener('click', () => dialog.close());
-  form.addEventListener('submit', e => {
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (!entry || registered || mode !== 'result') return;
+    if (!entry || registered || sending || mode !== 'result') return;
     const nickname = name.value.trim();
     if (!nickname) {
       notice.textContent = 'ニックネームを入力してください。';
       return;
     }
+    const pending = entry;
+    sending = true;
+    register.disabled = true;
+    notice.textContent = '登録中…';
     try {
-      const rows = sorted([...read().filter(r => r.id !== entry.id), {...entry, name: nickname}]);
-      localStorage.setItem(key, JSON.stringify(rows));
-      registered = true;
-      render(rows.some(r => r.id === entry.id) ? '登録しました。': '50位圏外です。');
+      const ok = await rpc('tsubazeriai_register', {
+        p_id: pending.id, p_name: nickname, p_score: pending.score
+      });
+      if (ok !== true) throw Error('Registration rejected');
+      if (entry === pending) {
+        registered = true;
+        await render('登録しました。');
+      }
     } catch {
-      notice.textContent = '保存できませんでした。ブラウザの保存設定をご確認ください。';
+      if (entry === pending) notice.textContent = '登録できませんでした。通信状況をご確認ください。';
+    } finally {
+      sending = false;
+      register.disabled = false;
     }
   });
   return function recordResult() {
+    ++requestId;
     entry = {id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID(): Date.now() + '-' + Math.random(), score: peopleCount, time: Date.now()};
     registered = false;
     name.value = '';
