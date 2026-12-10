@@ -11,7 +11,7 @@
 <div class="stat" id="stat" hidden><small>削り回数</small><b id="count">1 / 3</b><div class="pips" id="pips"></div></div><div class="readout" id="readout" hidden><small>合計厚み</small><strong><span id="total">0.000</span> <em>mm</em></strong></div>
 
 <div class="hud" id="hud"><p class="hint" id="hint">鉋を左から右へ、まっすぐ引く</p><div class="control" id="depthrow"><label>現在の厚み</label><span class="val" id="depthval">0.010 mm</span></div><div class="progress"><div id="progress"></div></div><button class="primary" id="nextpass" hidden>次の削りへ</button></div>
-<div class="overlay" id="title"><div class="panel"><h1>削り華</h1><p>鉋を左から右へ、まっすぐ引く。<br>上下にブレると、その部分が厚くなる。<br>途中で厚みが薄くなると失格。<br>3回の合計厚みを競う。</p><button class="primary" id="start">始める</button><button class="secondary" id="showrank">ランキング</button><p style="font-size:10px;margin-bottom:0">マウス・タッチ操作対応</p></div></div>
+<div class="overlay" id="title"><div class="panel"><h1>削り華</h1><p>鉋を左から右へ、まっすぐ引く。<br>深く削ると厚くなる。刃が浮くと失格。<br>3回の合計厚みを競う。</p><button class="primary" id="start">始める</button><button class="secondary" id="showrank">ランキング</button><p style="font-size:10px;margin-bottom:0">マウス・タッチ操作対応</p></div></div>
 <div class="overlay" id="result" hidden><div class="panel"><h2>削り上がり</h2><div class="score" id="score"></div><div class="details" id="sum"></div><div class="resultlist" id="results"></div><button class="primary" id="retry">もう一度</button><button class="secondary" id="share">Xにポスト</button><button class="secondary" id="resrank">ランキング</button><button class="secondary" id="home">タイトルへ戻る</button></div></div>
 <div class="overlay" id="failed" hidden><div class="panel"><h2>失格</h2><p>削り華が切れました。</p><button class="primary" id="failRetry">もう一度</button><button class="secondary" id="failHome">タイトルへ戻る</button></div></div><div class="overlay" id="rank" hidden><div class="panel"><h2>ランキング</h2><form id="entry" hidden><input id="playerName" maxlength="20" required placeholder="名前" aria-label="名前"><button class="primary" id="register" type="submit">記録を登録</button></form><p id="rankStatus" role="status"></p><div id="ranking"></div><button class="secondary" id="reloadRank" hidden>再読み込み</button><button class="secondary" id="closeRank">戻る</button></div></div><div class="overlay" id="sharePanel" hidden><div class="panel"><h2>結果を共有</h2><img id="sharePreview" alt="結果画像" style="width:100%;display:block"><button class="primary" id="saveImage">画像を保存</button><button class="secondary" id="copyImage">画像をコピー</button><button class="secondary" id="copyPost">投稿文をコピー</button><p id="shareStatus" role="status"></p><button class="secondary" id="closeShare">戻る</button></div></div><div id="toast"></div><div id="error">この端末ではWebGLを利用できません。<br>WebGL対応ブラウザで開いてください。</div>
 <script>
@@ -62,28 +62,29 @@ const wood=[.77,.53,.29], maple=[.86,.68,.43], planeWood=[.76,.64,.45], steel=[.
 const passLimit=3;
 const bench=cube(9,.35,10),benchSide=cube(.16,.41,9.9),plank=roundBox(1.65,.48,5.65,.035),support=cube(2.3,.19,.40),wall=cube(24,10,.3),floor=cube(24,.2,24),shadowBoard=quad(2.5,6.35),shadowPlane=quad(1.85,3.4),shadowCoil=quad(1.8,1.5),leftRail=roundBox(.20,.39,1.72,.035),frontBody=roundBox(.96,.39,.61,.027),backBody=roundBox(.96,.39,.71,.027),sole=cube(1.35,.07,1.72),slot=cube(.97,.07,.40),blade=cube(.87,.64,.10),bevel=cube(.86,.14,.045),cap=cube(.86,.43,.08),pin=cube(1.1,.07,.09),facePatch=quad(1.50,5.55),ribbon=mesh([],true),coils=Array.from({length:passLimit},()=>mesh([],true));
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
-const baseThickness=.010;
+const baseThickness=.010, liftLimit=.025;
 let profile=[], verticalOffset=0, thicknessIntegral=0, profileVersion=0;
-let cutBroken=false, thickest=baseThickness, breakTime=0;
+let cutBroken=false, breakTime=0;
 const brokenRibbon=mesh([],true);
-function resetCut(){cutBroken=false;thickest=baseThickness;profile=[];verticalOffset=0;thicknessIntegral=0;profileVersion++;depth=baseThickness;progress=0;position=cutStart;drag=null;passDone=false;speed=0;ribbon.key=null;}
-function localThickness(offset){return clamp(baseThickness+Math.max(0,Math.abs(offset)-.003)*2.8,baseThickness,2.5);}
+function resetCut(){cutBroken=false;profile=[];verticalOffset=0;thicknessIntegral=0;profileVersion++;depth=baseThickness;progress=0;position=cutStart;drag=null;passDone=false;speed=0;ribbon.key=null;}
+function localThickness(offset){return clamp(baseThickness+Math.max(0,offset-.003)*2.8,baseThickness,2.5);}
 function recordCut(start,end,from,to){
+ let brokenAt=null;
+ if(from<=-liftLimit)return start;
+ if(to<=-liftLimit){
+  end=start+(end-start)*(-liftLimit-from)/(to-from);
+  to=-liftLimit;
+  brokenAt=end;
+ }
  const count=Math.max(1,Math.ceil((end-start)*240));
  for(let i=0;i<count;i++){
-   const a=start+(end-start)*i/count,b=start+(end-start)*(i+1)/count;
-   const mm=localThickness(from+(to-from)*i/count);
-   const next=localThickness(from+(to-from)*(i+1)/count);
-   const mid=localThickness(from+(to-from)*(i+.5)/count);
-   // Quantize to the same micrometre precision as the displayed measurement.
-   const previous=Math.round(thickest*1000);
-   if(Math.round(Math.min(mm,mid,next)*1000)<previous){profileVersion++;return a;}
-   thickest=Math.max(thickest,mm,mid,next);
-   if(Math.round(next*1000)<Math.round(thickest*1000)){profileVersion++;return a;}
-   profile.push({start:a,end:b,mm:mid});thicknessIntegral+=mid*(b-a);
+  const a=start+(end-start)*i/count,b=start+(end-start)*(i+1)/count;
+  const mm=localThickness(from+(to-from)*(i+.5)/count);
+  profile.push({start:a,end:b,mm});
+  thicknessIntegral+=mm*(b-a);
  }
  profileVersion++;
- return null;
+ return brokenAt;
 }
 function profileAt(p){if(!profile.length)return baseThickness;let lo=0,hi=profile.length-1;while(lo<hi){let mid=(lo+hi)>>1;if(profile[mid].end<p)lo=mid+1;else hi=mid;}return profile[lo].mm;}
 function computeThickness(){return Math.round((progress?thicknessIntegral/progress:baseThickness)*1000)/1000;}
@@ -165,7 +166,7 @@ let t=review?clamp((now-reviewStart)/850,0,1):0;t=t*t*(3-2*t);eye=mix([-8.8,2.75
  draw(floor,trans(0,-.65,0),[.18,.145,.11],4);draw(wall,trans(0,3.4,-6.5),[.24,.205,.165],4);draw(bench,trans(0,.05,0),[.45,.32,.20]);
  draw(support,trans(0,.31,-2.28),[.34,.22,.115]);draw(support,trans(0,.31,2.28),[.34,.22,.115]);shadow(shadowBoard,0,.23,.10,.73);draw(plank,trans(0,.63,0),maple);
  if(progress>0||pass>0){let len=Math.min(5.55,progress*5.2+.08);if(pass>0)len=5.55;let key=len.toFixed(3);if(fresh.key!==key){let q=quadData(1.08,len);upload(fresh,q);fresh.key=key;}draw(fresh,trans(0,.872,-2.77+len/2),[.93,.77,.52]);}
- let idle=mode==='title',pz=idle?-1.3:position;let py=.875;shadow(shadowPlane,0,.874,pz+.46,.68);plane(trans(0,py,pz),displayDrop());
+ let idle=mode==='title',pz=idle?-1.3:position;let py=.875+((mode==='play'&&!passDone||mode==='failed')?clamp(-verticalOffset,0,liftLimit)*2.4:0);shadow(shadowPlane,0,.874,pz+.46,.68);plane(trans(0,py,pz),displayDrop());
  if(cutBroken){const t=clamp((now-breakTime)/600,0,1);transparent(brokenRibbon,mul(trans(0,py+.43-.37*t,pz+.04-.22*t),rotX(.65*t)),depth);}
  else if(review&&pass>0){let t=clamp((now-reviewStart)/850,0,1);let lift=.30+.57*t;transparent(coils[pass-1],mul(trans(0,py+lift,.0),rotY(-.14)),lastThickness);}
  else {let length=idle?1.6:progress*5.2;if(length>.025){let key=length.toFixed(3)+':'+profileVersion+':'+pass+':'+idle;if(ribbon.key!==key){upload(ribbon,ribbonData(length,idle?baseThickness:depth,pass,false,!idle));ribbon.key=key;}transparent(ribbon,trans(0,py+.43,pz+.04),depth);}}
@@ -177,7 +178,7 @@ function toast(s){$('toast').textContent=s;$('toast').classList.add('show');toas
 function update(){let sum=values.reduce((a,b)=>a+b,0);$('count').textContent=Math.min(passDone?pass:pass+1,passLimit)+' / '+passLimit;$('total').textContent=sum.toFixed(3);$('pips').replaceChildren(...Array.from({length:passLimit},(_,i)=>{let e=document.createElement('span');e.className='pip '+(i<pass?'done':i===pass?'now':'');return e;}));$('progress').style.width=progress*100+'%';$('depthval').textContent=depth.toFixed(3)+' mm';}
 function start(){mode='play';pass=0;values=[];resetCut();for(const id of ['title','result','rank','nextpass','failed'])$(id).hidden=true;$('stat').hidden=false;$('readout').hidden=false;$('hud').style.display='block';$('hint').textContent='鉋を左から右へ、まっすぐ引く';initAudio();update();}
 function failCut(at){
- cutBroken=true;progress=at;position=cutStart+at*(cutEnd-cutStart);
+ cutBroken=true;verticalOffset=-liftLimit;progress=at;position=cutStart+at*(cutEnd-cutStart);
  depth=profileAt(at);breakTime=performance.now();
  upload(brokenRibbon,ribbonData(at*5.2,depth,pass,true));
  drag=null;audioVolume(0);mode='failed';resultId=null;registered=false;
@@ -338,7 +339,10 @@ function moveCut(e){
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,t=performance.now(),dt=Math.max(8,t-drag.t);
  const from=verticalOffset;verticalOffset+=dy/scale;drag.x=e.clientX;drag.y=e.clientY;drag.t=t;
  depth=localThickness(verticalOffset);
- if(dx<=0){update();return;}
+ if(dx<=0){
+   if(progress>0&&verticalOffset<=-liftLimit){failCut(progress);return;}
+   update();return;
+  }
  const delta=dx/scale,step=Math.min(1-progress,delta),end=progress+step;
  const brokenAt=recordCut(progress,end,from,from+(verticalOffset-from)*step/delta);
  if(brokenAt!==null){failCut(brokenAt);return;}
