@@ -98,6 +98,23 @@ async function bootGame() {
   function sound(f=440,d=.12,type='sine',vol=.07){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(35,f*.7),ac.currentTime+d);g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
   function showFlash(s,c='#fff'){let f=$('flash');f.textContent=s;f.style.color=c;f.classList.add('on');clearTimeout(feedbackId);feedbackId=setTimeout(()=>f.classList.remove('on'),650)}function setKind(k){kind=k===undefined?(Math.random()<.48?0:1+Math.floor(Math.random()*3)):k;seed=Math.random()*85+1;if(crackMesh){gl.deleteBuffer(crackMesh.b);gl.deleteBuffer(crackMesh.i);crackMesh=null}if(crackRoot){gl.deleteBuffer(crackRoot.b);gl.deleteBuffer(crackRoot.i);crackRoot=null}if(kind===1){crackMesh=makeCrack(seed);if(gpu)crackRoot=crackedRoot(seed);}turn=kind===1?(Math.random()-.5)*.32:(Math.random()-.5)*.4;}
   function ui(){ $('speedlines').hidden=phase!=='bonus';$('matchlabel').textContent=(phase==='animals'||phase==='bonus')?'残り時間':'残り時間（停止中）';$('matchvalue').textContent=matchRemaining.toFixed(1)+'秒';$('matchbar').style.width=(100*matchRemaining/MATCH_SECONDS)+'%';$('matchbar').style.background=matchRemaining<10?'#ff775f':'#f7edbf';$('guide').hidden=phase==='title'||phase==='result'; $('round').textContent=question;$('score').textContent=score;$('lives').textContent='猶予 '+Math.max(0,3-errors);$('sliderow').style.visibility=phase==='animals'?'visible':'hidden';$('count').textContent=animals.length+'匹';$('swipebar').style.width=Math.min(100,swipe/need*100)+'%';$('yes').hidden=$('no').hidden=phase!=='select';$('rapid').hidden=phase!=='bonus';$('timerlabel').textContent=phase==='bonus'?'ボーナス':'制限時間';$('timebar').style.background=phase==='bonus'?'#f3ba3f':remaining<2?'#f16b53':'#f5d376';$('timebar').style.width=Math.max(0,Math.min(100,(phase==='bonus'?bonus/6:remaining/limit)*100))+'%';$('timevalue').textContent=(phase==='bonus'?bonus:remaining).toFixed(1);let hints={lifting:'収穫中…',animals:'画面を何度もスライドして追い払え！',select:'カブを左右にスライドして仕分け',bonus:'何度もスライドして引き抜け！',feedback:'',title:'',result:''};$('hint').textContent=hints[phase]||'';$('bottom').hidden=phase==='title'||phase==='result';$('hud').hidden=phase==='title'||phase==='result';}
+  let fibCurrent = 1, fibNext = 1, cleanSelection = true;
+  function resetStreak() {
+    fibCurrent = fibNext = 1;
+  }
+  function awardSelection(clean) {
+    const points = clean ? fibCurrent : 1;
+    if (clean) {
+      const next = Math.min(Number.MAX_SAFE_INTEGER, fibCurrent + fibNext);
+      fibCurrent = fibNext;
+      fibNext = next;
+    } else {
+      resetStreak();
+    }
+    const previous = score;
+    score = Math.min(Number.MAX_SAFE_INTEGER, score + points);
+    return score - previous;
+  }
   function title() {
     rootX = rootXTarget = 0;
     phase = 'title';
@@ -112,7 +129,7 @@ async function bootGame() {
     setKind(0);
 
     $('overlay').hidden = false;
-    $('panel').innerHTML = '<h1>カブ出荷</h1><p>左スライド：出荷可能　右スライド：出荷不可<br>動物は連続スライドで追い払え！<br>ボーナス中はスライドで自動選別。<br>誤判定・時間切れは合わせて3回まで。</p><button id="start">スタート</button><button class="secondary" id="rankTitleButton">ランキング</button><button class="secondary" id="titlesound">音 '+(muted?'OFF':'ON')+'</button>';
+    $('panel').innerHTML = '<h1>カブ出荷</h1><p>左スライド：出荷可能　右スライド：出荷不可<br>動物は連続スライドで追い払え！<br>ボーナス中はスライドで自動選別。<br>動物にかみつかれる前の連続正解で得点アップ！<br>誤判定・時間切れは合わせて3回まで。</p><button id="start">スタート</button><button class="secondary" id="rankTitleButton">ランキング</button><button class="secondary" id="titlesound">音 '+(muted?'OFF':'ON')+'</button>';
     $('start').onclick = start;
     $('rankTitleButton').onclick = () => ranking.show(false);
     $('titlesound').onclick = () => {
@@ -133,6 +150,7 @@ async function bootGame() {
     matchStartedAt = null;
     question = 1;
     score = errors = 0;
+    resetStreak();
     depart = [];
     dust = [];
     $('overlay').hidden = true;
@@ -140,7 +158,7 @@ async function bootGame() {
     next();
     syncAmbience();
   }
-  function next(){rootX=rootXTarget=0;phase='lifting';stageAt=now;silenceAnimals();animals=[];swipe=0;need=1;arrivalsLeft=0;arrivalAt=Infinity;arrivalIndex=0;rootY=-.48;limit=Math.max(3,12-(question-1)*.52);remaining=limit;setKind();rootTarget=1.12;harvestSound();for(let i=0;i<23;i++){let a=Math.random()*TAU;dust.push({x:Math.cos(a)*.6,y:.05,z:Math.sin(a)*.6,dx:Math.cos(a)*(.5+Math.random()),dz:Math.sin(a)*(.5+Math.random()),dy:.9+Math.random()*1.5,s:.025+Math.random()*.035,t:now})}ui()}
+  function next(){cleanSelection=true;rootX=rootXTarget=0;phase='lifting';stageAt=now;silenceAnimals();animals=[];swipe=0;need=1;arrivalsLeft=0;arrivalAt=Infinity;arrivalIndex=0;rootY=-.48;limit=Math.max(3,12-(question-1)*.52);remaining=limit;setKind();rootTarget=1.12;harvestSound();for(let i=0;i<23;i++){let a=Math.random()*TAU;dust.push({x:Math.cos(a)*.6,y:.05,z:Math.sin(a)*.6,dx:Math.cos(a)*(.5+Math.random()),dz:Math.sin(a)*(.5+Math.random()),dy:.9+Math.random()*1.5,s:.025+Math.random()*.035,t:now})}ui()}
   function beginSelection(){
     phase='select';
     arrivalsLeft=question===3?1:question>=4?Math.min(10,question-1):0;
@@ -156,6 +174,8 @@ async function bootGame() {
     const animal={type,slot,arrived:now,nextCall:now,voice:null};
     if(animals.length===0)matchStartedAt=performance.now();
     animals.push(animal);
+    cleanSelection = false;
+    resetStreak();
     need=resistance(animals.length);
     swipe=progress*need;
     phase='animals';rootXTarget=0;clearDirection();
@@ -206,11 +226,12 @@ async function bootGame() {
     pauseMatchClock();
     const correct = !timeout && yes === (kind === 0);
     if (correct) {
-      score++;
+      const points = awardSelection(cleanSelection);
       sound(780, .13, 'sine');
-      showFlash('正解！', '#b9f490');
+      showFlash('正解！ +' + points, '#b9f490');
     } else {
       errors++;
+      resetStreak();
       changeDay();
       sound(150, .25, 'sawtooth', .035);
       const reason = timeout ? '時間切れ' : ['正常なカブ','裂球','虫食い','奇形'][kind];
@@ -234,7 +255,8 @@ async function bootGame() {
       result();
       return;
     }
-    score++;
+    awardSelection(false);
+    cleanSelection = false;
     question++;
     harvestSound();
     setKind();
@@ -256,12 +278,12 @@ async function bootGame() {
     $('overlay').hidden = false;
     let best = score;
     try {
-      best = Math.max(score, Number(localStorage.getItem('kabu_60s_best') || 0));
-      localStorage.setItem('kabu_60s_best', best);
+      best = Math.max(score, Number(localStorage.getItem('kabu_fibonacci_best') || 0));
+      localStorage.setItem('kabu_fibonacci_best', best);
     } catch (e) {
       best = score;
     }
-    $('panel').innerHTML = '<h1 style="font-size:38px">出荷終了</h1><div class="big">'+score+'<span style="font-size:20px"> 個</span></div><p>正しく選別したカブ<br>最高記録：'+best+'個</p><button id="again">もう一度</button><button class="secondary" id="rankResultButton">ランキング</button><button class="x" id="share">Xにポスト</button><button class="secondary" id="home">タイトルへ戻る</button>';
+    $('panel').innerHTML = '<h1 style="font-size:38px">出荷終了</h1><div class="big">'+score+'<span style="font-size:20px"> 点</span></div><p>選別スコア<br>最高記録：'+best+'点</p><button id="again">もう一度</button><button class="secondary" id="rankResultButton">ランキング</button><button class="x" id="share">Xにポスト</button><button class="secondary" id="home">タイトルへ戻る</button>';
     ranking.record(score);
     $('again').onclick = start;
     $('rankResultButton').onclick = () => ranking.show(true);
@@ -269,7 +291,7 @@ async function bootGame() {
     $('share').onclick = share;
     ui();
   }
-  async function share(){let txt='カブ出荷で '+score+' 個の選別に成功！ #カブ出荷';let c=document.createElement('canvas');c.width=800;c.height=450;let x=c.getContext('2d');x.fillStyle='#243d27';x.fillRect(0,0,800,450);x.fillStyle='#f2e6c5';x.textAlign='center';x.font='bold 48px sans-serif';x.fillText('カブ出荷',400,105);x.font='bold 105px sans-serif';x.fillText(score+' 個',400,260);x.font='28px sans-serif';x.fillText('正しく選別したカブ',400,325);let b=await new Promise(r=>c.toBlob(r,'image/png'));let f=new File([b],'kabu-result.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({text:txt,files:[f]});return}catch(e){if(e.name==='AbortError')return}}let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(txt),'_blank','noopener');}
+  async function share(){let txt='カブ出荷で '+score+' 点を獲得！ #カブ出荷';let c=document.createElement('canvas');c.width=800;c.height=450;let x=c.getContext('2d');x.fillStyle='#243d27';x.fillRect(0,0,800,450);x.fillStyle='#f2e6c5';x.textAlign='center';x.font='bold 48px sans-serif';x.fillText('カブ出荷',400,105);x.font='bold 105px sans-serif';x.fillText(score+' 点',400,260);x.font='28px sans-serif';x.fillText('選別スコア',400,325);let b=await new Promise(r=>c.toBlob(r,'image/png'));let f=new File([b],'kabu-result.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({text:txt,files:[f]});return}catch(e){if(e.name==='AbortError')return}}let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(txt),'_blank','noopener');}
   let pointer=null;
    const swipeScale=()=>390/Math.max(320,Math.min(780,canvas.clientWidth));
    function clearDirection(){ $('yes').classList.remove('active');$('no').classList.remove('active'); }

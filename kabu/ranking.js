@@ -80,7 +80,7 @@ const ranking = (() => {
       position.textContent = (index + 1) + '位';
       nickname.textContent = row.name;
       nickname.className = 'rank-name';
-      score.textContent = row.score + '個';
+      score.textContent = row.score + '点';
       if (resultView && entry && entry.id === row.id) li.className = 'rank-own';
       li.append(position, nickname, score);
       list.append(li);
@@ -91,7 +91,7 @@ const ranking = (() => {
     const request = ++requestNumber;
     const notice = get('rankNotice');
     get('rankList').replaceChildren();
-    get('rankCurrent').textContent = resultView && entry ? '今回の記録：' + entry.score + '個' : '';
+    get('rankCurrent').textContent = resultView && entry ? '今回の記録：' + entry.score + '点' : '';
     updateForm();
 
     if (!isConfigured()) {
