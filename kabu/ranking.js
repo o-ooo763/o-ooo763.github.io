@@ -11,16 +11,26 @@ const ranking = (() => {
     return /^https:\/\/[^/]+\/?$/.test(config.url) && Boolean(config.publishableKey);
   }
 
-  async function rpc(method, parameters) {
-    if (!isConfigured()) throw new Error('Ranking is not configured');
-    const key = config.publishableKey;
-    const headers = {'apikey': key, 'Content-Type': 'application/json'};
-    if (key.split('.').length === 3) headers.Authorization = 'Bearer ' + key;
-    const response = await fetch(config.url.replace(/\/$/, '') + '/rest/v1/rpc/' + method, {
-      method: 'POST', headers, body: JSON.stringify(parameters), cache: 'no-store'
+  const gameId = 'kabu';
+  async function read(query) {
+    const response = await fetch(config.url + '/rest/v1/game_scores?' + query, {
+      headers: {apikey: config.publishableKey}, cache: 'no-store'
     });
     if (!response.ok) throw new Error('Ranking API: ' + response.status);
-    return response;
+    return response.json();
+  }
+
+  async function submit(record, name) {
+    const response = await fetch(config.url + '/rest/v1/game_scores', {
+      method: 'POST',
+      headers: {apikey: config.publishableKey, 'Content-Type': 'application/json', Prefer: 'return=minimal'},
+      body: JSON.stringify({game_id: gameId, id: record.id, name, score: record.score})
+    });
+    if (response.status === 409) {
+      const rows = await read('game_id=eq.' + gameId + '&id=eq.' + encodeURIComponent(record.id) + '&select=id,name,score');
+      if (rows.some(row => row.id === record.id && row.name === name && row.score === record.score)) return;
+    }
+    if (!response.ok) throw new Error('Ranking API: ' + response.status);
   }
 
   function setup() {
@@ -90,14 +100,13 @@ const ranking = (() => {
     }
     notice.textContent = '読み込み中…';
     try {
-      const response = await rpc('kabu_top_scores', {});
-      const rows = await response.json();
+      const rows = await read('game_id=eq.' + gameId + '&select=id,name,score&order=score.desc,created_at.asc,id.asc&limit=' + limit);
       if (!Array.isArray(rows)) throw new Error('Invalid ranking response');
       if (request !== requestNumber) return;
       drawRows(rows);
       const rank = resultView && entry ? rows.findIndex(row => row.id === entry.id) + 1 : 0;
       if (rank) get('rankCurrent').textContent += ' ／ ' + rank + '位';
-      notice.textContent = message || (resultView && saved ? (rank ? '登録済みです。' : '50位圏外です。') : '');
+      notice.textContent = resultView && saved && !rank ? (message ? message + ' ' : '') + '50位圏外です。' : message || (resultView && saved ? '登録済みです。' : '');
     } catch (error) {
       if (request === requestNumber) notice.textContent = 'ランキングを読み込めませんでした。';
       console.warn(error);
@@ -117,7 +126,7 @@ const ranking = (() => {
     updateForm();
     get('rankNotice').textContent = '登録中…';
     try {
-      await rpc('kabu_submit_score', {p_id: record.id, p_name: name, p_score: record.score});
+      await submit(record, name);
       if (entry === record) {
         saved = true;
         await load('登録しました。');

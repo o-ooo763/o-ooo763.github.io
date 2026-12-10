@@ -218,7 +218,7 @@ async function bootGame() {
     }
     silenceAnimals();
     animals = [];
-    if (errors > 3) {
+    if (errors >= 3) {
       result();
       return;
     }
