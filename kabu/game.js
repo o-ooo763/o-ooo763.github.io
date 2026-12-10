@@ -242,7 +242,7 @@ async function bootGame() {
   let kind = 0, seed = 12;
   let rootY = -.48, rootTarget = -.48, turn = 0;
   let animals = [], depart = [], dust = [];
-  let phase = 'title', question = 1, score = 0, errors = 0;
+  let phase = 'title', question = 1, shippedCount = 0, errors = 0;
   let limit = 12, remaining = 0, selectionRemaining = 0;
   let swipe = 0, need = 1, bonus = 0, bonusStart = 0;
   let now = 0, last = performance.now(), stageAt = 0;
@@ -847,8 +847,7 @@ async function bootGame() {
 
     $('hud').hidden = $('guide').hidden = $('bottom').hidden = !isPlaying;
     $('speedlines').hidden = !isBonus;
-    $('round').textContent = question;
-    $('score').textContent = score;
+    $('shipped').textContent = formatCount(shippedCount);
     $('lives').textContent = '猶予 ' + Math.max(0, MAX_ERRORS - errors);
 
     $('sliderow').hidden = !isRepelling;
@@ -883,17 +882,17 @@ async function bootGame() {
     fibCurrent = fibNext = 1;
   }
   function awardSelection(clean) {
-    const points = clean ? fibCurrent : 1;
-    if (clean && points < MAX_STREAK_POINTS) {
+    const count = clean ? fibCurrent : 1;
+    if (clean && count < MAX_STREAK_POINTS) {
       const next = Math.min(MAX_STREAK_POINTS, fibCurrent + fibNext);
       fibCurrent = fibNext;
       fibNext = next;
     } else {
       resetStreak();
     }
-    const previous = score;
-    score = Math.min(Number.MAX_SAFE_INTEGER, score + points);
-    return score - previous;
+    const previous = shippedCount;
+    shippedCount = Math.min(Number.MAX_SAFE_INTEGER, shippedCount + count);
+    return shippedCount - previous;
   }
   function title() {
     rootX = rootXTarget = 0;
@@ -908,7 +907,7 @@ async function bootGame() {
     setKind(0);
 
     $('overlay').hidden = false;
-    $('panel').innerHTML = '<h1>カブ出荷</h1><p>左スライド：出荷可能　右スライド：出荷不可<br>動物は連続スライドで追い払え！<br>ボーナス中はスライドで自動選別。<br>動物にかみつかれる前の連続正解で得点アップ！<br>選別ミス・選別時間切れ・追い払い失敗の合計3回で終了。</p><button id="start">スタート</button><button class="secondary" id="rankTitleButton">ランキング</button><button class="secondary" id="titlesound">音 '+(muted?'OFF':'ON')+'</button>';
+    $('panel').innerHTML = '<h1>カブ出荷</h1><p>左スライド：出荷可能　右スライド：出荷不可<br>動物は連続スライドで追い払え！<br>ボーナス中はスライドで自動選別。<br>動物にかみつかれる前の連続正解で出荷数アップ！<br>カブ1個につき11円。<br>選別ミス・選別時間切れ・追い払い失敗の合計3回で終了。</p><button id="start">スタート</button><button class="secondary" id="rankTitleButton">ランキング</button><button class="secondary" id="titlesound">音 '+(muted?'OFF':'ON')+'</button>';
     $('start').onclick = start;
     $('rankTitleButton').onclick = () => ranking.show(false);
     $('titlesound').onclick = () => {
@@ -940,7 +939,7 @@ async function bootGame() {
     loadAnimalAudio();
     silenceAnimals();
     question = 1;
-    score = errors = 0;
+    shippedCount = errors = 0;
     animalsRepelled = 0;
     resetStreak();
     depart = [];
@@ -1065,9 +1064,9 @@ async function bootGame() {
     const animalTimeout = timeout && phase === 'animals';
     const correct = !timeout && yes === (kind === 0);
     if (correct) {
-      const points = awardSelection(cleanSelection);
+      const count = awardSelection(cleanSelection);
       sound(780, .13, 'sine');
-      showFlash('正解！ +' + points, '#b9f490');
+      showFlash('正解！ +' + count + '個', '#b9f490');
     } else {
       errors++;
       resetStreak();
@@ -1099,7 +1098,7 @@ async function bootGame() {
     setKind();
     rootY = -.32;
     rootTarget = 1.12;
-    showFlash('+1', '#ffdc65');
+    showFlash('+1個', '#ffdc65');
     ui();
   }
   function result() {
@@ -1112,15 +1111,25 @@ async function bootGame() {
     animals = [];
     rootTarget = -.48;
     $('overlay').hidden = false;
-    let best = score;
+    let best = shippedCount;
     try {
-      best = Math.max(score, Number(localStorage.getItem('kabu_fibonacci_best') || 0));
+      best = Math.max(shippedCount, Number(localStorage.getItem('kabu_fibonacci_best') || 0));
       localStorage.setItem('kabu_fibonacci_best', best);
     } catch (e) {
-      best = score;
+      best = shippedCount;
     }
-    $('panel').innerHTML = '<h1 style="font-size:38px">出荷終了</h1><div class="big">'+score+'<span style="font-size:20px"> 点</span></div><p>選別スコア<br>最高記録：'+best+'点<br>追い払った動物：'+animalsRepelled+'匹</p><button id="again">もう一度</button><button class="secondary" id="rankResultButton">ランキング</button><button class="x" id="share">Xにポスト</button><button class="secondary" id="home">タイトルへ戻る</button>';
-    ranking.record(score);
+    $('panel').innerHTML = `
+      <h1 style="font-size:38px">出荷終了</h1>
+      <p class="earnings-label">手取り額</p>
+      <div class="big">${formatSales(shippedCount)}<span>円</span></div>
+      <p>出荷数：${formatCount(shippedCount)}個 × 11円<br>
+      最高手取り額：${formatSales(best)}円<br>
+      追い払った動物：${animalsRepelled}匹</p>
+      <button id="again">もう一度</button>
+      <button class="secondary" id="rankResultButton">ランキング</button>
+      <button class="x" id="share">Xにポスト</button>
+      <button class="secondary" id="home">タイトルへ戻る</button>`;
+    ranking.record(shippedCount);
     $('again').onclick = start;
     $('rankResultButton').onclick = () => ranking.show(true);
     $('home').onclick = title;
@@ -1128,7 +1137,7 @@ async function bootGame() {
     ui();
   }
   async function share() {
-    const text = 'カブ出荷で ' + score + ' 点を獲得！ #カブ出荷';
+    const text = 'カブ出荷で ' + formatCount(shippedCount) + '個出荷、手取り額' + formatSales(shippedCount) + '円！ #カブ出荷 https://o-ooo763.github.io/kabu/';
     const image = document.createElement('canvas');
     image.width = 800;
     image.height = 450;
@@ -1140,9 +1149,9 @@ async function bootGame() {
     context.font = 'bold 48px sans-serif';
     context.fillText('カブ出荷', 400, 105);
     context.font = 'bold 105px sans-serif';
-    context.fillText(score + ' 点', 400, 260);
+    context.fillText(formatSales(shippedCount) + '円', 400, 260, 720);
     context.font = '28px sans-serif';
-    context.fillText('選別スコア', 400, 325);
+    context.fillText('手取り額・' + formatCount(shippedCount) + '個出荷', 400, 325, 720);
     const blob = await new Promise(resolve => image.toBlob(resolve, 'image/png'));
     const file = new File([blob], 'kabu-result.png', {
       type: 'image/png'

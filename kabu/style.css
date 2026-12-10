@@ -52,8 +52,8 @@ canvas {
   font-size: 14px;
   text-shadow: 0 1px 3px #000
 }
-#score {
-  font-size: 23px;
+#shipped {
+  font-size: clamp(17px, 5vw, 23px);
   font-variant-numeric: tabular-nums
 }
 #sound {
@@ -396,3 +396,10 @@ h1 {
     opacity: .75
   }
 }
+
+#stats { gap: 8px; }
+.shipment { min-width: 0; overflow-wrap: anywhere; }
+#lives, #sound { flex-shrink: 0; }
+#panel .earnings-label { margin: 0; font-weight: 800; }
+#panel .big { font-size: clamp(25px, 9vw, 52px); overflow-wrap: anywhere; }
+#panel .big span { font-size: 20px; }

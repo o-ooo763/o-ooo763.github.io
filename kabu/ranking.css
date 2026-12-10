@@ -102,3 +102,6 @@
   padding: 12px;
   border-radius: 8px;
 }
+
+#rankList li strong { overflow-wrap: anywhere; text-align: right; min-width: 0; }
+#rankList li { grid-template-columns: 3em minmax(0, 1fr) minmax(0, auto); }

@@ -43,7 +43,7 @@ const ranking = (() => {
     dialog.innerHTML = `
       <section id="kabuRanking" role="dialog" aria-modal="true" aria-labelledby="rankHeading">
         <h2 id="rankHeading">ランキング TOP 50</h2>
-        <p class="rank-description">全プレイヤー共通</p>
+        <p class="rank-description">全プレイヤー共通・手取り額順</p>
         <p id="rankCurrent"></p>
         <form id="rankForm" hidden>
           <input id="rankName" aria-label="ニックネーム" placeholder="ニックネーム"
@@ -132,7 +132,7 @@ const ranking = (() => {
       position.textContent = (index + 1) + '位';
       nickname.textContent = row.name;
       nickname.className = 'rank-name';
-      score.textContent = row.score + '点';
+      score.textContent = formatSales(row.score) + '円';
       if (resultView && entry && entry.id === row.id) li.className = 'rank-own';
       li.append(position, nickname, score);
       list.append(li);
@@ -143,7 +143,7 @@ const ranking = (() => {
     const request = ++requestNumber;
     const notice = get('rankNotice');
     get('rankList').replaceChildren();
-    get('rankCurrent').textContent = resultView && entry ? '今回の記録：' + entry.score + '点' : '';
+    get('rankCurrent').textContent = resultView && entry ? '今回の手取り額：' + formatSales(entry.score) + '円（' + formatCount(entry.score) + '個）' : '';
     updateForm();
 
     if (!isConfigured()) {
