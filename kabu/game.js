@@ -106,7 +106,7 @@ async function bootGame() {
   }
   function awardSelection(clean) {
     const points = clean ? fibCurrent : 1;
-    if (clean) {
+    if (clean && points < MAX_STREAK_POINTS) {
       const next = Math.min(MAX_STREAK_POINTS, fibCurrent + fibNext);
       fibCurrent = fibNext;
       fibNext = next;
