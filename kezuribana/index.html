@@ -104,6 +104,9 @@ function cutFraction(before,after){
  if(after>=minChip)return 1;
  return clamp((before-minChip)/(before-after),0,1);
 }
+function handTarget(offset){
+ return offset>0?Math.min(offset*.016,.006):offset*.004;
+}
 let physics=newPlane(), targetProgress=0, verticalOffset=0, accumulator=0;
 let profile=[], thicknessIntegral=0, profileVersion=0;
 let cutBroken=false, breakTime=0;
@@ -136,7 +139,7 @@ function advanceCut(elapsed){
   accumulator-=stepSize;
   const start=physics.travel/boardLength,before=chipDepth(physics);
   const pull=targetProgress*boardLength+(targetProgress>=1?.03:0);
-  planeStep(physics,verticalOffset*.004,pull,stepSize);
+  planeStep(physics,handTarget(verticalOffset),pull,stepSize);
   const end=physics.travel/boardLength,after=chipDepth(physics);
   const fraction=cutFraction(before,after);
   if(physics.travel>0&&fraction<1){
