@@ -49,7 +49,7 @@ const tool=new Mesh(2,[.8,.8,.8]);function bladeOutline(){let arr=[];for(let i=0
 // A shallow ceramic dish catches recovered pieces.
 const dish=new Mesh(5,[.53,.56,.53]);for(let i=0;i<80;i++){let a=i/80*TAU,b=(i+1)/80*TAU;for(let j=0;j<12;j++){let r=j/12,s=(j+1)/12;function p(t,q){return [1.06*q*Math.cos(t),-.50+.19*q*q, .93*q*Math.sin(t)]}dish.quad(p(a,r),p(b,r),p(b,s),p(a,s),undefined,[[0,1,0],[0,1,0],[0,1,0],[0,1,0]])}}dish.upload();dish.shift=[3.55,0,.22];
 const TOOL_REST_POS=[-1.9,.82],TOOL_REST_DIR=[.98,-.22],SHELL_CLEARANCE=.006;let phase='title',yaw=.28,pitch=.93,dist=8.4,eye=[0,0,0],target=[.48,-.05,0],fov=.71,aspect=1,drag=null,viewDrag=null,toolPos=TOOL_REST_POS.slice(),toolDir=TOOL_REST_DIR.slice(),toolVisible=true,lastTime=performance.now(),organsStart=0,noticeUntil=0,animUntil=0,pendingFinish=0;
-function resetCamera(){yaw=.28;pitch=.93;dist=canvas.width/canvas.height<.8?18.5:12.8;if(drag)rebaseTool();else resetToolPose()}function camera(){aspect=canvas.width/canvas.height;eye=add(target,[dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw)]);gl.uniformMatrix4fv(loc.vp,false,mm(proj(fov,aspect),view(eye,target)));gl.uniform3fv(loc.eye,eye)}function resize(){let d=Math.min(devicePixelRatio||1,1.7);canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);gl.viewport(0,0,canvas.width,canvas.height);if(drag)rebaseTool();else resetCamera()}addEventListener('resize',resize);resize();
+function resetCamera(){yaw=.28;pitch=.93;dist=canvas.width/canvas.height<.8?18.5:12.8;if(drag)rebaseTool()}function camera(){aspect=canvas.width/canvas.height;eye=add(target,[dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw)]);gl.uniformMatrix4fv(loc.vp,false,mm(proj(fov,aspect),view(eye,target)));gl.uniform3fv(loc.eye,eye)}function resize(){let d=Math.min(devicePixelRatio||1,1.7);canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);gl.viewport(0,0,canvas.width,canvas.height);if(drag)rebaseTool();else resetCamera()}addEventListener('resize',resize);resize();resetToolPose();
 // 最新のカメラ座標で選択判定
 function pointerRay(x,y){camera();let r=canvas.getBoundingClientRect(),nx=(x-r.left)/r.width*2-1,ny=.70-(y-r.top)/r.height*2;let forward=norm(sub(target,eye)),right=norm(cross(forward,[0,1,0])),up=cross(right,forward);return {o:eye.slice(),d:norm(add(forward,add(mul(right,nx*Math.tan(fov/2)*aspect),mul(up,ny*Math.tan(fov/2)))))}}
 function screenHeading(dx,dy){camera();let forward=norm(sub(target,eye)),flatForward=norm([forward[0],0,forward[2]]),flatRight=norm(cross(flatForward,[0,1,0]));let v=add(mul(flatRight,dx),mul(flatForward,-dy));let l=Math.hypot(v[0],v[2]);return l>.0001?[v[0]/l,v[2]/l]:null}
@@ -77,7 +77,7 @@ function resolveTool(x,z,dx,dz){let {angle,depth}=settings(),a=angle*PI/180,back
 function bladeY(x,z){return resolveTool(x,z,...toolDir).y}
 function resetToolPose(){
   if(matchMedia('(pointer:coarse)').matches){
-    const a=yaw-.24,dx=Math.sin(a),dz=Math.cos(a);
+    const a=.28-.24,dx=Math.sin(a),dz=Math.cos(a);
     toolPos=[dx*1.85,dz*1.85];toolDir=[-dx,-dz];
   }else{toolPos=TOOL_REST_POS.slice();toolDir=TOOL_REST_DIR.slice()}
 }
@@ -156,7 +156,6 @@ canvas.addEventListener('pointermove',e=>{
     viewDrag.x=e.clientX;viewDrag.y=e.clientY;
     // 視点が変わった分はヘラの移動量に含めない。
     if(drag)rebaseTool();
-    else if(matchMedia('(pointer:coarse)').matches)resetToolPose();
     return;
   }
   if(drag?.id!==e.pointerId)return;
