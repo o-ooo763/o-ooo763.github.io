@@ -19,10 +19,15 @@
 #board footer{display:flex;justify-content:space-between;gap:8px}
 #shareNote,#rankNote{margin:5px 0;min-height:1em}
 #turnHint{margin:8px 0 0;font-size:12px;line-height:1.5;color:#e6c8a1;text-align:center}
-</style></head><body><canvas id="stage" aria-label="3Dホタテ剥きゲーム"></canvas><div id="hud" class="hud hidden"><div><div class="brand">貝柱回収シミュレータ</div><div class="turn" id="turn">1 / 3</div><div class="small" id="status">ヘラを差し込む位置を選ぶ</div></div><div class="score"><span id="score">0.00</span><span style="font-size:15px">%</span><div class="small">回収率</div><div class="meter"><i id="meter"></i></div></div></div><div id="notice" class="hidden"></div><div id="bottom" class="bottom hidden"><div class="controls"><p class="hint">ヘラの持ち手をドラッグ：剥く ／ もう1本の指・外側：視点回転</p><div class="controlrow"><label for="angle">ヘラの傾き</label><input id="angle" type="range" min="0" max="48" value="10" step="1"><output id="angleOut">10°</output></div><p id="turnHint" class="hidden" role="status"></p><div class="actions"><button id="view" class="secondary">視点を戻す</button><button id="finish" class="secondary">終了する</button></div><div class="legend"><span><i class="dot"></i>貝柱</span><span><i class="dot gray"></i>ヘラ</span>ドラッグを離すと1回終了</div></div></div><div id="title" class="overlay"><div class="panel"><div class="eyebrow">SCALLOP · SHUCKING</div><h1>貝柱回収シミュレータ</h1><p>三度の手さばきで、貝柱を余すことなく。<br>貝殻に沿わせ、きれいにすくい取れ。</p><button id="start">はじめる</button><button id="titleRank" class="secondary">ランキング</button></div></div><div id="result" class="overlay hidden"><div class="panel"><h2 id="grade">結果</h2><div class="big"><span id="finalScore">0.00</span><span style="font-size:25px">%</span></div><div class="small" id="grams"></div><div id="history"></div><form id="registration"><input id="nickname" maxlength="20" required placeholder="ニックネーム" autocomplete="nickname" aria-label="ニックネーム"><button id="submitScore">登録</button></form>
+#languagePicker{position:absolute;top:max(12px,env(safe-area-inset-top));right:16px;z-index:5;background:#171c1dee;color:#f5f0e6;border:1px solid #827963;border-radius:5px;padding:8px;max-width:45vw}
+#title .panel h1{overflow-wrap:anywhere}
+#titleRank{margin-top:6px}
+.hud>div:first-child{max-width:65%}
+.legend{flex-wrap:wrap}
+</style></head><body><canvas id="stage" aria-label="貝柱回収シミュレータ"></canvas><select id="languagePicker" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ko">한국어</option><option value="es">Español</option></select><div id="hud" class="hud hidden"><div><div class="brand" data-t="title">貝柱回収シミュレータ</div><div class="turn" id="turn">1 / 3</div><div class="small" id="status">ヘラを差し込む位置を選ぶ</div></div><div class="score"><span id="score">0.00</span><span style="font-size:15px">%</span><div class="small" data-t="rate">回収率</div><div class="meter"><i id="meter"></i></div></div></div><div id="notice" class="hidden"></div><div id="bottom" class="bottom hidden"><div class="controls"><p class="hint" data-t="controls">ヘラの持ち手をドラッグ：剥く ／ もう1本の指・外側：視点回転</p><div class="controlrow"><label for="angle" data-t="angle">ヘラの傾き</label><input id="angle" type="range" min="0" max="48" value="10" step="1"><output id="angleOut">10°</output></div><p id="turnHint" class="hidden" role="status"></p><div class="actions"><button data-t="reset" id="view" class="secondary">視点を戻す</button><button data-t="finish" id="finish" class="secondary">終了する</button></div><div class="legend"><span><i class="dot"></i><span data-t="meat">貝柱</span></span><span><i class="dot gray"></i><span data-t="tool">ヘラ</span></span><span data-t="release">ドラッグを離すと1回終了</span></div></div></div><div id="title" class="overlay"><div class="panel"><div class="eyebrow">SCALLOP · SHUCKING</div><h1 data-t="title">貝柱回収シミュレータ</h1><p data-t="intro">3回で貝柱をきれいに回収しよう。</p><button data-t="start" id="start">はじめる</button><button data-t="rank" id="titleRank" class="secondary">ランキング</button></div></div><div id="result" class="overlay hidden"><div class="panel"><h2 id="grade">結果</h2><div class="big"><span id="finalScore">0.00</span><span style="font-size:25px">%</span></div><div class="small" id="grams"></div><div id="history"></div><form id="registration"><input id="nickname" maxlength="20" required placeholder="ニックネーム" autocomplete="nickname" aria-label="ニックネーム"><button data-t="submit" id="submitScore">登録</button></form>
 <div id="rankNote" class="small" role="status"></div>
-<div class="result-actions"><button id="retry">もう一度</button><button id="resultRank" class="secondary">ランキング</button><button class="secondary" id="share">Xにポスト</button></div><div class="small" id="shareNote" role="status"></div></div></div><div id="error" class="hidden"></div>
-<dialog id="board"><h2>世界ランキング</h2><div id="boardNote" class="small" role="status"></div><ol id="rankList"></ol><footer><button id="refreshRank" class="secondary">更新</button><button id="closeRank">閉じる</button></footer></dialog>
+<div class="result-actions"><button data-t="retry" id="retry">もう一度</button><button id="home" class="secondary">タイトル</button><button data-t="rank" id="resultRank" class="secondary">ランキング</button><button data-t="share" class="secondary" id="share">Xにポスト</button></div><div class="small" id="shareNote" role="status"></div></div></div><div id="error" class="hidden"></div>
+<dialog id="board"><h2 data-t="world">世界ランキング</h2><div id="boardNote" class="small" role="status"></div><ol id="rankList"></ol><footer><button data-t="refresh" id="refreshRank" class="secondary">更新</button><button data-t="close" id="closeRank">閉じる</button></footer></dialog>
 <script>
 (()=>{'use strict';
 const $=s=>document.getElementById(s), canvas=$('stage'), gpu=canvas.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true}),software=!gpu,ctx=software?canvas.getContext('2d'):null;const noop=()=>{},gl=gpu||new Proxy({createBuffer:()=>({}),createShader:()=>({}),createProgram:()=>({}),getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:()=>0},{get:(o,k)=>k in o?o[k]:noop});
@@ -98,18 +103,18 @@ function updateTurnHint(){
     if(f.remain < .25) thin += mass;
   }
   let message;
-  if(last < 5) message = 'ヘラと貝殻の接触をよく観察してみよう。';
-  else if(thin > remaining * .5) message = '薄く残った部分は、見る角度で印象が変わるかも。';
-  else if(attempt === 1) message = '貝殻の曲面にも注目してみよう。';
-  else message = '残った貝柱の厚さや形をよく観察してみよう。';
-  hint.textContent = 'ヒント：' + message;
+  if(last < 5) message = t('hint1');
+  else if(thin > remaining * .5) message = t('hint2');
+  else if(attempt === 1) message = t('hint3');
+  else message = t('hint4');
+  hint.textContent = t('hint') + message;
   hint.classList.remove('hidden');
 }
-function updateHUD(){updateTurnHint();let s=clamp(removed/total*100,0,100);$('score').textContent=s.toFixed(2);$('meter').style.width=s+'%';$('turn').textContent=Math.min(attempt+1,3)+' / 3';$('status').textContent=attempt>=3?'作業終了':drag?.kind==='tool'?'ヘラを動かしています':'ヘラを差し込む位置を選ぶ'}
+function updateHUD(){updateTurnHint();let s=clamp(removed/total*100,0,100);$('score').textContent=s.toFixed(2);$('meter').style.width=s+'%';$('turn').textContent=Math.min(attempt+1,3)+' / 3';$('status').textContent=attempt>=3?t('done'):drag?.kind==='tool'?t('moving'):t('pick')}
 // 接触範囲の剥離量を積算
 function contact(x,z,dx,dz,step){let pose=resolveTool(x,z,dx,dz),a=pose.a,cs=Math.cos(a),sn=Math.sin(a),side=[-dz,dx];for(let f of faces){if(f.remain<.0001)continue;let qx=f.x-x,qz=f.z-z,along=qx*dx+qz*dz,lat=Math.abs(qx*side[0]+qz*side[1]);let localZ=(-along+.015*sn)/cs;if(localZ<0||localZ>1)continue;let co=1-2*localZ,bladeWidth=.48*Math.sqrt(Math.max(0,1-co*co))*(.84+.16*co);if(lat>bladeWidth+.012)continue;let base=surface(f.x,f.z)+.025,localY=pose.y+localZ*sn-.015*cs;let frac=clamp((localY-base)/f.h,0,1);if(frac>=f.remain-.001)continue;let force=(1-lat/.55)*(.95+.05*cs);f.stress+=step*force;let adhesion=.012+.006*(.5+.5*Math.sin(f.x*91+f.z*53));if(f.stress>adhesion){f.cut=f.cut===null?frac:Math.min(f.cut,frac);if(frac<.018)f.cut=0;}for(let i of f.ids){let v=verts[i];v.vel=clamp(v.vel+step*force*2,-.45,.45)}dirty=true}}
 function sweep(x,z,heading){let ox=toolPos[0],oz=toolPos[1],dx=x-ox,dz=z-oz,len=Math.hypot(dx,dz);if(len<.025)return;dx/=len;dz/=len;if(heading){drag.heading=heading.slice();toolDir=heading.slice()}else if(!drag.heading){let hx=x-drag.start[0],hz=z-drag.start[1],l=Math.hypot(hx,hz);if(l<.075)return;drag.heading=[hx/l,hz/l];toolDir=drag.heading.slice()}let count=Math.max(1,Math.ceil(len/.035)),step=len/count;for(let j=1;j<=count;j++)contact(ox+dx*step*j,oz+dz*step*j,toolDir[0],toolDir[1],step);toolPos=[x,z];drag.travel+=len;}
-function settleTurn(){if(!drag||drag.kind!=='tool')return;let travel=drag.travel;drag=null;if(travel<.055){faces.forEach(f=>{f.cut=null;f.stress=0});resetToolPose();updateHUD();return}let recovered=[],gain=0;for(let f of faces){if(f.cut!==null&&f.cut<f.remain){let old=f.remain,low=f.cut;gain+=(old-low)*f.area*f.h;recovered.push({f,low,high:old});f.remain=low}f.cut=null;f.stress=0}if(recovered.length){let m=new Mesh(1,[.93,.86,.75]);meshFrom(recovered,m,true);pieces.push({m,start:performance.now(),index:pieces.length});}removed+=gain;attempt++;records.push(gain/total*100);dirty=true;animUntil=performance.now()+850;resetToolPose();updateHUD();say(gain>0?`回収 +${(gain/total*100).toFixed(2)}%`:'貝柱にヘラが届きませんでした',1200);if(attempt>=3||removed/total>.99999){pendingFinish=performance.now()+950}}
+function settleTurn(){if(!drag||drag.kind!=='tool')return;let travel=drag.travel;drag=null;if(travel<.055){faces.forEach(f=>{f.cut=null;f.stress=0});resetToolPose();updateHUD();return}let recovered=[],gain=0;for(let f of faces){if(f.cut!==null&&f.cut<f.remain){let old=f.remain,low=f.cut;gain+=(old-low)*f.area*f.h;recovered.push({f,low,high:old});f.remain=low}f.cut=null;f.stress=0}if(recovered.length){let m=new Mesh(1,[.93,.86,.75]);meshFrom(recovered,m,true);pieces.push({m,start:performance.now(),index:pieces.length});}removed+=gain;attempt++;records.push(gain/total*100);dirty=true;animUntil=performance.now()+850;resetToolPose();updateHUD();say(gain>0?t('gain',{n:(gain/total*100).toFixed(2)}):t('miss'),1200);if(attempt>=3||removed/total>.99999){pendingFinish=performance.now()+950}}
 // カメラとヘラの指を別々に保持する。
 function rebaseTool(){
   if(!drag)return;
@@ -179,7 +184,7 @@ function cancelPointer(e){
 canvas.addEventListener('pointercancel',cancelPointer);
 canvas.addEventListener('lostpointercapture',cancelPointer);
 canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('wheel',e=>{if(phase==='play'&&!drag){e.preventDefault();dist=clamp(dist+e.deltaY*.006,8,22)}},{passive:false});
-function start(){resetRegistration();phase='play';pendingFinish=0;attempt=0;records=[];removed=0;for(let f of faces){f.remain=1;f.cut=null;f.stress=0}for(let v of verts){v.dy=0;v.vel=0}for(let p of pieces)gl.deleteBuffer(p.m.b);pieces=[];dirty=true;drag=null;viewDrag=null;organsStart=performance.now();animUntil=organsStart+700;resetToolPose();resetCamera();$('title').classList.add('hidden');$('result').classList.add('hidden');$('hud').classList.remove('hidden');$('bottom').classList.remove('hidden');updateHUD();say('貝殻に沿ってヘラを滑らせよう',1700)}function finish(){if(phase!=='play')return;if(drag?.kind==='tool')settleTurn();phase='result';viewDrag=null;pendingFinish=0;$('bottom').classList.add('hidden');$('hud').classList.add('hidden');$('result').classList.remove('hidden');$('notice').classList.add('hidden');let s=clamp(removed/total*100,0,100);$('finalScore').textContent=s.toFixed(2);$('grade').textContent=s>=99.95?'完璧な剥き身':s>=95?'見事な手さばき':s>=80?'あと少し！':'まだ貝柱が残っています';$('grams').textContent=`回収 ${(s*.3).toFixed(3)}g ／ 残り ${((100-s)*.3).toFixed(3)}g（換算値）`;$('history').textContent=records.map((v,i)=>`${i+1}回目：${v.toFixed(2)}%`).join('　')||'未回収';try{let b=+localStorage.getItem('scallop-best')||0;if(s>b)localStorage.setItem('scallop-best',s);$('history').textContent+='　自己最高 '+Math.max(s,b).toFixed(2)+'%'}catch{}}
+function start(){$('languagePicker').classList.add('hidden');resetRegistration();phase='play';pendingFinish=0;attempt=0;records=[];removed=0;for(let f of faces){f.remain=1;f.cut=null;f.stress=0}for(let v of verts){v.dy=0;v.vel=0}for(let p of pieces)gl.deleteBuffer(p.m.b);pieces=[];dirty=true;drag=null;viewDrag=null;organsStart=performance.now();animUntil=organsStart+700;resetToolPose();resetCamera();$('title').classList.add('hidden');$('result').classList.add('hidden');$('hud').classList.remove('hidden');$('bottom').classList.remove('hidden');updateHUD();say(t('guide'),1700)}function finish(){if(phase!=='play')return;if(drag?.kind==='tool')settleTurn();phase='result';viewDrag=null;pendingFinish=0;$('bottom').classList.add('hidden');$('hud').classList.add('hidden');$('result').classList.remove('hidden');$('notice').classList.add('hidden');let s=clamp(removed/total*100,0,100);$('finalScore').textContent=s.toFixed(2);$('grade').textContent=s>=99.95?t('perfect'):s>=95?t('great'):s>=80?t('almost'):t('left');$('grams').textContent=t('grams',{a:(s*.3).toFixed(3),b:((100-s)*.3).toFixed(3)});$('history').textContent=records.map((v,i)=>t('stroke',{i:i+1,v:v.toFixed(2)})).join('　')||t('none');try{let b=+localStorage.getItem('scallop-best')||0;if(s>b)localStorage.setItem('scallop-best',s);$('history').textContent+='　'+t('best',{n:Math.max(s,b).toFixed(2)})}catch{}}
 $('start').onclick=start;$('retry').onclick=start;$('finish').onclick=finish;$('view').onclick=resetCamera;$('angle').oninput=()=>{$('angleOut').textContent=$('angle').value+'°'};
 function renderSoftware(){if(!ctx)return;const w=canvas.width,h=canvas.height,k=h/(2*Math.tan(fov/2)),f=norm(sub(target,eye)),r=norm(cross(f,[0,1,0])),u=cross(r,f),light=norm([-3,6,2]);ctx.fillStyle='#293231';ctx.fillRect(0,0,w,h);let tris=[];for(let m of drawQueue){if(m===table)continue;let d=m.cpu,t=m.rot,s=m.shift;for(let i=0;i<d.length;i+=24){let p=[],depth=0,n=[0,0,0];for(let j=0;j<3;j++){let a=i+j*8,x=d[a],y=d[a+1],z=d[a+2],q=[t[0]*x+t[3]*y+t[6]*z+s[0]-eye[0],t[1]*x+t[4]*y+t[7]*z+s[1]-eye[1],t[2]*x+t[5]*y+t[8]*z+s[2]-eye[2]],dep=dot(q,f);if(dep<.05)break;p.push([w/2+k*dot(q,r)/dep,h*.35-k*dot(q,u)/dep]);depth+=dep;for(let l=0;l<3;l++)n[l]+=t[l]*d[a+3]+t[l+3]*d[a+4]+t[l+6]*d[a+5]}if(p.length!==3)continue;let nn=norm(n),shade=.48+.57*Math.max(0,dot(nn,light)),col=m.color;let vary=1;if(m.kind===0)vary=.94+.07*Math.sin(d[i+6]*TAU*23)+.03*Math.sin(d[i+7]*138);if(m.kind===2){col=[.68,.72,.73];shade=.55+.5*Math.abs(dot(nn,light))}let rgb=col.map(v=>Math.round(255*Math.pow(clamp(v*shade*vary,0,1),.83)));tris.push({p,depth:depth/3,c:`rgb(${rgb.join(',')})`})}}tris.sort((a,b)=>b.depth-a.depth);ctx.lineWidth=1.05;ctx.lineJoin="round";for(let t of tris){ctx.beginPath();ctx.moveTo(...t.p[0]);ctx.lineTo(...t.p[1]);ctx.lineTo(...t.p[2]);ctx.closePath();ctx.fillStyle=t.c;ctx.strokeStyle=t.c;ctx.fill();ctx.stroke()}drawQueue=[]}
 function relaxMuscle(dt){
@@ -230,7 +235,7 @@ async function rankRequest(query = '', options = {}) {
 }
 async function loadRanking() {
   const list = $('rankList');
-  $('boardNote').textContent = '読み込み中…';
+  $('boardNote').textContent = t('loading');
   list.replaceChildren();
   try {
     const response = await rankRequest('?select=id,name,score&order=score.desc,created_at.asc,id.asc&limit=50');
@@ -242,7 +247,7 @@ async function loadRanking() {
       const li = document.createElement('li');
       if (row.id === runId) li.className = 'mine';
       const position = document.createElement('span');
-      position.textContent = rank + '位';
+      position.textContent = t('place',{n:rank});
       const name = document.createElement('span');
       name.textContent = row.name;
       const score = document.createElement('strong');
@@ -250,9 +255,9 @@ async function loadRanking() {
       li.append(position, name, score);
       list.append(li);
     });
-    $('boardNote').textContent = rows.length ? '上位50件' : 'まだ記録がありません';
+    $('boardNote').textContent = rows.length ? t('top') : t('empty');
   } catch {
-    $('boardNote').textContent = 'ランキングを取得できませんでした。';
+    $('boardNote').textContent = t('rankError');
   }
 }
 function openRanking() {
@@ -270,13 +275,13 @@ $('registration').onsubmit = async event => {
   if (phase !== 'result' || registered || submitting) return;
   const name = $('nickname').value.trim();
   if (!name || Array.from(name).length > 20) {
-    $('rankNote').textContent = '名前を1〜20文字で入力してください。';
+    $('rankNote').textContent = t('nameError');
     return;
   }
   const id = runId, score = currentScore();
   submitting = true;
   $('submitScore').disabled = true;
-  $('rankNote').textContent = '登録中…';
+  $('rankNote').textContent = t('submitting');
   try {
     await rankRequest('', {
       method: 'POST',
@@ -285,16 +290,16 @@ $('registration').onsubmit = async event => {
     });
     if (runId !== id) return;
     registered = true;
-    $('rankNote').textContent = '登録しました。';
+    $('rankNote').textContent = t('registered');
     try { localStorage.setItem('scallop-name', name); } catch {}
     const response = await rankRequest('?select=id&score=gt.' + score + '&limit=1', {
       headers: { Prefer: 'count=exact', Range: '0-0' }
     });
     const count = Number((response.headers.get('content-range') || '*/NaN').split('/').pop());
-    if (runId === id && Number.isFinite(count)) $('rankNote').textContent = '世界 ' + (count + 1) + '位';
+    if (runId === id && Number.isFinite(count)) $('rankNote').textContent = t('worldPlace',{n:count+1});
     if ($('board').open) loadRanking();
   } catch {
-    if (runId === id && !registered) $('rankNote').textContent = '登録に失敗しました。もう一度お試しください。';
+    if (runId === id && !registered) $('rankNote').textContent = t('submitError');
   } finally {
     if (runId === id) {
       submitting = false;
@@ -315,12 +320,12 @@ function makeResultImage() {
   c.fillStyle = '#e6c8a1';
   c.font = 'bold 34px sans-serif';
   c.textAlign = 'center';
-  c.fillText('貝柱回収シミュレータ', 600, 48);
+  c.fillText(t('title'), 600, 48);
   c.fillStyle = '#151a1b';
   c.fillRect(0, 480, 1200, 150);
   c.fillStyle = '#f0d8ad';
   c.font = 'bold 64px sans-serif';
-  c.fillText('回収率 ' + (currentScore() / 100).toFixed(2) + '%', 600, 554);
+  c.fillText(t('rate') + ' ' + (currentScore() / 100).toFixed(2) + '%', 600, 554);
   c.fillStyle = '#e6dfd1';
   c.font = '22px sans-serif';
   c.fillText(gameUrl, 600, 602);
@@ -336,8 +341,8 @@ const resultObserver = new MutationObserver(() => {
 });
 resultObserver.observe($('result'), { attributes: true, attributeFilter: ['class'] });
 $('share').onclick = async () => {
-  const text = '貝柱回収シミュレータ　回収率 ' + (currentScore() / 100).toFixed(2) + '%！';
-  if (!shareFile) { $('shareNote').textContent = '結果画像を準備中です。'; makeResultImage(); return; }
+  const text = t('post',{title:t('title'),n:(currentScore()/100).toFixed(2)});
+  if (!shareFile) { $('shareNote').textContent = t('preparing'); makeResultImage(); return; }
   const data = { files: [shareFile], text: text + '\n' + gameUrl };
   if (navigator.canShare?.(data)) {
     try { await navigator.share(data); return; }
@@ -350,7 +355,482 @@ $('share').onclick = async () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
   window.open('https://x.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(gameUrl), '_blank', 'noopener');
-  $('shareNote').textContent = '保存した画像をXの投稿画面で添付してください。';
+  $('shareNote').textContent = t('attach');
 };
+
+
+const translations = {
+ "title": [
+  "貝柱回収シミュレータ",
+  "Scallop Shucking Simulator",
+  "扇贝柱回收模拟器",
+  "干貝回收模擬器",
+  "가리비 관자 회수 시뮬레이터",
+  "Simulador de vieiras"
+ ],
+ "intro": [
+  "3回で貝柱をきれいに回収しよう。",
+  "Recover as much scallop meat as possible in three strokes.",
+  "用三次操作尽可能完整地取出贝柱。",
+  "用三次操作盡可能完整地取出干貝。",
+  "세 번의 동작으로 관자를 최대한 깨끗하게 떼어 내세요.",
+  "Extrae la mayor cantidad de carne de vieira en tres intentos."
+ ],
+ "start": [
+  "はじめる",
+  "Play",
+  "开始",
+  "開始",
+  "시작",
+  "Jugar"
+ ],
+ "rank": [
+  "ランキング",
+  "Ranking",
+  "排行榜",
+  "排行榜",
+  "순위표",
+  "Clasificación"
+ ],
+ "world": [
+  "世界ランキング",
+  "World ranking",
+  "全球排行榜",
+  "全球排行榜",
+  "세계 순위표",
+  "Clasificación mundial"
+ ],
+ "rate": [
+  "回収率",
+  "Recovery",
+  "回收率",
+  "回收率",
+  "회수율",
+  "Recuperación"
+ ],
+ "pick": [
+  "ヘラを差し込む位置を選ぶ",
+  "Choose where to insert the spatula",
+  "选择刮刀的插入位置",
+  "選擇刮刀的插入位置",
+  "주걱을 넣을 위치를 선택하세요",
+  "Elige dónde introducir la espátula"
+ ],
+ "moving": [
+  "ヘラを動かしています",
+  "Moving the spatula",
+  "正在移动刮刀",
+  "正在移動刮刀",
+  "주걱 이동 중",
+  "Moviendo la espátula"
+ ],
+ "done": [
+  "作業終了",
+  "Finished",
+  "操作结束",
+  "操作結束",
+  "작업 완료",
+  "Finalizado"
+ ],
+ "controls": [
+  "ヘラの持ち手をドラッグ：剥く ／ もう1本の指・外側：視点回転",
+  "Drag the handle to scrape. Drag outside or use a second finger to rotate the view.",
+  "拖动手柄刮取；拖动外侧或用第二根手指旋转视角。",
+  "拖曳手柄刮取；拖曳外側或用第二根手指旋轉視角。",
+  "손잡이를 끌어 관자를 떼세요. 바깥쪽 또는 다른 손가락으로 시점을 돌리세요.",
+  "Arrastra el mango para raspar. Arrastra fuera o usa otro dedo para girar la vista."
+ ],
+ "angle": [
+  "ヘラの傾き",
+  "Spatula angle",
+  "刮刀倾角",
+  "刮刀傾角",
+  "주걱 기울기",
+  "Ángulo"
+ ],
+ "reset": [
+  "視点を戻す",
+  "Reset view",
+  "重置视角",
+  "重設視角",
+  "시점 초기화",
+  "Restablecer vista"
+ ],
+ "finish": [
+  "終了する",
+  "Finish",
+  "结束",
+  "結束",
+  "종료",
+  "Terminar"
+ ],
+ "meat": [
+  "貝柱",
+  "Scallop meat",
+  "贝柱",
+  "干貝",
+  "관자",
+  "Carne"
+ ],
+ "tool": [
+  "ヘラ",
+  "Spatula",
+  "刮刀",
+  "刮刀",
+  "주걱",
+  "Espátula"
+ ],
+ "release": [
+  "ドラッグを離すと1回終了",
+  "Release to end the stroke",
+  "松开即完成一次操作",
+  "放開即完成一次操作",
+  "손을 떼면 1회 종료",
+  "Suelta para terminar el intento"
+ ],
+ "result": [
+  "結果",
+  "Results",
+  "结果",
+  "結果",
+  "결과",
+  "Resultado"
+ ],
+ "name": [
+  "ニックネーム",
+  "Nickname",
+  "昵称",
+  "暱稱",
+  "닉네임",
+  "Apodo"
+ ],
+ "submit": [
+  "登録",
+  "Submit",
+  "提交",
+  "提交",
+  "등록",
+  "Enviar"
+ ],
+ "retry": [
+  "もう一度",
+  "Retry",
+  "再玩一次",
+  "再玩一次",
+  "다시 하기",
+  "Reintentar"
+ ],
+ "share": [
+  "Xにポスト",
+  "Post on X",
+  "发布到 X",
+  "發佈到 X",
+  "X에 게시",
+  "Publicar en X"
+ ],
+ "refresh": [
+  "更新",
+  "Refresh",
+  "刷新",
+  "重新整理",
+  "새로고침",
+  "Actualizar"
+ ],
+ "close": [
+  "閉じる",
+  "Close",
+  "关闭",
+  "關閉",
+  "닫기",
+  "Cerrar"
+ ],
+ "hint1": [
+  "ヘラと貝殻の接触をよく観察してみよう。",
+  "Watch how the spatula meets the shell.",
+  "仔细观察刮刀与贝壳的接触。",
+  "仔細觀察刮刀與貝殼的接觸。",
+  "주걱과 껍데기가 닿는 부분을 관찰해 보세요.",
+  "Observa cómo toca la espátula la concha."
+ ],
+ "hint2": [
+  "薄く残った部分は、見る角度で印象が変わるかも。",
+  "Thin remnants may look different from another angle.",
+  "换个角度观察薄薄的残留部分，也许会有所发现。",
+  "換個角度觀察薄薄的殘留部分，也許會有所發現。",
+  "얇게 남은 부분은 보는 각도에 따라 달라 보일 수 있어요.",
+  "Los restos finos pueden verse distintos desde otro ángulo."
+ ],
+ "hint3": [
+  "貝殻の曲面にも注目してみよう。",
+  "Pay attention to the curve of the shell.",
+  "也留意一下贝壳的曲面。",
+  "也留意一下貝殼的曲面。",
+  "껍데기의 곡면에도 주목해 보세요.",
+  "Fíjate también en la curvatura de la concha."
+ ],
+ "hint4": [
+  "残った貝柱の厚さや形をよく観察してみよう。",
+  "Look closely at the shape and thickness of what remains.",
+  "仔细观察残留贝柱的厚度和形状。",
+  "仔細觀察殘留干貝的厚度和形狀。",
+  "남은 관자의 두께와 모양을 살펴보세요.",
+  "Observa el grosor y la forma de lo que queda."
+ ],
+ "hint": [
+  "ヒント：",
+  "Hint: ",
+  "提示：",
+  "提示：",
+  "힌트: ",
+  "Pista: "
+ ],
+ "gain": [
+  "回収 +{n}%",
+  "Recovered +{n}%",
+  "回收 +{n}%",
+  "回收 +{n}%",
+  "회수 +{n}%",
+  "Recuperado +{n}%"
+ ],
+ "miss": [
+  "貝柱にヘラが届きませんでした",
+  "The spatula did not reach the meat",
+  "刮刀未接触贝柱",
+  "刮刀未接觸干貝",
+  "주걱이 관자에 닿지 않았습니다",
+  "La espátula no alcanzó la carne"
+ ],
+ "guide": [
+  "貝殻に沿ってヘラを滑らせよう",
+  "Slide the spatula along the shell",
+  "沿贝壳滑动刮刀",
+  "沿貝殼滑動刮刀",
+  "껍데기를 따라 주걱을 움직여 보세요",
+  "Desliza la espátula por la concha"
+ ],
+ "perfect": [
+  "完璧な剥き身",
+  "Perfect shuck",
+  "完美取出",
+  "完美取出",
+  "완벽한 회수",
+  "Extracción perfecta"
+ ],
+ "great": [
+  "見事な手さばき",
+  "Great technique",
+  "出色的手法",
+  "出色的手法",
+  "훌륭한 솜씨",
+  "Gran técnica"
+ ],
+ "almost": [
+  "あと少し！",
+  "Almost there!",
+  "就差一点！",
+  "就差一點！",
+  "조금만 더!",
+  "¡Casi!"
+ ],
+ "left": [
+  "まだ貝柱が残っています",
+  "Some meat remains",
+  "还有贝柱残留",
+  "還有干貝殘留",
+  "관자가 아직 남아 있습니다",
+  "Aún queda carne"
+ ],
+ "grams": [
+  "回収 {a}g ／ 残り {b}g（換算値）",
+  "Recovered {a} g / Left {b} g (estimated)",
+  "回收 {a}克 / 剩余 {b}克（估算）",
+  "回收 {a}克 / 剩餘 {b}克（估算）",
+  "회수 {a}g / 남은 양 {b}g (환산값)",
+  "Extraído {a} g / Restante {b} g (estimado)"
+ ],
+ "stroke": [
+  "{i}回目：{v}%",
+  "Stroke {i}: {v}%",
+  "第{i}次：{v}%",
+  "第{i}次：{v}%",
+  "{i}회: {v}%",
+  "Intento {i}: {v}%"
+ ],
+ "none": [
+  "未回収",
+  "Nothing recovered",
+  "尚未回收",
+  "尚未回收",
+  "회수 없음",
+  "Sin recuperación"
+ ],
+ "best": [
+  "自己最高 {n}%",
+  "Personal best {n}%",
+  "个人最佳 {n}%",
+  "個人最佳 {n}%",
+  "최고 기록 {n}%",
+  "Récord personal {n}%"
+ ],
+ "loading": [
+  "読み込み中…",
+  "Loading…",
+  "加载中…",
+  "載入中…",
+  "불러오는 중…",
+  "Cargando…"
+ ],
+ "place": [
+  "{n}位",
+  "#{n}",
+  "第{n}名",
+  "第{n}名",
+  "{n}위",
+  "#{n}"
+ ],
+ "top": [
+  "上位50件",
+  "Top 50",
+  "前50名",
+  "前50名",
+  "상위 50개",
+  "Los 50 mejores"
+ ],
+ "empty": [
+  "まだ記録がありません",
+  "No scores yet",
+  "暂无记录",
+  "暫無紀錄",
+  "아직 기록이 없습니다",
+  "Aún no hay resultados"
+ ],
+ "rankError": [
+  "ランキングを取得できませんでした。",
+  "Could not load rankings.",
+  "无法获取排行榜。",
+  "無法取得排行榜。",
+  "순위표를 불러오지 못했습니다.",
+  "No se pudo cargar la clasificación."
+ ],
+ "nameError": [
+  "名前を1〜20文字で入力してください。",
+  "Enter a nickname of 1–20 characters.",
+  "请输入1至20个字符的昵称。",
+  "請輸入1至20個字元的暱稱。",
+  "닉네임을 1~20자로 입력하세요.",
+  "Introduce un apodo de 1 a 20 caracteres."
+ ],
+ "submitting": [
+  "登録中…",
+  "Submitting…",
+  "提交中…",
+  "提交中…",
+  "등록 중…",
+  "Enviando…"
+ ],
+ "registered": [
+  "登録しました。",
+  "Score submitted.",
+  "已提交。",
+  "已提交。",
+  "등록했습니다.",
+  "Resultado enviado."
+ ],
+ "worldPlace": [
+  "世界 {n}位",
+  "World rank #{n}",
+  "全球第{n}名",
+  "全球第{n}名",
+  "세계 {n}위",
+  "Puesto mundial #{n}"
+ ],
+ "submitError": [
+  "登録に失敗しました。もう一度お試しください。",
+  "Submission failed. Try again.",
+  "提交失败，请重试。",
+  "提交失敗，請重試。",
+  "등록 실패. 다시 시도하세요.",
+  "Error al enviar. Inténtalo otra vez."
+ ],
+ "preparing": [
+  "結果画像を準備中です。",
+  "Preparing the result image.",
+  "正在生成结果图片。",
+  "正在產生結果圖片。",
+  "결과 이미지를 준비 중입니다.",
+  "Preparando la imagen del resultado."
+ ],
+ "attach": [
+  "保存した画像をXの投稿画面で添付してください。",
+  "Attach the saved image in your X post.",
+  "请在 X 的发布页面附上保存的图片。",
+  "請在 X 的發佈畫面附上儲存的圖片。",
+  "저장한 이미지를 X 게시물에 첨부하세요.",
+  "Adjunta la imagen guardada a tu publicación en X."
+ ],
+ "post": [
+  "{title}　回収率 {n}%！",
+  "{title} — {n}% recovered!",
+  "{title}：回收率 {n}%！",
+  "{title}：回收率 {n}%！",
+  "{title} — 회수율 {n}%!",
+  "{title} — ¡{n}% recuperado!"
+ ]
+};
+translations.home=["タイトル","Title screen","返回标题","返回標題","타이틀","Inicio"];
+const languages = ["ja","en","zh-CN","zh-TW","ko","es"];
+function browserLanguage(){
+  for(const tag of navigator.languages || [navigator.language || 'en']){
+    const l=tag.toLowerCase();
+    if(l.startsWith('zh'))return /hant|tw|hk|mo/.test(l)?'zh-TW':'zh-CN';
+    const base=l.split('-')[0];
+    if(languages.includes(base))return base;
+  }
+  return 'en';
+}
+let language=browserLanguage();
+try{
+  const saved=localStorage.getItem('scallop-language');
+  if(languages.includes(saved))language=saved;
+}catch{}
+function t(key,values={}){
+  const entry=translations[key];
+  if(!entry) return key;
+  return entry[languages.indexOf(language)].replace(/\{(\w+)\}/g,(_,k)=>String(values[k]??''));
+}
+function applyLanguage(){
+  document.documentElement.lang=language;
+  document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  $('stage').setAttribute('aria-label',t('title'));
+  $('nickname').placeholder=t('name');
+  $('nickname').setAttribute('aria-label',t('name'));
+  $('status').textContent=t('pick');
+  $('grade').textContent=t('result');
+  $('languagePicker').value=language;
+}
+$('home').dataset.t='home';
+$('home').onclick=()=>{
+  if(submitting)return;
+  phase='title';
+  pendingFinish=0;
+  drag=null;
+  viewDrag=null;
+  for(const p of pieces)gl.deleteBuffer(p.m.b);
+  pieces=[];
+  for(const f of faces){f.remain=1;f.cut=null;f.stress=0}
+  for(const v of verts){v.dy=0;v.vel=0}
+  dirty=true;removed=0;attempt=0;records=[];
+  resetCamera();resetToolPose();
+  $('result').classList.add('hidden');
+  $('title').classList.remove('hidden');
+  $('languagePicker').classList.remove('hidden');
+};
+$('languagePicker').onchange=()=>{
+  language=$('languagePicker').value;
+  try{localStorage.setItem('scallop-language',language)}catch{}
+  applyLanguage();
+};
+applyLanguage();
 
 })();</script></body></html>
