@@ -18,7 +18,7 @@
 #board .mine{color:#f0d8ad}
 #board footer{display:flex;justify-content:space-between;gap:8px}
 #shareNote,#rankNote{margin:5px 0;min-height:1em}
-</style></head><body><canvas id="stage" aria-label="3Dホタテ剥きゲーム"></canvas><div id="hud" class="hud hidden"><div><div class="brand">ホタテ剥きの極意</div><div class="turn" id="turn">1 / 3</div><div class="small" id="status">ヘラを差し込む位置を選ぶ</div></div><div class="score"><span id="score">0.00</span><span style="font-size:15px">%</span><div class="small">回収率</div><div class="meter"><i id="meter"></i></div></div></div><div id="notice" class="hidden"></div><div id="bottom" class="bottom hidden"><div class="controls"><p class="hint">ヘラの持ち手をドラッグ：剥く ／ 外側：視点回転</p><div class="controlrow"><label for="angle">ヘラの傾き</label><input id="angle" type="range" min="0" max="48" value="10" step="1"><output id="angleOut">10°</output></div><div class="actions"><button id="view" class="secondary">視点を戻す</button><button id="finish" class="secondary">終了する</button></div><div class="legend"><span><i class="dot"></i>貝柱</span><span><i class="dot gray"></i>ヘラ</span>ドラッグを離すと1回終了</div></div></div><div id="title" class="overlay"><div class="panel"><div class="eyebrow">SCALLOP · SHUCKING</div><h1>ホタテ剥きの極意</h1><p>三度の手さばきで、貝柱を余すことなく。<br>貝殻に沿わせ、きれいにすくい取れ。</p><button id="start">はじめる</button><button id="titleRank" class="secondary">ランキング</button></div></div><div id="result" class="overlay hidden"><div class="panel"><h2 id="grade">結果</h2><div class="big"><span id="finalScore">0.00</span><span style="font-size:25px">%</span></div><div class="small" id="grams"></div><div id="history"></div><form id="registration"><input id="nickname" maxlength="20" required placeholder="ニックネーム" autocomplete="nickname" aria-label="ニックネーム"><button id="submitScore">登録</button></form>
+</style></head><body><canvas id="stage" aria-label="3Dホタテ剥きゲーム"></canvas><div id="hud" class="hud hidden"><div><div class="brand">ホタテ剥きの極意</div><div class="turn" id="turn">1 / 3</div><div class="small" id="status">ヘラを差し込む位置を選ぶ</div></div><div class="score"><span id="score">0.00</span><span style="font-size:15px">%</span><div class="small">回収率</div><div class="meter"><i id="meter"></i></div></div></div><div id="notice" class="hidden"></div><div id="bottom" class="bottom hidden"><div class="controls"><p class="hint">ヘラの持ち手をドラッグ：剥く ／ もう1本の指・外側：視点回転</p><div class="controlrow"><label for="angle">ヘラの傾き</label><input id="angle" type="range" min="0" max="48" value="10" step="1"><output id="angleOut">10°</output></div><div class="actions"><button id="view" class="secondary">視点を戻す</button><button id="finish" class="secondary">終了する</button></div><div class="legend"><span><i class="dot"></i>貝柱</span><span><i class="dot gray"></i>ヘラ</span>ドラッグを離すと1回終了</div></div></div><div id="title" class="overlay"><div class="panel"><div class="eyebrow">SCALLOP · SHUCKING</div><h1>ホタテ剥きの極意</h1><p>三度の手さばきで、貝柱を余すことなく。<br>貝殻に沿わせ、きれいにすくい取れ。</p><button id="start">はじめる</button><button id="titleRank" class="secondary">ランキング</button></div></div><div id="result" class="overlay hidden"><div class="panel"><h2 id="grade">結果</h2><div class="big"><span id="finalScore">0.00</span><span style="font-size:25px">%</span></div><div class="small" id="grams"></div><div id="history"></div><form id="registration"><input id="nickname" maxlength="20" required placeholder="ニックネーム" autocomplete="nickname" aria-label="ニックネーム"><button id="submitScore">登録</button></form>
 <div id="rankNote" class="small" role="status"></div>
 <div class="result-actions"><button id="retry">もう一度</button><button id="resultRank" class="secondary">ランキング</button><button class="secondary" id="share">Xにポスト</button></div><div class="small" id="shareNote" role="status"></div></div></div><div id="error" class="hidden"></div>
 <dialog id="board"><h2>世界ランキング</h2><div id="boardNote" class="small" role="status"></div><ol id="rankList"></ol><footer><button id="refreshRank" class="secondary">更新</button><button id="closeRank">閉じる</button></footer></dialog>
@@ -47,8 +47,8 @@ function rebuild(){meshFrom(faces.filter(f=>f.remain>.0001),muscle);dirty=false}
 const tool=new Mesh(2,[.8,.8,.8]);function bladeOutline(){let arr=[];for(let i=0;i<64;i++){let a=i/64*TAU;arr.push([Math.sin(a)*.48*(.84+.16*Math.cos(a)),0,.50-.50*Math.cos(a)])}return arr}let outline=bladeOutline();for(let i=0;i<outline.length;i++){let a=outline[i],b=outline[(i+1)%outline.length],p=[a[0],.015,a[2]],q=[b[0],.015,b[2]],r=[a[0],-.015,a[2]],s=[b[0],-.015,b[2]];tool.tri([0,.035,.48],p,q,[.5,.5],[a[0],a[2]],[b[0],b[2]],[0,1,0],[0,1,0],[0,1,0]);tool.tri([0,-.015,.48],s,r);tool.quad(p,r,s,q)}function cuboid(m,x0,x1,y0,y1,z0,z1){let a=[x0,y0,z0],b=[x1,y0,z0],c=[x1,y0,z1],d=[x0,y0,z1],e=[x0,y1,z0],f=[x1,y1,z0],g=[x1,y1,z1],h=[x0,y1,z1];m.quad(e,h,g,f);m.quad(a,b,c,d);m.quad(a,e,f,b);m.quad(b,f,g,c);m.quad(c,g,h,d);m.quad(d,h,e,a)}cuboid(tool,-.13,.13,.01,.065,.83,2.68);for(let i=0;i<40;i++){let a=i/40*TAU,b=(i+1)/40*TAU;let p=(t,r,y)=>[Math.sin(t)*r,y,2.68+Math.cos(t)*r];tool.quad(p(a,.13,.065),p(b,.13,.065),p(b,.063,.065),p(a,.063,.065),undefined,[[0,1,0],[0,1,0],[0,1,0],[0,1,0]]);tool.quad(p(a,.13,.01),p(b,.13,.01),p(b,.13,.065),p(a,.13,.065));}tool.upload();
 // A shallow ceramic dish catches recovered pieces.
 const dish=new Mesh(5,[.53,.56,.53]);for(let i=0;i<80;i++){let a=i/80*TAU,b=(i+1)/80*TAU;for(let j=0;j<12;j++){let r=j/12,s=(j+1)/12;function p(t,q){return [1.06*q*Math.cos(t),-.50+.19*q*q, .93*q*Math.sin(t)]}dish.quad(p(a,r),p(b,r),p(b,s),p(a,s),undefined,[[0,1,0],[0,1,0],[0,1,0],[0,1,0]])}}dish.upload();dish.shift=[3.55,0,.22];
-const TOOL_REST_POS=[-1.9,.82],TOOL_REST_DIR=[.98,-.22],SHELL_CLEARANCE=.006;let phase='title',yaw=.28,pitch=.93,dist=8.4,eye=[0,0,0],target=[.48,-.05,0],fov=.71,aspect=1,drag=null,toolPos=TOOL_REST_POS.slice(),toolDir=TOOL_REST_DIR.slice(),toolVisible=true,lastTime=performance.now(),organsStart=0,noticeUntil=0,animUntil=0,pendingFinish=0;
-function resetCamera(){yaw=.28;pitch=.93;dist=canvas.width/canvas.height<.8?18.5:12.8;if(!drag)resetToolPose()}function camera(){aspect=canvas.width/canvas.height;eye=add(target,[dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw)]);gl.uniformMatrix4fv(loc.vp,false,mm(proj(fov,aspect),view(eye,target)));gl.uniform3fv(loc.eye,eye)}function resize(){let d=Math.min(devicePixelRatio||1,1.7);canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);gl.viewport(0,0,canvas.width,canvas.height);if(!drag)resetCamera()}addEventListener('resize',resize);resize();
+const TOOL_REST_POS=[-1.9,.82],TOOL_REST_DIR=[.98,-.22],SHELL_CLEARANCE=.006;let phase='title',yaw=.28,pitch=.93,dist=8.4,eye=[0,0,0],target=[.48,-.05,0],fov=.71,aspect=1,drag=null,viewDrag=null,toolPos=TOOL_REST_POS.slice(),toolDir=TOOL_REST_DIR.slice(),toolVisible=true,lastTime=performance.now(),organsStart=0,noticeUntil=0,animUntil=0,pendingFinish=0;
+function resetCamera(){yaw=.28;pitch=.93;dist=canvas.width/canvas.height<.8?18.5:12.8;if(drag)rebaseTool();else resetToolPose()}function camera(){aspect=canvas.width/canvas.height;eye=add(target,[dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw)]);gl.uniformMatrix4fv(loc.vp,false,mm(proj(fov,aspect),view(eye,target)));gl.uniform3fv(loc.eye,eye)}function resize(){let d=Math.min(devicePixelRatio||1,1.7);canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);gl.viewport(0,0,canvas.width,canvas.height);if(drag)rebaseTool();else resetCamera()}addEventListener('resize',resize);resize();
 // 最新のカメラ座標で選択判定
 function pointerRay(x,y){camera();let r=canvas.getBoundingClientRect(),nx=(x-r.left)/r.width*2-1,ny=.70-(y-r.top)/r.height*2;let forward=norm(sub(target,eye)),right=norm(cross(forward,[0,1,0])),up=cross(right,forward);return {o:eye.slice(),d:norm(add(forward,add(mul(right,nx*Math.tan(fov/2)*aspect),mul(up,ny*Math.tan(fov/2)))))}}
 function screenHeading(dx,dy){camera();let forward=norm(sub(target,eye)),flatForward=norm([forward[0],0,forward[2]]),flatRight=norm(cross(flatForward,[0,1,0]));let v=add(mul(flatRight,dx),mul(flatForward,-dy));let l=Math.hypot(v[0],v[2]);return l>.0001?[v[0]/l,v[2]/l]:null}
@@ -87,18 +87,82 @@ function updateHUD(){let s=clamp(removed/total*100,0,100);$('score').textContent
 function contact(x,z,dx,dz,step){let pose=resolveTool(x,z,dx,dz),a=pose.a,cs=Math.cos(a),sn=Math.sin(a),side=[-dz,dx];for(let f of faces){if(f.remain<.0001)continue;let qx=f.x-x,qz=f.z-z,along=qx*dx+qz*dz,lat=Math.abs(qx*side[0]+qz*side[1]);let localZ=(-along+.015*sn)/cs;if(localZ<0||localZ>1)continue;let co=1-2*localZ,bladeWidth=.48*Math.sqrt(Math.max(0,1-co*co))*(.84+.16*co);if(lat>bladeWidth+.012)continue;let base=surface(f.x,f.z)+.025,localY=pose.y+localZ*sn-.015*cs;let frac=clamp((localY-base)/f.h,0,1);if(frac>=f.remain-.001)continue;let force=(1-lat/.55)*(.95+.05*cs);f.stress+=step*force;let adhesion=.012+.006*(.5+.5*Math.sin(f.x*91+f.z*53));if(f.stress>adhesion){f.cut=f.cut===null?frac:Math.min(f.cut,frac);if(frac<.018)f.cut=0;}for(let i of f.ids){let v=verts[i];v.vel+=step*force*3;v.dy=Math.min(.12,v.dy+step*force*.16)}dirty=true}}
 function sweep(x,z,heading){let ox=toolPos[0],oz=toolPos[1],dx=x-ox,dz=z-oz,len=Math.hypot(dx,dz);if(len<.025)return;dx/=len;dz/=len;if(heading){drag.heading=heading.slice();toolDir=heading.slice()}else if(!drag.heading){let hx=x-drag.start[0],hz=z-drag.start[1],l=Math.hypot(hx,hz);if(l<.075)return;drag.heading=[hx/l,hz/l];toolDir=drag.heading.slice()}let count=Math.max(1,Math.ceil(len/.035)),step=len/count;for(let j=1;j<=count;j++)contact(ox+dx*step*j,oz+dz*step*j,toolDir[0],toolDir[1],step);toolPos=[x,z];drag.travel+=len;}
 function settleTurn(){if(!drag||drag.kind!=='tool')return;let travel=drag.travel;drag=null;if(travel<.055){faces.forEach(f=>{f.cut=null;f.stress=0});resetToolPose();updateHUD();return}let recovered=[],gain=0;for(let f of faces){if(f.cut!==null&&f.cut<f.remain){let old=f.remain,low=f.cut;gain+=(old-low)*f.area*f.h;recovered.push({f,low,high:old});f.remain=low}f.cut=null;f.stress=0}if(recovered.length){let m=new Mesh(1,[.93,.86,.75]);meshFrom(recovered,m,true);pieces.push({m,start:performance.now(),index:pieces.length});}removed+=gain;attempt++;records.push(gain/total*100);dirty=true;animUntil=performance.now()+850;resetToolPose();updateHUD();say(gain>0?`回収 +${(gain/total*100).toFixed(2)}%`:'貝柱にヘラが届きませんでした',1200);if(attempt>=3||removed/total>.99999){pendingFinish=performance.now()+950}}
-canvas.addEventListener('pointerdown',e=>{if(phase!=='play'||attempt>=3||drag||e.button===1)return;e.preventDefault();let ray=pointerRay(e.clientX,e.clientY);placeTool();let grip=gripHit(e),grabbed=!!grip||toolHit(ray,e.clientX,e.clientY),hit=Math.min(meshHit(ray,shell),meshHit(ray,muscle),meshHit(ray,hinge),meshHit(ray,rim));if(e.button===2||(!grabbed&&!Number.isFinite(hit))){drag={kind:'view',id:e.pointerId,x:e.clientX,y:e.clientY}}else{if(performance.now()<animUntil)return;let start=toolPos.slice();if(!grabbed){let p=add(ray.o,mul(ray.d,hit));start=limitTip(p[0],p[2]);toolPos=start.slice()}let plane=grip?grip[1]:bladeY(...start),anchor=onPlane(ray,plane);if(!anchor)return;drag={kind:'tool',id:e.pointerId,travel:0,start,plane,anchor,grabbed,grip:!!grip,heading:grip?toolDir.slice():null,lastX:e.clientX,lastY:e.clientY};faces.forEach(f=>{f.stress=0;f.cut=null});toolVisible=true;updateHUD()}canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(drag.kind==='view'){yaw-=(e.clientX-drag.x)*.008;pitch=clamp(pitch+(e.clientY-drag.y)*.007,.24,1.45);drag.x=e.clientX;drag.y=e.clientY;if(matchMedia('(pointer:coarse)').matches)resetToolPose()}else{let p=onPlane(pointerRay(e.clientX,e.clientY),drag.plane);let heading=drag.grip?drag.heading:screenHeading(e.clientX-drag.lastX,e.clientY-drag.lastY);drag.lastX=e.clientX;drag.lastY=e.clientY;if(p)sweep(...limitTip(drag.start[0]+p[0]-drag.anchor[0],drag.start[1]+p[1]-drag.anchor[1]),heading)}});
-canvas.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;if(drag.kind==='tool')settleTurn();else drag=null});
-function cancelPointer(e){if(!drag||e.pointerId!==drag.id)return;if(drag.kind==='tool'){faces.forEach(f=>{f.cut=null;f.stress=0});resetToolPose();}drag=null;updateHUD()}
-canvas.addEventListener('pointercancel',cancelPointer);canvas.addEventListener('lostpointercapture',cancelPointer);
+// カメラとヘラの指を別々に保持する。
+function rebaseTool(){
+  if(!drag)return;
+  drag.start=toolPos.slice();
+  drag.anchor=onPlane(pointerRay(drag.lastX,drag.lastY),drag.plane);
+}
+function beginView(e){
+  viewDrag={id:e.pointerId,x:e.clientX,y:e.clientY};
+  canvas.setPointerCapture(e.pointerId);
+}
+canvas.addEventListener('pointerdown',e=>{
+  if(phase!=='play'||e.button===1||pendingFinish)return;
+  e.preventDefault();
+  if(drag){
+    if(!viewDrag&&e.pointerId!==drag.id&&e.pointerType==='touch')beginView(e);
+    return;
+  }
+  if(viewDrag&&viewDrag.id===e.pointerId)return;
+  const ray=pointerRay(e.clientX,e.clientY);
+  placeTool();
+  const grip=gripHit(e),grabbed=!!grip||toolHit(ray,e.clientX,e.clientY);
+  const hit=Math.min(meshHit(ray,shell),meshHit(ray,muscle),meshHit(ray,hinge),meshHit(ray,rim));
+  if(e.button===2||(!grabbed&&!Number.isFinite(hit))){
+    if(!viewDrag)beginView(e);
+    return;
+  }
+  if(attempt>=3||performance.now()<animUntil||(viewDrag&&e.pointerType!=='touch'))return;
+  let start=toolPos.slice();
+  if(!grabbed){const p=add(ray.o,mul(ray.d,hit));start=limitTip(p[0],p[2]);}
+  const plane=grip?grip[1]:bladeY(...start),anchor=onPlane(ray,plane);
+  if(!anchor)return;
+  toolPos=start.slice();
+  drag={kind:'tool',id:e.pointerId,travel:0,start,plane,anchor,grabbed,grip:!!grip,heading:grip?toolDir.slice():null,lastX:e.clientX,lastY:e.clientY};
+  faces.forEach(f=>{f.stress=0;f.cut=null});
+  toolVisible=true;
+  updateHUD();
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+  if(phase!=='play')return;
+  if(viewDrag?.id===e.pointerId){
+    yaw-=(e.clientX-viewDrag.x)*.008;
+    pitch=clamp(pitch+(e.clientY-viewDrag.y)*.007,.24,1.45);
+    viewDrag.x=e.clientX;viewDrag.y=e.clientY;
+    // 視点が変わった分はヘラの移動量に含めない。
+    if(drag)rebaseTool();
+    else if(matchMedia('(pointer:coarse)').matches)resetToolPose();
+    return;
+  }
+  if(drag?.id!==e.pointerId)return;
+  const p=onPlane(pointerRay(e.clientX,e.clientY),drag.plane);
+  const heading=drag.grip?drag.heading:screenHeading(e.clientX-drag.lastX,e.clientY-drag.lastY);
+  drag.lastX=e.clientX;drag.lastY=e.clientY;
+  if(!p){drag.anchor=null;return;}
+  if(!drag.anchor){drag.start=toolPos.slice();drag.anchor=p;return;}
+  sweep(...limitTip(drag.start[0]+p[0]-drag.anchor[0],drag.start[1]+p[1]-drag.anchor[1]),heading);
+});
+canvas.addEventListener('pointerup',e=>{
+  if(viewDrag?.id===e.pointerId){viewDrag=null;return;}
+  if(drag?.id===e.pointerId)settleTurn();
+});
+function cancelPointer(e){
+  if(viewDrag?.id===e.pointerId){viewDrag=null;return;}
+  if(drag?.id!==e.pointerId)return;
+  faces.forEach(f=>{f.cut=null;f.stress=0});
+  drag=null;dirty=true;resetToolPose();updateHUD();
+}
+canvas.addEventListener('pointercancel',cancelPointer);
+canvas.addEventListener('lostpointercapture',cancelPointer);
 canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('wheel',e=>{if(phase==='play'&&!drag){e.preventDefault();dist=clamp(dist+e.deltaY*.006,8,22)}},{passive:false});
-function start(){resetRegistration();phase='play';pendingFinish=0;attempt=0;records=[];removed=0;for(let f of faces){f.remain=1;f.cut=null;f.stress=0}for(let v of verts){v.dy=0;v.vel=0}for(let p of pieces)gl.deleteBuffer(p.m.b);pieces=[];dirty=true;drag=null;organsStart=performance.now();animUntil=organsStart+700;resetToolPose();resetCamera();$('title').classList.add('hidden');$('result').classList.add('hidden');$('hud').classList.remove('hidden');$('bottom').classList.remove('hidden');updateHUD();say('貝殻に沿ってヘラを滑らせよう',1700)}function finish(){if(phase!=='play')return;if(drag?.kind==='tool')settleTurn();phase='result';pendingFinish=0;$('bottom').classList.add('hidden');$('hud').classList.add('hidden');$('result').classList.remove('hidden');$('notice').classList.add('hidden');let s=clamp(removed/total*100,0,100);$('finalScore').textContent=s.toFixed(2);$('grade').textContent=s>=99.95?'完璧な剥き身':s>=95?'見事な手さばき':s>=80?'あと少し！':'まだ貝柱が残っています';$('grams').textContent=`回収 ${(s*.3).toFixed(3)}g ／ 残り ${((100-s)*.3).toFixed(3)}g（換算値）`;$('history').textContent=records.map((v,i)=>`${i+1}回目：${v.toFixed(2)}%`).join('　')||'未回収';try{let b=+localStorage.getItem('scallop-best')||0;if(s>b)localStorage.setItem('scallop-best',s);$('history').textContent+='　自己最高 '+Math.max(s,b).toFixed(2)+'%'}catch{}}
+function start(){resetRegistration();phase='play';pendingFinish=0;attempt=0;records=[];removed=0;for(let f of faces){f.remain=1;f.cut=null;f.stress=0}for(let v of verts){v.dy=0;v.vel=0}for(let p of pieces)gl.deleteBuffer(p.m.b);pieces=[];dirty=true;drag=null;viewDrag=null;organsStart=performance.now();animUntil=organsStart+700;resetToolPose();resetCamera();$('title').classList.add('hidden');$('result').classList.add('hidden');$('hud').classList.remove('hidden');$('bottom').classList.remove('hidden');updateHUD();say('貝殻に沿ってヘラを滑らせよう',1700)}function finish(){if(phase!=='play')return;if(drag?.kind==='tool')settleTurn();phase='result';viewDrag=null;pendingFinish=0;$('bottom').classList.add('hidden');$('hud').classList.add('hidden');$('result').classList.remove('hidden');$('notice').classList.add('hidden');let s=clamp(removed/total*100,0,100);$('finalScore').textContent=s.toFixed(2);$('grade').textContent=s>=99.95?'完璧な剥き身':s>=95?'見事な手さばき':s>=80?'あと少し！':'まだ貝柱が残っています';$('grams').textContent=`回収 ${(s*.3).toFixed(3)}g ／ 残り ${((100-s)*.3).toFixed(3)}g（換算値）`;$('history').textContent=records.map((v,i)=>`${i+1}回目：${v.toFixed(2)}%`).join('　')||'未回収';try{let b=+localStorage.getItem('scallop-best')||0;if(s>b)localStorage.setItem('scallop-best',s);$('history').textContent+='　自己最高 '+Math.max(s,b).toFixed(2)+'%'}catch{}}
 $('start').onclick=start;$('retry').onclick=start;$('finish').onclick=finish;$('view').onclick=resetCamera;$('angle').oninput=()=>{$('angleOut').textContent=$('angle').value+'°'};
 function renderSoftware(){if(!ctx)return;const w=canvas.width,h=canvas.height,k=h/(2*Math.tan(fov/2)),f=norm(sub(target,eye)),r=norm(cross(f,[0,1,0])),u=cross(r,f),light=norm([-3,6,2]);ctx.fillStyle='#293231';ctx.fillRect(0,0,w,h);let tris=[];for(let m of drawQueue){if(m===table)continue;let d=m.cpu,t=m.rot,s=m.shift;for(let i=0;i<d.length;i+=24){let p=[],depth=0,n=[0,0,0];for(let j=0;j<3;j++){let a=i+j*8,x=d[a],y=d[a+1],z=d[a+2],q=[t[0]*x+t[3]*y+t[6]*z+s[0]-eye[0],t[1]*x+t[4]*y+t[7]*z+s[1]-eye[1],t[2]*x+t[5]*y+t[8]*z+s[2]-eye[2]],dep=dot(q,f);if(dep<.05)break;p.push([w/2+k*dot(q,r)/dep,h*.35-k*dot(q,u)/dep]);depth+=dep;for(let l=0;l<3;l++)n[l]+=t[l]*d[a+3]+t[l+3]*d[a+4]+t[l+6]*d[a+5]}if(p.length!==3)continue;let nn=norm(n),shade=.48+.57*Math.max(0,dot(nn,light)),col=m.color;let vary=1;if(m.kind===0)vary=.94+.07*Math.sin(d[i+6]*TAU*23)+.03*Math.sin(d[i+7]*138);if(m.kind===2){col=[.68,.72,.73];shade=.55+.5*Math.abs(dot(nn,light))}let rgb=col.map(v=>Math.round(255*Math.pow(clamp(v*shade*vary,0,1),.83)));tris.push({p,depth:depth/3,c:`rgb(${rgb.join(',')})`})}}tris.sort((a,b)=>b.depth-a.depth);ctx.lineWidth=1.05;ctx.lineJoin="round";for(let t of tris){ctx.beginPath();ctx.moveTo(...t.p[0]);ctx.lineTo(...t.p[1]);ctx.lineTo(...t.p[2]);ctx.closePath();ctx.fillStyle=t.c;ctx.strokeStyle=t.c;ctx.fill();ctx.stroke()}drawQueue=[]}
 let lastDraw=0;function frame(now){if(software&&now-lastDraw<85){requestAnimationFrame(frame);return}lastDraw=now;let dt=Math.min(.035,(now-lastTime)/1000);lastTime=now;let moving=false;for(let v of verts){if(Math.abs(v.dy)+Math.abs(v.vel)>.0001){let mean=0;for(let i of v.neighbors)mean+=verts[i].dy;mean/=v.neighbors.size||1;v.vel+=(mean-v.dy)*dt*50-v.dy*dt*30;v.vel*=Math.exp(-dt*11);v.dy+=v.vel*dt;moving=true}}if(moving)dirty=true;if(dirty)rebuild();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);camera();table.draw();underside.draw();shell.draw();rim.draw();hinge.draw();dish.draw();muscle.draw();if(phase==='title'||now-organsStart<700){let t=phase==='title'?0:clamp((now-organsStart)/700,0,1);organs.forEach((m,i)=>{m.shift=[-t*t*(3+i*.4),Math.sin(t*PI)*.65,t*t*(i-1.5)*.55];m.draw()})}for(let p of pieces){let t=clamp((now-p.start)/800,0,1),s=t*t*(3-2*t);p.m.shift=[3.55*s,Math.sin(t*PI)*1.35-.15*s+p.index*.13*s,.22*s];p.m.draw()}if(phase!=='result'&&toolVisible){placeTool();tool.draw()}if(software)renderSoftware();if(pendingFinish&&now>=pendingFinish&&phase==='play')finish();if(noticeUntil&&now>noticeUntil){$('notice').classList.add('hidden');noticeUntil=0}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 
-window.scallopState=()=>({phase,attempt,score:clamp(removed/total*100,0,100),remaining:faces.reduce((s,f)=>s+f.area*f.h*f.remain,0)/total*100,cells:faces.length,renderer:software?"Canvas 2D fallback":"WebGL",records:[...records],camera:{yaw,pitch,dist},tool:{position:[...toolPos],direction:[...toolDir],handle:screenPoint(world(tool,0,.04,1.85)),tip:screenPoint(world(tool,0,.02,0))},drag:drag?.kind||null});
+window.scallopState=()=>({phase,attempt,score:clamp(removed/total*100,0,100),remaining:faces.reduce((s,f)=>s+f.area*f.h*f.remain,0)/total*100,cells:faces.length,renderer:software?"Canvas 2D fallback":"WebGL",records:[...records],camera:{yaw,pitch,dist},tool:{position:[...toolPos],direction:[...toolDir],handle:screenPoint(world(tool,0,.04,1.85)),tip:screenPoint(world(tool,0,.02,0))},drag:drag?'tool':viewDrag?'view':null,viewActive:!!viewDrag,travel:drag?.travel||0});
 
 const scoresUrl = 'https://hfxeeliebgszguzuuvxu.supabase.co/rest/v1/scallop_scores';
 const apiKey = 'sb_publishable_WvLJOzY6gaQuaG4PlwYm_A_3oWfLtHK';
