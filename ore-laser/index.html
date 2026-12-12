@@ -31,7 +31,7 @@
   <section id="menu" class="overlay">
     <h1>俺と滑車と<br>レーザービーム</h1>
     <button id="start">スタート</button>
-    <button id="rank">ランキング</button>
+    <button id="rank">ランキング</button><button id="stream-policy-button" type="button">配信・動画投稿について</button>
   </section>
 
   <section id="over" class="overlay hidden">
@@ -51,5 +51,5 @@
   </section>
 </main>
 <script src="js/game.js"></script>
-</body>
+<style>#stream-policy-button{font:inherit;font-size:12px;font-weight:normal;line-height:1.4;padding:7px 11px;min-width:0;width:auto;max-width:100%;height:auto;min-height:0;margin:6px auto;display:block;position:static;transform:none;text-decoration:underline;color:inherit;background:transparent;border:0;box-shadow:none;cursor:pointer}#stream-policy-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(90vw,460px);max-height:85dvh;overflow:auto;padding:22px;border:1px solid #888;border-radius:12px;background:#fff;color:#222;text-align:left;font:15px/1.7 system-ui,sans-serif;z-index:2147483647}#stream-policy-dialog:not([open]){display:none!important}#stream-policy-dialog::backdrop{background:#0009}#stream-policy-dialog h2{font-size:19px;margin:0 0 12px;color:inherit}#stream-policy-dialog p{margin:0 0 12px;font:inherit;color:inherit}#stream-policy-close{display:block;margin:16px 0 0 auto;padding:8px 16px;min-width:0;width:auto;height:auto;color:#fff;background:#333;border:0;border-radius:6px;font:inherit;cursor:pointer}</style><dialog id="stream-policy-dialog" aria-labelledby="stream-policy-heading"><h2 id="stream-policy-heading">配信・動画投稿について</h2><p>実況配信やプレイ動画の投稿は、収益化の有無を問わず自由です。連絡や許可はいりません。</p><p>ゲーム本体をコピーして別のサイトで公開したり、再配布・販売したりするのはご遠慮ください。</p><p>気軽に遊んで、配信してもらえたらうれしいです。</p><button id="stream-policy-close" type="button">閉じる</button></dialog><script>(()=>{const dialog=document.getElementById('stream-policy-dialog');document.getElementById('stream-policy-close').addEventListener('click',()=>dialog.close());document.addEventListener('click',e=>{if(e.target.id==='stream-policy-button'){e.stopPropagation();dialog.showModal();}},true);})();</script></body>
 </html>
