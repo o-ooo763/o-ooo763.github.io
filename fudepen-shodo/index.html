@@ -68,44 +68,7 @@ new ResizeObserver(sizeCanvas).observe(canvas);
 function dot(p){const r=Math.max(.4,p.w*Math.min(W,H)*.5);ctx.fillStyle='#27231c';ctx.beginPath();ctx.ellipse(p.x*W,p.y*H,r,r*.84,p.angle||0,0,Math.PI*2);ctx.fill()}
 function segment(a,b){const d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),n=Math.max(1,Math.ceil(d/Math.max(.7,Math.min(a.w,b.w)*Math.min(W,H)*.22)));for(let i=1;i<=n;i++){const t=i/n;dot({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,angle:b.angle})}}
 function stopEdge(s){const b=s.at(-1);let a=s[s.length-2],j=s.length-2;while(j>0&&Math.hypot((b.x-a.x)*W,(b.y-a.y)*H)<2)a=s[--j];const bx=b.x*W,by=b.y*H,dx=bx-a.x*W,dy=by-a.y*H,L=Math.hypot(dx,dy);if(L<.1)return;const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,r=b.w*Math.min(W,H)*.47,back=Math.max(r*1.28,2);ctx.fillStyle='#27231c';ctx.beginPath();ctx.moveTo(bx-ux*back+nx*r,by-uy*back+ny*r);ctx.lineTo(bx+nx*r*.86-ux*r*.18,by+ny*r*.86-uy*r*.18);ctx.lineTo(bx-nx*r*.86+ux*r*.18,by-ny*r*.86+uy*r*.18);ctx.lineTo(bx-ux*back-nx*r,by-uy*back-ny*r);ctx.closePath();ctx.fill()}
-function fraySweep(s){
- if(s.length<4)return;
- const end=s.at(-1),prev=s.at(-2),older=s.at(-3);
- const side=Math.min(W,H),ex=end.x*W,ey=end.y*H;
- const dx=(end.x-older.x)*W,dy=(end.y-older.y)*H,L=Math.hypot(dx,dy);
- if(L<2)return;
- const ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
- const base=Math.max(2.4,prev.w*side*.6),strands=Math.max(3,Math.min(6,Math.round(base/2.1)));
- // 毛筋の根元は終点の楕円に内接する円より内側に置く。
- const radius=Math.max(.4,end.w*side*.5)*.84;
- const back=radius*.22;
- function hair(off,length,width,alpha){
-  const half=Math.min(width*.5,radius*.22);
-  const root=clamp(off,-radius*.63+half,radius*.63-half);
-  const bend=Math.min(length*.45,Math.max(.1,length*.45));
-  const left=[],right=[];
-  for(let i=0;i<=24;i++){
-   const t=i/24,q=1-t;
-   const along=-back*q*q+2*q*t*bend+t*t*length;
-   const across=root*(q*q+2*q*t*.55+t*t*.18);
-   const thick=half*Math.pow(q,.85);
-   left.push([ex+ux*along+nx*(across+thick),ey+uy*along+ny*(across+thick)]);
-   right.push([ex+ux*along+nx*(across-thick),ey+uy*along+ny*(across-thick)]);
-  }
-  ctx.globalAlpha=alpha;ctx.beginPath();ctx.moveTo(...left[0]);
-  for(const p of left.slice(1))ctx.lineTo(...p);
-  for(const p of right.reverse())ctx.lineTo(...p);
-  ctx.closePath();ctx.fill();
- }
- ctx.save();ctx.fillStyle='#27231c';
- hair(0,base*1.25,Math.max(.8,base*.28),1);
- for(let i=0;i<strands;i++){
-  const t=i/(strands-1),off=(t-.5)*base*1.35;
-  const length=(.55+.55*(1-Math.abs(t-.5)*1.7))*base*2.4;
-  hair(off,length,Math.max(.55,base*(.20+.16*Math.cos(t*Math.PI))),1);
- }
- ctx.restore();
-}
+function fraySweep(s){if(s.length<4)return;const p3=s.at(-1),p2=s.at(-2),p1=s.at(-3),p0=s.at(-4);const ex=p3.x*W,ey=p3.y*H,dx=(p3.x-p1.x)*W,dy=(p3.y-p1.y)*H;const L=Math.hypot(dx,dy);if(L<2)return;const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,base=Math.max(2.4,p2.w*Math.min(W,H)*.6),strands=Math.max(3,Math.min(6,Math.round(base/2.1)));ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#27231c';for(let i=0;i<strands;i++){const t=strands===1?0:i/(strands-1),off=(t-.5)*base*1.35,len=(.55+.55*(1-Math.abs(t-.5)*1.7))*base*2.4,back=(.10+.35*(1-Math.abs(t-.5)*2))*base;ctx.lineWidth=Math.max(.55,base*(.20+.16*Math.cos(t*Math.PI)));ctx.beginPath();ctx.moveTo(ex-ux*back+nx*off,ey-uy*back+ny*off);ctx.quadraticCurveTo(ex+ux*len*.45+nx*off*.55,ey+uy*len*.45+ny*off*.55,ex+ux*len+nx*off*.18,ey+uy*len+ny*off*.18);ctx.stroke()}ctx.lineWidth=Math.max(.8,base*.28);ctx.beginPath();ctx.moveTo((p1.x*W+ex)*.5,(p1.y*H+ey)*.5);ctx.quadraticCurveTo(ex+ux*base*.55,ey+uy*base*.55,ex+ux*base*1.25,ey+uy*base*1.25);ctx.stroke()}
 function render(){ctx.clearRect(0,0,W,H);for(const s of [...strokes,...(current?[current]:[])]){if(!s.length)continue;dot(s[0]);for(let i=1;i<s.length;i++){if(s.ending==='stop'&&i===s.length-1){const b=s[i],a=s[i-1],d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),r=b.w*Math.min(W,H)*.5;const u=clamp(1-r*.75/Math.max(.01,d));if(u>0)segment(a,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u});stopEdge(s)}else segment(s[i-1],s[i])}if(s.ending==='sweep')fraySweep(s)}}
 function controls(){$('undo').disabled=!strokes.length||!!current;$('judge').disabled=!strokes.length||!!current;}
 // The brush tip opens gradually as pressure is applied.
