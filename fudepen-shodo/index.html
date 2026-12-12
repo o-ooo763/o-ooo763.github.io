@@ -31,7 +31,7 @@ dialog{border:1px solid #c7bfae;background:#faf7ee;color:#302c24;width:min(92vw,
 <div class="tools"><button id="undo" disabled>戻す</button><button id="clear">消去</button><button id="test">筆圧確認</button><button id="judge" class="primary" disabled>段位判定</button></div>
 </footer>
 </main>
-<dialog id="result"><h2>審査結果</h2><div id="rank"></div><div id="score"></div><div id="danceStage" hidden><canvas id="danceCanvas" aria-label="描いた作品が立ち上がって踊る演出"></canvas><button id="danceAgain" type="button">もう一度踊る</button></div><details id="scoreDetails"><summary>採点の詳細</summary><div id="metrics"></div><p id="tip" class="note"></p><p class="note">自由作品の線・形・構成を数値で評価したゲーム独自の段位です。文字の正誤、絵の意味、品格は判定しません。</p></details><div class="actions"><button id="close">作品に戻る</button><button id="again" class="primary">もう一度</button></div></dialog>
+<dialog id="result"><h2>審査結果</h2><div id="rank"></div><div id="score"></div><div id="danceStage" hidden><canvas id="danceCanvas" aria-label="描いた作品が立ち上がって踊る演出"></canvas><span id="danceName" style="position:absolute;left:8px;top:7px;font:12px system-ui,sans-serif;color:#655a47;pointer-events:none"></span><button id="danceAgain" type="button">もう一度踊る</button></div><details id="scoreDetails"><summary>採点の詳細</summary><div id="metrics"></div><p id="tip" class="note"></p><p class="note">自由作品の線・形・構成を数値で評価したゲーム独自の段位です。文字の正誤、絵の意味、品格は判定しません。</p></details><div class="actions"><button id="close">作品に戻る</button><button id="again" class="primary">もう一度</button></div></dialog>
 <dialog id="cal"><h2>筆圧の確認</h2><div class="calibration"><p class="note">下の枠を軽く触れてから強く押す、または指を動かしてください。接触面積は端末から取得できる場合のみ使用します。</p><div id="pad"><span><i id="dot"></i>ここを押す・なぞる</span></div><div id="reading" class="note">入力待機中</div><div class="actions"><button id="reset">感度リセット</button><button id="done" class="primary">閉じる</button></div></div></dialog>
 <script>
 'use strict';
@@ -203,10 +203,91 @@ function captureArt(){
  art.getContext('2d').drawImage(canvas,x,y,w,h,0,0,art.width,art.height);return art;
 }
 function dancePower(score){const s=clamp(score/100);return {energy:.12+.88*s*s,tempo:1.05+2.5*s*s};}
+
+function danceStyle(score){
+ const grade=rank(score);
+ return ({'3級':'cheek','2級':'twoStep','1級':'bad','初段':'break'})[grade]||'normal';
+}
+const danceNames={cheek:'チークダンス',twoStep:'ツーステ',bad:'BAD / ATEEZ',break:'ブレイクダンス',normal:'オリジナルダンス'};
+function dancePose(c,art,x,y,w,h,angle,pose){
+ c.save();c.translate(x,y);c.rotate(angle||0);c.scale(pose.flip||1,1);
+ const leg=pose.leg||h*.25,reach=Math.max(8,Math.min(h*.38,w*.6));
+ c.strokeStyle='#27231c';c.lineWidth=Math.max(2,Math.min(5,h*.042));c.lineCap='round';c.lineJoin='round';
+ function limb(a,b,d){c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.stroke();}
+ for(const [i,s] of [-1,1].entries()){
+  const foot=pose.feet?.[i]||[s*w*.26,leg];
+  limb([s*w*.22,0],[s*w*.15+foot[0]*.45,foot[1]*.52],foot);
+  c.beginPath();c.moveTo(foot[0],foot[1]);c.lineTo(foot[0]+s*leg*.23,foot[1]);c.stroke();
+ }
+ for(const [i,s] of [-1,1].entries()){
+  const hand=pose.hands?.[i]||[s*(w*.45+reach),-h*.35];
+  const elbow=pose.elbows?.[i]||[s*(w*.45+reach*.45),-h*.37];
+  limb([s*w*.44,-h*.58],elbow,hand);
+ }
+ c.drawImage(art,-w/2,-h,w,h);c.restore();
+}
+function danceShadow(c,x,y,w,alpha=.13){
+ c.save();c.fillStyle='rgba(70,51,29,'+alpha+')';c.beginPath();c.ellipse(x,y,w,4,0,0,Math.PI*2);c.fill();c.restore();
+}
+function choreograph(c,art,cw,ch,t,style,energy){
+ const floor=ch*.85,beat=t*2.2*Math.PI*2,leg=Math.min(ch*.15,cw*.085);
+ const fit=(mw,mh)=>{const k=Math.min(mw/art.width,mh/art.height);return [art.width*k,art.height*k];};
+ if(style==='cheek'){
+  const [w,h]=fit(cw*.29,ch*.52),space=Math.max(w*.53,12);
+  const slow=t*.72*Math.PI*2,travel=Math.sin(slow)*cw*.09,turn=Math.sin(slow*.5)*.19;
+  const cx=cw*.5+travel, bob=Math.cos(slow*2)*1.7;
+  danceShadow(c,cx,floor,space+w*.52);
+  for(const s of [-1,1]){
+   const x=cx+s*space*Math.cos(turn*2),phase=slow+(s===1?Math.PI:0);
+   const step=Math.sin(phase)*leg*.28;
+   const inner=-s*(w*.43+space*.35);
+   const hands=s===-1?[[ -w*.48,-h*.4],[inner,-h*.62]]:[[inner,-h*.62],[w*.48,-h*.4]];
+   dancePose(c,art,x,floor-leg+bob,w,h,-s*.08+turn,{leg,feet:[[ -w*.20+step,leg-Math.max(0,Math.sin(phase))*leg*.16],[w*.20-step,leg-Math.max(0,-Math.sin(phase))*leg*.16]],hands});
+  }
+ }else if(style==='twoStep'){
+  const [w,h]=fit(cw*.52,ch*.49),p=t*3.05*Math.PI*2;
+  const lr=Math.sin(p*.5),hop=Math.abs(Math.sin(p))*leg*.44,x=cw*.5+lr*cw*.13;
+  const a=Math.sin(p),b=-a,spread=leg*.85;
+  danceShadow(c,x,floor,w*.40);
+  dancePose(c,art,x,floor-leg-hop,w,h*(1-.045*Math.cos(p*2)),lr*.17,{leg,
+   feet:[[(-w*.12+a*spread),leg-Math.max(0,a)*leg*.90],[w*.12+b*spread,leg-Math.max(0,b)*leg*.90]],
+   hands:[[-w*.6-b*leg*.28,-h*.38+a*leg*.55],[w*.6-a*leg*.28,-h*.38+b*leg*.55]]});
+ }else if(style==='bad'){
+  const [w,h]=fit(cw*.49,ch*.51),p=t*2.35*Math.PI*2;
+  const count=Math.floor(t*2.35)%8,u=(t*2.35)%1,hit=Math.exp(-u*7),side=count%2===0?1:-1;
+  const x=cw*.5+Math.sin(p*.25)*cw*.065,y=floor-leg-Math.abs(Math.sin(p))*leg*.14;
+  let hands,elbows;
+  if(count<2){hands=[[w*.12,-h*.73],[-w*.12,-h*.73]];elbows=[[-w*.53,-h*.40],[w*.53,-h*.40]];}
+  else if(count<4){hands=[[-w*.70,-h*.95],[w*.14,-h*.48]];elbows=[[-w*.66,-h*.50],[w*.56,-h*.56]];if(side<0){hands=hands.map(([x,y])=>[-x,y]).reverse();elbows=elbows.map(([x,y])=>[-x,y]).reverse();}}
+  else if(count<6){hands=[[-w*.68,-h*.45-hit*leg*.5],[w*.68,-h*.45-hit*leg*.5]];elbows=[[-w*.72,-h*.28],[w*.72,-h*.28]];}
+  else{hands=[[w*.12,-h*.38],[-w*.12,-h*.38]];elbows=[[-w*.68,-h*.66],[w*.68,-h*.66]];}
+  danceShadow(c,x,floor,w*.44);
+  dancePose(c,art,x,y,w*(1+.10*hit),h*(1+.12*hit),side*.13*hit,{leg,hands,elbows,feet:[[-w*.28-side*leg*.32,leg-hit*leg*.13],[w*.28+side*leg*.32,leg]]});
+ }else if(style==='break'){
+  const [w,h]=fit(cw*.38,ch*.43),q=t%5.6;
+  const x=cw*.5+Math.sin(t*2.4)*cw*.07;
+  if(q<1.05){const p=q*3.8*Math.PI*2;danceShadow(c,x,floor,w*.44);dancePose(c,art,x,floor-leg,w,h,Math.sin(p)*.21,{leg,feet:[[-w*.25+Math.sin(p)*leg*.65,leg],[w*.25-Math.sin(p)*leg*.65,leg-Math.max(0,Math.sin(p))*leg*.8]],hands:[[-w*.63,-h*.68],[w*.63,-h*.36]]});}
+  else if(q<3.1){
+   const u=(q-1.05)/2.05,p=u*Math.PI*6,cy=floor-h*.40;
+   danceShadow(c,x,floor,w*.68);
+   c.save();c.translate(x,cy);c.rotate(p);
+   dancePose(c,art,0,h*.15,w,h,0,{leg,feet:[[-w*.45-leg*.45,leg*.6],[w*.45+leg*.45,leg*.6]],hands:[[-w*.63,-h*.35],[w*.63,-h*.35]]});c.restore();
+  }else if(q<4.25){
+   const p=(q-3.1)*Math.PI*5,cy=floor-h*.69;
+   danceShadow(c,x,floor,w*.52);
+   dancePose(c,art,x,cy,w,h,Math.PI+.18*Math.sin(p),{leg,feet:[[-w*.35-leg*.45,leg*1.15],[w*.35+leg*.45,leg*1.15]],hands:[[-w*.38,-h*.72],[w*.38,-h*.72]],elbows:[[-w*.65,-h*.38],[w*.65,-h*.38]]});
+  }else{
+   const u=(q-4.25)/1.35,cy=floor-h*.30,ang=-1.1;
+   danceShadow(c,x,floor,w*.68);
+   dancePose(c,art,x,cy,w,h,ang,{leg,feet:[[-w*.48-leg*.38,leg*.65],[w*.38+leg*.22,leg*.35]],hands:[[-w*.55,-h*.20],[w*.42,-h*.70]],elbows:[[-w*.6,-h*.40],[w*.6,-h*.45]]});
+  }
+ }
+}
+
 function playDance(){
  stopDance();if(!danceArt||!$('result').open)return;
  const start=performance.now(),power=dancePower(danceScore),motion=power.energy,tempo=power.tempo;
- const c=danceCtx,art=danceArt;
+ const c=danceCtx,art=danceArt,style=danceStyle(danceScore);
  function frame(now){
   if(!$('result').open)return;
   const box=danceCanvas.getBoundingClientRect(),cw=box.width,ch=box.height,dpr=Math.min(devicePixelRatio||1,2);
@@ -215,6 +296,7 @@ function playDance(){
   if(danceCanvas.width!==pw||danceCanvas.height!==ph){danceCanvas.width=pw;danceCanvas.height=ph;}
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);
   const time=(now-start)/1000, rise=clamp(time/.85),stand=rise*rise*(3-2*rise),t=Math.max(0,time-.65);
+  if(style!=='normal'&&time>=.85){choreograph(c,art,cw,ch,time-.85,style,motion);danceFrame=requestAnimationFrame(frame);return;}
   const phase=t*tempo*Math.PI*2,groove=clamp((time-.45)/.5);
   const floor=ch*.83,leg=Math.min(ch*.13,cw*.09),maxW=cw*.60,maxH=ch*.55;
   const scale=Math.min(maxW/art.width,maxH/art.height),aw=art.width*scale,ah=art.height*scale;
@@ -260,7 +342,7 @@ $('danceAgain').onclick=playDance;
 $('result').addEventListener('close',()=>{stopDance();danceArt=null;});
 function showDancingResult(score){
  stopDance();danceArt=score===null?null:captureArt();danceScore=score??0;
- $('danceStage').hidden=!danceArt;$('scoreDetails').open=!danceArt;
+ $('danceStage').hidden=!danceArt;$('scoreDetails').open=!danceArt;$('danceName').textContent=danceNames[danceStyle(danceScore)];
  $('result').showModal();if(danceArt)playDance();
 }
 
