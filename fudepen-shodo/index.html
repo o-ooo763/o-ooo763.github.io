@@ -13,6 +13,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:6px}h1{
 footer{display:grid;gap:6px}.status{display:flex;align-items:center;gap:7px;font:12px system-ui,sans-serif;color:#736c60;min-width:0}.status strong{color:#454a3b;white-space:nowrap}.meter{flex:1;min-width:20px;height:5px;background:#d8d0c0;border-radius:4px;overflow:hidden}.meter i{display:block;width:0;height:100%;background:#737b61}.tools{display:flex;gap:5px;align-items:center}.tools button{flex:1;white-space:nowrap;padding:7px 5px;font-size:13px}.tools .primary{flex:1.65}.brush{display:flex;gap:5px;align-items:center;font-size:12px;white-space:nowrap}.brush input{width:65px;accent-color:#555d4c}#mode{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 dialog{border:1px solid #c7bfae;background:#faf7ee;color:#302c24;width:min(92vw,440px);max-height:86dvh;overflow:auto;border-radius:8px;padding:17px}dialog::backdrop{background:#241f19aa}h2{margin:0 0 8px;font-size:18px}#rank{font-size:44px;color:#a54335;line-height:1.15}#score{font-size:21px}.metric{margin-top:12px;font:13px system-ui,sans-serif}.metric div:first-child{display:flex;justify-content:space-between}.track{height:5px;background:#ddd6c9;margin:5px 0}.track i{height:100%;display:block;background:#737b61}.note{font:12px/1.6 system-ui,sans-serif;color:#746c60}.actions{display:flex;gap:8px}.actions button{flex:1}.calibration{display:grid;gap:8px}#pad{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:1px dashed #9c917d;min-height:110px;display:grid;place-items:center;text-align:center;background:#fffdf6}#dot{display:block;width:18px;height:18px;background:#302c24;border-radius:50%;margin:auto 0}
 @media(max-width:350px){.brush input{width:44px}.tools button{font-size:12px}h1{font-size:16px}.seal{display:none}}@media(orientation:landscape) and (max-height:500px){main{width:100%;grid-template-columns:minmax(0,1fr) 145px;grid-template-rows:auto minmax(0,1fr);gap:6px}header{grid-column:1/-1}.stage{grid-column:1;grid-row:2}footer{grid-column:2;grid-row:2;align-content:center}.tools{flex-wrap:wrap}.tools button{flex-basis:45%}.status{flex-wrap:wrap}.brush{width:100%}}
+
+#danceStage{position:relative;background:linear-gradient(#fbf8ee 0%,#f5efdf 67%,#e8ddc5 68%,#f1e8d7 100%);border:1px solid #d5c9b4;overflow:hidden;border-radius:5px;margin:6px 0}
+#danceCanvas{display:block;width:100%;height:clamp(150px,29dvh,270px);touch-action:auto}
+#danceStage[hidden]{display:none}
+#danceAgain{position:absolute;right:7px;bottom:7px;min-height:32px;font-size:11px;padding:4px 9px;background:#faf7eeeb}
+#result h2{margin-bottom:4px}#result #rank,#result #score{display:inline-block;vertical-align:baseline}#result #score{margin-left:12px}#result #rank{font-size:34px}
+#result details{margin:8px 0;font:13px system-ui,sans-serif}#result summary{cursor:pointer;padding:6px 0}#result .actions button{min-height:42px}#result .note{margin:7px 0}
 </style>
 </head>
 <body>
@@ -24,7 +31,7 @@ dialog{border:1px solid #c7bfae;background:#faf7ee;color:#302c24;width:min(92vw,
 <div class="tools"><button id="undo" disabled>戻す</button><button id="clear">消去</button><button id="test">筆圧確認</button><button id="judge" class="primary" disabled>段位判定</button></div>
 </footer>
 </main>
-<dialog id="result"><h2>審査結果</h2><div id="rank"></div><div id="score"></div><div id="metrics"></div><p id="tip" class="note"></p><p class="note">自由作品の線・形・構成を数値で評価したゲーム独自の段位です。文字の正誤、絵の意味、品格は判定しません。</p><div class="actions"><button id="close">作品に戻る</button><button id="again" class="primary">もう一度</button></div></dialog>
+<dialog id="result"><h2>審査結果</h2><div id="rank"></div><div id="score"></div><div id="danceStage" hidden><canvas id="danceCanvas" aria-label="描いた作品が立ち上がって踊る演出"></canvas><button id="danceAgain" type="button">もう一度踊る</button></div><details id="scoreDetails"><summary>採点の詳細</summary><div id="metrics"></div><p id="tip" class="note"></p><p class="note">自由作品の線・形・構成を数値で評価したゲーム独自の段位です。文字の正誤、絵の意味、品格は判定しません。</p></details><div class="actions"><button id="close">作品に戻る</button><button id="again" class="primary">もう一度</button></div></dialog>
 <dialog id="cal"><h2>筆圧の確認</h2><div class="calibration"><p class="note">下の枠を軽く触れてから強く押す、または指を動かしてください。接触面積は端末から取得できる場合のみ使用します。</p><div id="pad"><span><i id="dot"></i>ここを押す・なぞる</span></div><div id="reading" class="note">入力待機中</div><div class="actions"><button id="reset">感度リセット</button><button id="done" class="primary">閉じる</button></div></div></dialog>
 <script>
 'use strict';
@@ -181,10 +188,86 @@ function calibration(e){const dt=previous?Math.max(4,e.t-previous.t):16,v=previo
 bind($('pad'),e=>{previous=null;calibration(e)},calibration,()=>{previous=null});
 $('test').onclick=()=>$('cal').showModal();$('done').onclick=()=>$('cal').close();$('reset').onclick=resetSense;
 function rank(n){if(n>=96)return '五段';if(n>=93)return '四段';if(n>=90)return '三段';if(n>=87)return '二段';if(n>=84)return '初段';return Math.min(10,Math.max(1,Math.ceil((84-n)/5)))+'級';}
+
+let danceFrame=0,danceArt=null,danceScore=0;
+const danceCanvas=$('danceCanvas'), danceCtx=danceCanvas.getContext('2d');
+function stopDance(){cancelAnimationFrame(danceFrame);danceFrame=0;}
+function captureArt(){
+ const points=strokes.flat();if(!points.length)return null;
+ const side=Math.min(W,H);let left=W,right=0,top=H,bottom=0;
+ for(const p of points){const rad=p.w*side*.75+3;left=Math.min(left,p.x*W-rad);right=Math.max(right,p.x*W+rad);top=Math.min(top,p.y*H-rad);bottom=Math.max(bottom,p.y*H+rad);}
+ const x=Math.max(0,Math.floor(left*ratio)),y=Math.max(0,Math.floor(top*ratio)),w=Math.min(canvas.width-x,Math.ceil(right*ratio)-x),h=Math.min(canvas.height-y,Math.ceil(bottom*ratio)-y);
+ if(w<1||h<1)return null;
+ const art=document.createElement('canvas'),scale=Math.min(1,720/Math.max(w,h));
+ art.width=Math.max(1,Math.round(w*scale));art.height=Math.max(1,Math.round(h*scale));
+ art.getContext('2d').drawImage(canvas,x,y,w,h,0,0,art.width,art.height);return art;
+}
+function dancePower(score){const s=clamp(score/100);return {energy:.12+.88*s*s,tempo:1.05+2.5*s*s};}
+function playDance(){
+ stopDance();if(!danceArt||!$('result').open)return;
+ const start=performance.now(),power=dancePower(danceScore),motion=power.energy,tempo=power.tempo;
+ const c=danceCtx,art=danceArt;
+ function frame(now){
+  if(!$('result').open)return;
+  const box=danceCanvas.getBoundingClientRect(),cw=box.width,ch=box.height,dpr=Math.min(devicePixelRatio||1,2);
+  if(cw<1||ch<1){danceFrame=requestAnimationFrame(frame);return;}
+  const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);
+  if(danceCanvas.width!==pw||danceCanvas.height!==ph){danceCanvas.width=pw;danceCanvas.height=ph;}
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);
+  const time=(now-start)/1000, rise=clamp(time/.85),stand=rise*rise*(3-2*rise),t=Math.max(0,time-.65);
+  const phase=t*tempo*Math.PI*2,groove=clamp((time-.45)/.5);
+  const floor=ch*.83,leg=Math.min(ch*.13,cw*.09),maxW=cw*.60,maxH=ch*.55;
+  const scale=Math.min(maxW/art.width,maxH/art.height),aw=art.width*scale,ah=art.height*scale;
+  const swing=Math.sin(phase*.5)*motion*cw*.13*groove;
+  const hop=Math.pow(Math.max(0,Math.sin(phase)),1.3)*motion*ch*.18*groove;
+  const tilt=Math.sin(phase*.5)*motion*.26*groove;
+  const squash=1-.13*motion*Math.cos(phase*2)*groove;
+  const x=cw*.5+swing,footY=floor-hop,baseY=footY-leg*stand;
+  const bodyHeight=ah*(.13+.87*stand)*squash,bodyWidth=aw*(1+.09*motion*Math.cos(phase*2)*groove);
+  c.save();c.fillStyle='rgba(69,53,33,'+(.15-hop/ch*.35)+')';c.beginPath();c.ellipse(x,floor+3,Math.max(9,aw*.42*(1-hop/ch)),Math.max(2,ch*.025),0,0,Math.PI*2);c.fill();c.restore();
+  c.save();c.translate(x,baseY);c.rotate(tilt);
+  // Feet alternate in phase, using the original ink color.
+  if(stand>.05){
+   c.save();c.globalAlpha=stand;c.strokeStyle='#27231c';c.lineWidth=Math.max(2.1,Math.min(5,aw*.055));c.lineCap='round';c.lineJoin='round';
+   const hip=Math.max(5,aw*.21);
+   for(const sign of [-1,1]){
+    const beat=Math.sin(phase+ (sign===1?Math.PI:0)),kick=beat*motion*leg*.63*groove;
+    const lift=Math.max(0,beat)*motion*leg*.62*groove;
+    c.beginPath();c.moveTo(sign*hip,-Math.min(4,bodyHeight*.05));c.quadraticCurveTo(sign*hip+kick*.3,leg*.50,sign*hip+kick,leg-lift);c.lineTo(sign*hip+kick+sign*leg*.24,leg-lift);c.stroke();
+   }
+   // Small ink arms help the drawn silhouette read as a dancing character.
+   c.lineWidth=Math.max(1.7,Math.min(4.4,aw*.043));
+   for(const sign of [-1,1]){
+    const wave=Math.sin(phase+sign*.9)*motion*groove;
+    const shoulder=-bodyHeight*.55,reach=Math.min(leg*.92,cw*.065);
+    c.beginPath();c.moveTo(sign*bodyWidth*.43,shoulder);c.lineTo(sign*(bodyWidth*.52+reach*.4),shoulder+leg*.2*wave);c.lineTo(sign*(bodyWidth*.52+reach),shoulder-leg*(.35+.65*wave));c.stroke();
+   }
+   c.restore();
+  }
+  // Row-wise deformation bends the actual ink artwork, without replacing it with a font.
+  const rows=Math.min(64,art.height),step=art.height/rows;
+  for(let i=0;i<rows;i++){
+   const u=i/rows,sy=i*step,sh=Math.min(art.height-sy,step+.65);
+   const bend=Math.sin(phase*.72+u*4)*motion*aw*.10*(1-u)*groove;
+   c.drawImage(art,0,sy,art.width,sh,-bodyWidth/2+bend,-bodyHeight+u*bodyHeight,bodyWidth,bodyHeight*sh/art.height+.3);
+  }
+  c.restore();
+  danceFrame=requestAnimationFrame(frame);
+ }
+ danceFrame=requestAnimationFrame(frame);
+}
+$('danceAgain').onclick=playDance;
+$('result').addEventListener('close',()=>{stopDance();danceArt=null;});
+function showDancingResult(score){
+ stopDance();danceArt=score===null?null:captureArt();danceScore=score??0;
+ $('danceStage').hidden=!danceArt;$('scoreDetails').open=!danceArt;
+ $('result').showModal();if(danceArt)playDance();
+}
+
 function grade(){
  const pts=strokes.flat(),long=strokes.filter(s=>s.length>=4);
  const length=strokes.reduce((v,s)=>v+s.slice(1).reduce((l,p,i)=>l+distance(p,s[i]),0),0);
- if(length<.08||pts.length<5){$('rank').textContent='判定保留';$('score').textContent='もう少し描いてください';$('metrics').innerHTML='';$('tip').textContent='短い点や線だけでは評価できません。';$('result').showModal();return;}
+ if(length<.08||pts.length<5){$('rank').textContent='判定保留';$('score').textContent='もう少し描いてください';$('metrics').innerHTML='';$('tip').textContent='短い点や線だけでは評価できません。';showDancingResult(null);return;}
  const widths=pts.map(p=>p.w),variation=sd(widths)/Math.max(.001,mean(widths));
  const smooth=mean(long.map(s=>{let turns=[];for(let i=2;i<s.length;i++){let a=s[i-2],b=s[i-1],c=s[i],u=Math.atan2(b.y-a.y,b.x-a.x),v=Math.atan2(c.y-b.y,c.x-b.x);if(distance(a,b)>.002&&distance(b,c)>.002)turns.push(Math.abs(Math.atan2(Math.sin(v-u),Math.cos(v-u))));}return turns.length?1-clamp(mean(turns)/1.5):.6;}));
  const taper=mean(long.map(s=>{if(s.ending==='stop'||s.ending==='hook'||s.ending==='sweep')return .85;const mid=mean(s.slice(Math.floor(s.length*.25),Math.max(2,Math.ceil(s.length*.75))).map(p=>p.w));return clamp(1-s.at(-1).w/Math.max(.001,mid)+.25);}));
@@ -203,7 +286,7 @@ function grade(){
  $('metrics').innerHTML=scores.map((v,i)=>'<div class="metric"><div><span>'+names[i]+'</span><b>'+v+' / '+weights[i]+'</b></div><div class="track"><i style="width:'+v/weights[i]*100+'%"></i></div><small>'+notes[i]+'</small></div>').join('');
  const weak=scores.map((s,i)=>s/weights[i]).indexOf(Math.min(...scores.map((s,i)=>s/weights[i])));
  const endings=['stop','hook','sweep'].map(k=>strokes.filter(s=>s.ending===k).length);$('tip').textContent='終筆の推定：留め '+endings[0]+' ／ ハネ '+endings[1]+' ／ 払い '+endings[2]+'。 '+['筆の太細と終筆の変化を意識してみましょう。','形の広がりと線の流れを意識してみましょう。','余白と作品の位置を意識してみましょう。'][weak];
- $('result').showModal();
+ showDancingResult(total);
 }
 $('judge').onclick=grade;$('close').onclick=()=>$('result').close();$('again').onclick=()=>{$('result').close();clear();};
 sizeCanvas();controls();
