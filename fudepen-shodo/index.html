@@ -99,13 +99,13 @@ function brushEnd(s){
   ctx.closePath();ctx.fill();ctx.restore();
  }
  // Ink stays solid at the start, then separates into the individual hairs.
- ribbon(.64,()=>0,(u,v)=>base*Math.pow(1-v,1.6),1);
+ ribbon(.72,()=>0,(u,v)=>base*Math.pow(1-v,1.45),1);
  const count=Math.max(5,Math.min(11,Math.round(base*.72)));
  for(let j=0;j<count;j++){
   const lane=2*j/(count-1)-1,seed=(j*19%13)/12;
   const end=.69+.31*(1-Math.abs(lane)*.52)*(.72+.28*seed);
-  ribbon(end,u=>lane*base*.43*(1-.50*u)+base*.032*Math.sin(u*9+j*1.9)*Math.sin(Math.PI*u),
-   (u,v)=>base/count*(1.22-.56*Math.min(1,u*2.5))*(.68+.50*seed)*Math.pow(1-v,.60),
+  ribbon(end,u=>lane*base*.40*(1-.50*u)+base*.028*Math.sin(u*9+j*1.9)*Math.sin(Math.PI*u),
+   (u,v)=>base/count*(1.24-.52*Math.min(1,u*2.5))*(.68+.50*seed)*Math.pow(1-v,.60),
    .62+.36*seed);
  }
 }
@@ -202,6 +202,7 @@ function finishShape(s,released){
  const total=lengths.at(-1);
  if(e.kind==='hook')e.tail=Math.min(total*.46,Math.max(e.tail,16*side/370,s.at(-1).w*side*1.8),35*side/370);
  else if(e.kind==='sweep')e.tail=Math.min(total*.30,Math.max(e.tail,s.at(-1).w*side*1.7),27*side/370);
+ if(e.kind==='hook'||e.kind==='sweep')e.tail*=.88;
  const start=total-e.tail;
  // 終筆の補正開始点を補間する。
  let k=lengths.findIndex(d=>d>=start);
