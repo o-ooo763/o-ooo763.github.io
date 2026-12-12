@@ -65,67 +65,11 @@ function measure(e,speed){
 function show(p){let n=Math.round(p.value*100);$('mode').textContent='筆圧：'+labels[p.method];$('pct').textContent=n+'%';$('bar').style.width=n+'%';$('dot').style.transform='scale('+(.45+p.value*1.7)+')';$('reading').textContent=labels[p.method]+' '+n+'% ／ 接触面積 '+(p.area?Math.round(p.area)+' px²':'取得不可')+' ／ 圧力値 '+(Number.isFinite(p.force)?p.force.toFixed(3):'取得不可');}
 function sizeCanvas(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;W=r.width;H=r.height;ratio=Math.min(devicePixelRatio||1,3);canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);render();}
 new ResizeObserver(sizeCanvas).observe(canvas);
-function dot(p){const r=Math.max(.38,p.w*Math.min(W,H)*.5);ctx.fillStyle='#27231c';ctx.beginPath();ctx.ellipse(p.x*W,p.y*H,r,r*.84,p.angle||0,0,Math.PI*2);ctx.fill();}
-function segment(a,b){const d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),n=Math.max(1,Math.ceil(d/Math.max(.7,Math.min(a.w,b.w)*Math.min(W,H)*.22)));for(let i=1;i<=n;i++){let t=i/n;dot({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,angle:b.angle});}}
-function brushEnd(s){
- const side=Math.min(W,H),k=s.frayStart;
- const pts=s.slice(k).map(p=>({x:p.x*W,y:p.y*H,w:p.w*side}));
- if(pts.length<2)return;
- const distances=[0];
- for(let i=1;i<pts.length;i++)distances.push(distances[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));
- const length=distances.at(-1),base=pts[0].w;
- if(length<.1)return;
- function at(u){
-  const d=clamp(u)*length;let i=1;
-  while(i<pts.length-1&&distances[i]<d)i++;
-  const a=pts[i-1],b=pts[i],t=clamp((d-distances[i-1])/Math.max(.00001,distances[i]-distances[i-1]));
-  return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
- }
- function normal(u){
-  const a=at(u-.028),b=at(u+.028),dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
-  return [-dy/d,dx/d];
- }
- const steps=Math.max(16,Math.ceil(length/.65));
- function ribbon(end,offset,width,alpha){
-  const l=[],r=[];
-  for(let i=0;i<=steps;i++){
-   const u=end*i/steps,p=at(u),[nx,ny]=normal(u),o=offset(u),w=width(u,i/steps)*.5;
-   l.push([p.x+nx*(o+w),p.y+ny*(o+w)]);
-   r.push([p.x+nx*(o-w),p.y+ny*(o-w)]);
-  }
-  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#27231c';ctx.beginPath();ctx.moveTo(...l[0]);
-  for(const p of l.slice(1))ctx.lineTo(...p);
-  for(const p of r.reverse())ctx.lineTo(...p);
-  ctx.closePath();ctx.fill();ctx.restore();
- }
- // Ink stays solid at the start, then separates into the individual hairs.
- ribbon(.72,()=>0,(u,v)=>base*Math.pow(1-v,1.45),1);
- const count=Math.max(5,Math.min(11,Math.round(base*.72)));
- for(let j=0;j<count;j++){
-  const lane=2*j/(count-1)-1,seed=(j*19%13)/12;
-  const end=.69+.31*(1-Math.abs(lane)*.52)*(.72+.28*seed);
-  ribbon(end,u=>lane*base*.40*(1-.50*u)+base*.028*Math.sin(u*9+j*1.9)*Math.sin(Math.PI*u),
-   (u,v)=>base/count*(1.24-.52*Math.min(1,u*2.5))*(.68+.50*seed)*Math.pow(1-v,.60),
-   .62+.36*seed);
- }
-}
-function render(){
- ctx.clearRect(0,0,W,H);
- for(const s of [...strokes,...(current?[current]:[])]){
-  if(!s.length)continue;
-  dot(s[0]);
-  const fray=Number.isInteger(s.frayStart),limit=fray?s.frayStart:s.length-1;
-  for(let i=1;i<=limit;i++){
-   if(s.ending==='stop'&&i===s.length-1){
-    const b=s[i],a=s[i-1],d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),r=b.w*Math.min(W,H)*.5;
-    const u=clamp(1-r*.75/Math.max(.01,d));
-    if(u>0)segment(a,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u});
-    stopEdge(s);
-   }else segment(s[i-1],s[i]);
-  }
-  if(fray)brushEnd(s);
- }
-}
+function dot(p){const r=Math.max(.4,p.w*Math.min(W,H)*.5);ctx.fillStyle='#27231c';ctx.beginPath();ctx.ellipse(p.x*W,p.y*H,r,r*.84,p.angle||0,0,Math.PI*2);ctx.fill()}
+function segment(a,b){const d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),n=Math.max(1,Math.ceil(d/Math.max(.7,Math.min(a.w,b.w)*Math.min(W,H)*.22)));for(let i=1;i<=n;i++){const t=i/n;dot({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,angle:b.angle})}}
+function stopEdge(s){const b=s.at(-1);let a=s[s.length-2],j=s.length-2;while(j>0&&Math.hypot((b.x-a.x)*W,(b.y-a.y)*H)<2)a=s[--j];const bx=b.x*W,by=b.y*H,dx=bx-a.x*W,dy=by-a.y*H,L=Math.hypot(dx,dy);if(L<.1)return;const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,r=b.w*Math.min(W,H)*.47,back=Math.max(r*1.28,2);ctx.fillStyle='#27231c';ctx.beginPath();ctx.moveTo(bx-ux*back+nx*r,by-uy*back+ny*r);ctx.lineTo(bx+nx*r*.86-ux*r*.18,by+ny*r*.86-uy*r*.18);ctx.lineTo(bx-nx*r*.86+ux*r*.18,by-ny*r*.86+uy*r*.18);ctx.lineTo(bx-ux*back-nx*r,by-uy*back-ny*r);ctx.closePath();ctx.fill()}
+function fraySweep(s){if(s.length<4)return;const p3=s.at(-1),p2=s.at(-2),p1=s.at(-3),p0=s.at(-4);const ex=p3.x*W,ey=p3.y*H,dx=(p3.x-p1.x)*W,dy=(p3.y-p1.y)*H;const L=Math.hypot(dx,dy);if(L<2)return;const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,base=Math.max(2.4,p2.w*Math.min(W,H)*.6),strands=Math.max(3,Math.min(6,Math.round(base/2.1)));ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#27231c';for(let i=0;i<strands;i++){const t=strands===1?0:i/(strands-1),off=(t-.5)*base*1.35,len=(.55+.55*(1-Math.abs(t-.5)*1.7))*base*2.4,back=(.10+.35*(1-Math.abs(t-.5)*2))*base;ctx.lineWidth=Math.max(.55,base*(.20+.16*Math.cos(t*Math.PI)));ctx.beginPath();ctx.moveTo(ex-ux*back+nx*off,ey-uy*back+ny*off);ctx.quadraticCurveTo(ex+ux*len*.45+nx*off*.55,ey+uy*len*.45+ny*off*.55,ex+ux*len+nx*off*.18,ey+uy*len+ny*off*.18);ctx.stroke()}ctx.lineWidth=Math.max(.8,base*.28);ctx.beginPath();ctx.moveTo((p1.x*W+ex)*.5,(p1.y*H+ey)*.5);ctx.quadraticCurveTo(ex+ux*base*.55,ey+uy*base*.55,ex+ux*base*1.25,ey+uy*base*1.25);ctx.stroke()}
+function render(){ctx.clearRect(0,0,W,H);for(const s of [...strokes,...(current?[current]:[])]){if(!s.length)continue;dot(s[0]);for(let i=1;i<s.length;i++){if(s.ending==='stop'&&i===s.length-1){const b=s[i],a=s[i-1],d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),r=b.w*Math.min(W,H)*.5;const u=clamp(1-r*.75/Math.max(.01,d));if(u>0)segment(a,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u});stopEdge(s)}else segment(s[i-1],s[i])}if(s.ending==='sweep')fraySweep(s)}}
 function controls(){$('undo').disabled=!strokes.length||!!current;$('judge').disabled=!strokes.length||!!current;}
 // The brush tip opens gradually as pressure is applied.
 function easePressure(before,target,dt){
@@ -152,103 +96,8 @@ function add(e){
  current.push(q);if(last)segment(last,q);else dot(q);
 }
 function begin(e){current=[];add(e);controls();}
-function ending(points,released,W,H){
- const side=Math.min(W,H), unit=side/370;
- const a=points.map(p=>({...p,X:p.x*W,Y:p.y*H}));
- const end=a.at(-1);
- if(!end||a.length<3)return {kind:'normal'};
- const dist=(p,q)=>Math.hypot(p.X-q.X,p.Y-q.Y);
- let run=[0],movingTime=a[0].t;
- for(let i=1;i<a.length;i++){const d=dist(a[i],a[i-1]);run.push(run[i-1]+d);if(d>.55*unit)movingTime=a[i].t;}
- const total=run.at(-1);
- if(total<12*unit)return {kind:'normal'};
- const at=d=>{
-  const target=Math.max(0,total-d);let i=a.length-1;
-  while(i>0&&run[i-1]>=target)i--;
-  if(!i)return a[0];
-  const u=(target-run[i-1])/Math.max(.0001,run[i]-run[i-1]);
-  const p=a[i-1],q=a[i];
-  return {X:p.X+(q.X-p.X)*u,Y:p.Y+(q.Y-p.Y)*u,t:p.t+(q.t-p.t)*u,w:p.w+(q.w-p.w)*u,p:p.p+(q.p-p.p)*u};
- };
- const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
- const hold=Math.max(0,released-movingTime);
- const near=at(Math.min(total,10*unit));
- const speed=10*unit/Math.max(12,movingTime-near.t);
- if(hold>=155 || (hold>=95&&speed<.11*unit))return {kind:'stop',tail:Math.min(total*.28,11*unit)};
- // Compare incoming and outgoing directions around candidate corners.
- let hook=null;
- for(let d=4*unit;d<=36*unit&&d+8*unit<total;d+=2*unit){
-  const c=at(d),b=at(d+Math.min(18*unit,total-d));
-  const ux=c.X-b.X,uy=c.Y-b.Y,vx=end.X-c.X,vy=end.Y-c.Y;
-  const inLen=Math.hypot(ux,uy),outLen=Math.hypot(vx,vy);
-  if(inLen<5*unit||outLen<3*unit||outLen/d<.60)continue;
-  const angle=Math.acos(clamp((ux*vx+uy*vy)/(inLen*outLen),-1,1))*180/Math.PI;
-  const flick=d/Math.max(15,movingTime-c.t);
-  const incoming=inLen/Math.max(15,c.t-b.t);
-  if(angle>=43&&angle<=178&&flick>=.065*unit&&hold<130){
-   const score=angle+12*Math.min(2,flick/Math.max(.03,incoming));
-   if(!hook||score>hook.score)hook={kind:'hook',tail:d,score};
-  }
- }
- if(hook)return hook;
- if(hold<110&&(speed>.09*unit||end.p<near.p-.06))return {kind:'sweep',tail:Math.min(total*.32,25*unit)};
- return {kind:'normal'};
-}
-function finishShape(s,released){
- const e=ending(s,released,W,H),side=Math.min(W,H);
- s.ending=e.kind;
- if(e.kind==='normal'||s.length<3)return;
- let lengths=[0];for(let i=1;i<s.length;i++)lengths.push(lengths[i-1]+Math.hypot((s[i].x-s[i-1].x)*W,(s[i].y-s[i-1].y)*H));
- const total=lengths.at(-1);
- if(e.kind==='hook')e.tail=Math.min(total*.46,Math.max(e.tail,16*side/370,s.at(-1).w*side*1.8),35*side/370);
- else if(e.kind==='sweep')e.tail=Math.min(total*.30,Math.max(e.tail,s.at(-1).w*side*1.7),27*side/370);
- if(e.kind==='hook'||e.kind==='sweep')e.tail*=.88;
- const start=total-e.tail;
- // 終筆の補正開始点を補間する。
- let k=lengths.findIndex(d=>d>=start);
- if(k>0&&lengths[k]>start+.01){
-  const a=s[k-1],b=s[k],u=(start-lengths[k-1])/(lengths[k]-lengths[k-1]);
-  s.splice(k,0,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u,t:a.t+(b.t-a.t)*u,p:a.p+(b.p-a.p)*u});
-  lengths.splice(k,0,start);
- }
- if(k<0)return;
- for(let i=k;i<s.length;i++){
-  const u=clamp((lengths[i]-start)/Math.max(.001,e.tail));
-  if(e.kind==='stop')s[i].w=s[i].w*(1+.12*Math.sin(u*Math.PI/2));
-  else{
-   const taper=Math.pow(1-u,.9);
-   s[i].w=Math.max(.00055,s[i].w*taper);
-  }
- }
- if(e.kind==='stop')s.capStart=k;
- if(e.kind==='hook'||e.kind==='sweep')s.frayStart=k;
-}
-// A held end has an angled, broad nib edge rather than a circular marker cap.
-function stopEdge(s){
- const b=s.at(-1);let a=s[s.length-2],j=s.length-2;
- while(j>0&&Math.hypot((b.x-a.x)*W,(b.y-a.y)*H)<2){a=s[--j];}
- const bx=b.x*W,by=b.y*H,dx=bx-a.x*W,dy=by-a.y*H,L=Math.hypot(dx,dy);
- if(L<.1)return;
- const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,r=b.w*Math.min(W,H)*.47,back=Math.max(r*1.25,2);
- ctx.fillStyle='#27231c';ctx.beginPath();
- ctx.moveTo(bx-ux*back+nx*r,by-uy*back+ny*r);
- ctx.lineTo(bx+nx*r*.88-ux*r*.20,by+ny*r*.88-uy*r*.20);
- ctx.lineTo(bx-nx*r*.88+ux*r*.20,by-ny*r*.88+uy*r*.20);
- ctx.lineTo(bx-ux*back-nx*r,by-uy*back-ny*r);ctx.closePath();ctx.fill();
-}
-function end(e){
- if(current?.length){
-  if(e&&!e.cancelled){
-   const last=current.at(-1),r=canvas.getBoundingClientRect();
-   const x=clamp((e.x-r.left)/r.width),y=clamp((e.y-r.top)/r.height);
-   // The last touch position can contain the flick even without a final move event.
-   if(Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot((x-last.x)*W,(y-last.y)*H)>.65)add(e);
-   finishShape(current,e.t);
-  }
-  strokes.push(current);
- }
- current=null;render();controls();
-}
+function classifyEnding(s,endTime){if(s.length<3)return 'normal';const side=Math.min(W,H),end=s.at(-1),prev=s.at(-2),pre2=s.at(-3),hold=Math.max(0,endTime-end.t),tailLen=Math.hypot((end.x-prev.x)*W,(end.y-prev.y)*H),longer=Math.hypot((end.x-pre2.x)*W,(end.y-pre2.y)*H);const tailSpeed=tailLen/Math.max(8,end.t-prev.t);const longSpeed=longer/Math.max(12,end.t-pre2.t);const v1=Math.atan2(prev.y-pre2.y,prev.x-pre2.x),v2=Math.atan2(end.y-prev.y,end.x-prev.x),turn=Math.abs(Math.atan2(Math.sin(v2-v1),Math.cos(v2-v1)))*180/Math.PI;if((hold>110||hold>60&&tailSpeed<.06)&&end.w>=prev.w*.78)return 'stop';if(turn>55&&turn<165&&tailSpeed>.10)return 'hook';if(end.w<prev.w*.62||tailSpeed>.18||longSpeed>.15)return 'sweep';return 'normal'}
+function end(reading){if(current?.length){current.ending=reading&&!reading.cancelled?classifyEnding(current,reading.t):'normal';strokes.push(current)}current=null;render();controls()}
 function clear(){strokes=[];current=null;render();controls();}
 $('clear').onclick=clear;$('undo').onclick=()=>{strokes.pop();render();controls();};
 // Prefer Pointer Events for stylus and mouse. Touch Events supply radii on iOS.
