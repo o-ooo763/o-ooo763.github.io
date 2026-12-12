@@ -58,57 +58,7 @@ function sizeCanvas(){const r=canvas.getBoundingClientRect();if(!r.width||!r.hei
 new ResizeObserver(sizeCanvas).observe(canvas);
 function dot(p){const r=Math.max(.38,p.w*Math.min(W,H)*.5);ctx.fillStyle='#27231c';ctx.beginPath();ctx.ellipse(p.x*W,p.y*H,r,r*.84,p.angle||0,0,Math.PI*2);ctx.fill();}
 function segment(a,b){const d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),n=Math.max(1,Math.ceil(d/Math.max(.7,Math.min(a.w,b.w)*Math.min(W,H)*.22)));for(let i=1;i<=n;i++){let t=i/n;dot({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,angle:b.angle});}}
-// Split the last part of a sweep into irregular, tapered bristle tracks.
-function dryTail(s){
- const k=s.dryStart,side=Math.min(W,H),path=s.slice(k);
- if(path.length<2)return;
- const pts=path.map(p=>({x:p.x*W,y:p.y*H,w:p.w*side}));
- const len=[0];for(let i=1;i<pts.length;i++)len.push(len[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));
- const total=len.at(-1);if(total<.5)return;
- function sample(u){
-  const d=clamp(u)*total;let i=1;while(i<len.length-1&&len[i]<d)i++;
-  const a=pts[i-1],b=pts[i],f=clamp((d-len[i-1])/Math.max(.0001,len[i]-len[i-1]));
-  return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,w:a.w+(b.w-a.w)*f};
- }
- const base=pts[0].w, count=Math.max(5,Math.min(13,Math.round(base*.9))),n=Math.max(12,Math.ceil(total/1.1));
- // Narrow dark core joins the wet ink, then disappears into separated hairs.
- for(let i=1;i<=n;i++){
-  const u=i/n;if(u>.29)break;
-  const p=sample((i-1)/n),q=sample(u);
-  const w=base*Math.pow(Math.max(0,1-u/.30),1.45);
-  if(w<.12)break;
-  ctx.fillStyle='#27231c';ctx.beginPath();ctx.ellipse(q.x,q.y,w*.48,w*.43,Math.atan2(q.y-p.y,q.x-p.x),0,Math.PI*2);ctx.fill();
- }
- for(let j=0;j<count;j++){
-  const lane=(j/(count-1)-.5)*2,seed=(j*37%17)/16;
-  const end=.60+.40*(1-Math.abs(lane)*.45)*(.64+.36*seed);
-  const left=[],right=[];
-  for(let i=0;i<=n;i++){
-   const u=end*i/n,p=sample(u),a=sample(Math.max(0,u-.018)),b=sample(Math.min(1,u+.018)),dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
-   const spread=base*.47*(.96-.40*u)+p.w*.07;
-   const drift=lane*spread+base*.055*Math.sin(u*8+j*1.7)*Math.sin(Math.PI*u);
-   const width=base/count*(1.32-.69*Math.min(1,u*3))*(.62+.55*seed)*Math.pow(Math.max(0,1-i/n),.65);
-   left.push([p.x+nx*(drift+width*.5),p.y+ny*(drift+width*.5)]);
-   right.push([p.x+nx*(drift-width*.5),p.y+ny*(drift-width*.5)]);
-  }
-  ctx.save();ctx.globalAlpha=.65+.33*seed;ctx.fillStyle='#27231c';ctx.beginPath();ctx.moveTo(...left[0]);for(const p of left.slice(1))ctx.lineTo(...p);for(const p of right.reverse())ctx.lineTo(...p);ctx.closePath();ctx.fill();ctx.restore();
- }
-}
-function render(){
- ctx.clearRect(0,0,W,H);
- for(const s of [...strokes,...(current?[current]:[])]){
-  if(!s.length)continue;dot(s[0]);
-  const dry=s.ending==='sweep'&&Number.isInteger(s.dryStart);
-  const limit=dry?s.dryStart:s.length-1;
-  for(let i=1;i<=limit;i++){
-   if(s.ending==='stop'&&i===s.length-1){
-    const b=s[i],a=s[i-1],d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),r=b.w*Math.min(W,H)*.5,u=clamp(1-r*.75/Math.max(.01,d));
-    if(u>0)segment(a,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u});stopEdge(s);
-   }else segment(s[i-1],s[i]);
-  }
-  if(dry)dryTail(s);
- }
-}
+function render(){ctx.clearRect(0,0,W,H);for(const s of [...strokes,...(current?[current]:[])]){if(!s.length)continue;dot(s[0]);for(let i=1;i<s.length;i++){if(s.ending==='stop'&&i===s.length-1){const b=s[i],a=s[i-1],d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),r=b.w*Math.min(W,H)*.5;const u=clamp(1-r*.75/Math.max(.01,d));if(u>0)segment(a,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u});stopEdge(s);}else segment(s[i-1],s[i]);}}}
 function controls(){$('undo').disabled=!strokes.length||!!current;$('judge').disabled=!strokes.length||!!current;}
 // The brush tip opens gradually as pressure is applied.
 function easePressure(before,target,dt){
@@ -182,9 +132,7 @@ function finishShape(s,released){
  s.ending=e.kind;
  if(e.kind==='normal'||s.length<3)return;
  let lengths=[0];for(let i=1;i<s.length;i++)lengths.push(lengths[i-1]+Math.hypot((s[i].x-s[i-1].x)*W,(s[i].y-s[i-1].y)*H));
- const total=lengths.at(-1);
- if(e.kind==='sweep')e.tail=Math.min(total*.48,Math.max(e.tail,36*side/370));
- const start=total-e.tail;
+ const total=lengths.at(-1),start=total-e.tail;
  // Insert a sample at the exact start of the terminal section.
  let k=lengths.findIndex(d=>d>=start);
  if(k>0&&lengths[k]>start+.01){
@@ -203,7 +151,6 @@ function finishShape(s,released){
   }
  }
  if(e.kind==='stop')s.capStart=k;
- if(e.kind==='sweep')s.dryStart=k;
 }
 // A held end has an angled, broad nib edge rather than a circular marker cap.
 function stopEdge(s){
