@@ -68,47 +68,29 @@ new ResizeObserver(sizeCanvas).observe(canvas);
 function dot(p){const r=Math.max(.4,p.w*Math.min(W,H)*.5);ctx.fillStyle='#27231c';ctx.beginPath();ctx.ellipse(p.x*W,p.y*H,r,r*.84,p.angle||0,0,Math.PI*2);ctx.fill()}
 function segment(a,b){const d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),n=Math.max(1,Math.ceil(d/Math.max(.7,Math.min(a.w,b.w)*Math.min(W,H)*.22)));for(let i=1;i<=n;i++){const t=i/n;dot({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,angle:b.angle})}}
 function stopEdge(s){const b=s.at(-1);let a=s[s.length-2],j=s.length-2;while(j>0&&Math.hypot((b.x-a.x)*W,(b.y-a.y)*H)<2)a=s[--j];const bx=b.x*W,by=b.y*H,dx=bx-a.x*W,dy=by-a.y*H,L=Math.hypot(dx,dy);if(L<.1)return;const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,r=b.w*Math.min(W,H)*.47,back=Math.max(r*1.28,2);ctx.fillStyle='#27231c';ctx.beginPath();ctx.moveTo(bx-ux*back+nx*r,by-uy*back+ny*r);ctx.lineTo(bx+nx*r*.86-ux*r*.18,by+ny*r*.86-uy*r*.18);ctx.lineTo(bx-nx*r*.86+ux*r*.18,by-ny*r*.86+uy*r*.18);ctx.lineTo(bx-ux*back-nx*r,by-uy*back-ny*r);ctx.closePath();ctx.fill()}
-function tailPoints(s){
- const side=Math.min(W,H),last=s.at(-1);
- const distance=Math.max(last.w,s.at(-2).w)*side*1.65;
- let length=0,index=s.length-1;
- while(index>0){
-  const a=s[index-1],b=s[index],d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H);
-  if(length+d>=distance&&d>0){
-   const t=1-(distance-length)/d;
-   const first={...a,x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,angle:b.angle};
-   return {index:index-1,first,points:[first,...s.slice(index)]};
-  }
-  length+=d;index--;
- }
- return null;
-}
-
-function paintTail(points){
- const side=Math.min(W,H),path=points.map(p=>({x:p.x*W,y:p.y*H,w:p.w*side}));
- const lengths=[0];
- for(let i=1;i<path.length;i++)lengths.push(lengths[i-1]+Math.hypot(path[i].x-path[i-1].x,path[i].y-path[i-1].y));
- const total=lengths.at(-1),width=path[0].w;
- if(total<.1)return;
- function at(u){
-  const d=clamp(u)*total;let i=1;
-  while(i<lengths.length-1&&lengths[i]<d)i++;
-  const a=path[i-1],b=path[i],t=clamp((d-lengths[i-1])/Math.max(.00001,lengths[i]-lengths[i-1]));
-  return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t};
- }
- const count=Math.max(3,Math.min(5,Math.round(width*.37)));
- const steps=Math.max(32,Math.ceil(total*2));
- const section=u=>{
-  const p=at(u),a=at(u-.035),b=at(u+.035),dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
-  const envelope=Math.min(p.w,width*1.12)*Math.pow(Math.max(0,1-u),.78);
-  return {x:p.x,y:p.y,nx:-dy/d,ny:dx/d,w:envelope};
- };
- function ribbon(from,to,edges,alpha){
+function fraySweep(s){
+ if(s.length<4)return;
+ const end=s.at(-1),prev=s.at(-2),older=s.at(-3);
+ const side=Math.min(W,H),ex=end.x*W,ey=end.y*H;
+ const dx=(end.x-older.x)*W,dy=(end.y-older.y)*H,L=Math.hypot(dx,dy);
+ if(L<2)return;
+ const ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+ const base=Math.max(2.4,prev.w*side*.6),strands=Math.max(3,Math.min(6,Math.round(base/2.1)));
+ // 毛筋の根元は終点の楕円に内接する円より内側に置く。
+ const radius=Math.max(.4,end.w*side*.5)*.84;
+ const back=radius*.22;
+ function hair(off,length,width,alpha){
+  const half=Math.min(width*.5,radius*.22);
+  const root=clamp(off,-radius*.63+half,radius*.63-half);
+  const bend=Math.min(length*.45,Math.max(.1,length*.45));
   const left=[],right=[];
-  for(let i=0;i<=steps;i++){
-   const u=from+(to-from)*i/steps,p=section(u),[l,r]=edges(u,p.w);
-   left.push([p.x+p.nx*l,p.y+p.ny*l]);
-   right.push([p.x+p.nx*r,p.y+p.ny*r]);
+  for(let i=0;i<=24;i++){
+   const t=i/24,q=1-t;
+   const along=-back*q*q+2*q*t*bend+t*t*length;
+   const across=root*(q*q+2*q*t*.55+t*t*.18);
+   const thick=half*Math.pow(q,.85);
+   left.push([ex+ux*along+nx*(across+thick),ey+uy*along+ny*(across+thick)]);
+   right.push([ex+ux*along+nx*(across-thick),ey+uy*along+ny*(across-thick)]);
   }
   ctx.globalAlpha=alpha;ctx.beginPath();ctx.moveTo(...left[0]);
   for(const p of left.slice(1))ctx.lineTo(...p);
@@ -116,39 +98,15 @@ function paintTail(points){
   ctx.closePath();ctx.fill();
  }
  ctx.save();ctx.fillStyle='#27231c';
- // 先端を丸い点で描かず、途中まで一枚の墨の面として描く。
- ribbon(0,.58,(u,w)=>[-w*.5,w*.5],1);
- // 同じ輪郭の内側で毛束が分かれる。終点を越えて付け足さない。
- for(let j=0;j<count;j++){
-  const lane=(j+.5)/count-.5,seed=(j*7%11)/10;
-  const tip=j===Math.floor(count/2)?1:.83+.14*seed;
-  ribbon(.49,tip,(u,w)=>{
-   const split=clamp((u-.56)/.25),end=clamp((tip-u)/.12);
-   const center=w*lane;
-   const half=w/count*.5*(1-.57*split)*Math.min(1,Math.pow(end,.6));
-   return [center-half,center+half];
-  },1);
+ hair(0,base*1.25,Math.max(.8,base*.28),1);
+ for(let i=0;i<strands;i++){
+  const t=i/(strands-1),off=(t-.5)*base*1.35;
+  const length=(.55+.55*(1-Math.abs(t-.5)*1.7))*base*2.4;
+  hair(off,length,Math.max(.55,base*(.20+.16*Math.cos(t*Math.PI))),1);
  }
  ctx.restore();
 }
-function render(){
- ctx.clearRect(0,0,W,H);
- for(const s of [...strokes,...(current?[current]:[])]){
-  if(!s.length)continue;
-  const tail=(s.ending==='sweep'||s.ending==='hook')&&s.length>=4?tailPoints(s):null;
-  const last=tail?tail.index:s.length-1;
-  dot(s[0]);
-  for(let i=1;i<=last;i++){
-   if(s.ending==='stop'&&i===s.length-1){
-    const b=s[i],a=s[i-1],d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),r=b.w*Math.min(W,H)*.5;
-    const u=clamp(1-r*.75/Math.max(.01,d));
-    if(u>0)segment(a,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u});
-    stopEdge(s);
-   }else segment(s[i-1],s[i]);
-  }
-  if(tail){segment(s[tail.index],tail.first);paintTail(tail.points);}
- }
-}
+function render(){ctx.clearRect(0,0,W,H);for(const s of [...strokes,...(current?[current]:[])]){if(!s.length)continue;dot(s[0]);for(let i=1;i<s.length;i++){if(s.ending==='stop'&&i===s.length-1){const b=s[i],a=s[i-1],d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),r=b.w*Math.min(W,H)*.5;const u=clamp(1-r*.75/Math.max(.01,d));if(u>0)segment(a,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u});stopEdge(s)}else segment(s[i-1],s[i])}if(s.ending==='sweep')fraySweep(s)}}
 function controls(){$('undo').disabled=!strokes.length||!!current;$('judge').disabled=!strokes.length||!!current;}
 // The brush tip opens gradually as pressure is applied.
 function easePressure(before,target,dt){
