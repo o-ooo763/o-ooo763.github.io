@@ -43,7 +43,7 @@ function measure(e,speed){
  if(touch&&a>0){sensing.amin=Math.min(sensing.amin,a);sensing.amax=Math.max(sensing.amax,a);}
  let method='speed',value=.13+.75/(1+speed*2.6);
  if(pen&&f>0&&f<=1||touch&&f>0&&f<=1&&sensing.fmax-sensing.fmin>.025){method='force';value=f;}
- else if(touch&&a>0&&sensing.amax-sensing.amin>Math.max(3,sensing.amin*.04)){method='area';const growth=Math.sqrt(a/Math.max(1,sensing.amin))-1;value=.24+.56*clamp(growth/.32);}
+ else if(touch&&a>0&&sensing.amax-sensing.amin>Math.max(3,sensing.amin*.04)){method='area';const growth=a/Math.max(1,sensing.amin)-1;value=.12+.86*clamp(growth/.38);}
  return {method,value:clamp(value,.035,1),area:a,force:f};
 }
 function show(p){let n=Math.round(p.value*100);$('mode').textContent='筆圧：'+labels[p.method];$('pct').textContent=n+'%';$('bar').style.width=n+'%';$('dot').style.transform='scale('+(.45+p.value*1.7)+')';$('reading').textContent=labels[p.method]+' '+n+'% ／ 接触面積 '+(p.area?Math.round(p.area)+' px²':'取得不可')+' ／ 圧力値 '+(Number.isFinite(p.force)?p.force.toFixed(3):'取得不可');}
@@ -60,10 +60,10 @@ function easePressure(before,target,dt){
 }
 function brushWidth(before,target,dt,travel,shortSide){
  const alpha=1-Math.exp(-clamp(dt,4,60)/55);
- const maxStep=Math.min(.00014*clamp(dt,4,60),(.12*travel+.10)/Math.max(1,shortSide));
+ const maxStep=Math.min(.00019*clamp(dt,4,60),(.18*travel+.15)/Math.max(1,shortSide));
  return before+clamp((target-before)*alpha,-maxStep,maxStep);
 }
-function widthFor(pressure,scale){return (.009+.021*pressure)*scale;}
+function widthFor(pressure,scale){return (.009+.032*pressure)*scale;}
 function add(e){
  const r=canvas.getBoundingClientRect(),last=current.at(-1);
  const x=clamp((e.x-r.left)/r.width),y=clamp((e.y-r.top)/r.height);
