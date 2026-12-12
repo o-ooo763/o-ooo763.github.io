@@ -14,12 +14,18 @@ footer{display:grid;gap:6px}.status{display:flex;align-items:center;gap:7px;font
 dialog{border:1px solid #c7bfae;background:#faf7ee;color:#302c24;width:min(92vw,440px);max-height:86dvh;overflow:auto;border-radius:8px;padding:17px}dialog::backdrop{background:#241f19aa}h2{margin:0 0 8px;font-size:18px}#rank{font-size:44px;color:#a54335;line-height:1.15}#score{font-size:21px}.metric{margin-top:12px;font:13px system-ui,sans-serif}.metric div:first-child{display:flex;justify-content:space-between}.track{height:5px;background:#ddd6c9;margin:5px 0}.track i{height:100%;display:block;background:#737b61}.note{font:12px/1.6 system-ui,sans-serif;color:#746c60}.actions{display:flex;gap:8px}.actions button{flex:1}.calibration{display:grid;gap:8px}#pad{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:1px dashed #9c917d;min-height:110px;display:grid;place-items:center;text-align:center;background:#fffdf6}#dot{display:block;width:18px;height:18px;background:#302c24;border-radius:50%;margin:auto 0}
 @media(max-width:350px){.brush input{width:44px}.tools button{font-size:12px}h1{font-size:16px}.seal{display:none}}@media(orientation:landscape) and (max-height:500px){main{width:100%;grid-template-columns:minmax(0,1fr) 145px;grid-template-rows:auto minmax(0,1fr);gap:6px}header{grid-column:1/-1}.stage{grid-column:1;grid-row:2}footer{grid-column:2;grid-row:2;align-content:center}.tools{flex-wrap:wrap}.tools button{flex-basis:45%}.status{flex-wrap:wrap}.brush{width:100%}}
 
-#danceStage{position:relative;background:linear-gradient(#fbf8ee 0%,#f5efdf 67%,#e8ddc5 68%,#f1e8d7 100%);border:1px solid #d5c9b4;overflow:hidden;border-radius:5px;margin:6px 0}
-#danceCanvas{display:block;width:100%;height:clamp(150px,29dvh,270px);touch-action:auto}
-#danceStage[hidden]{display:none}
-#danceAgain{position:absolute;right:7px;bottom:7px;min-height:32px;font-size:11px;padding:4px 9px;background:#faf7eeeb}
+#riseStage{position:relative;background:linear-gradient(#fbf8ee 0%,#f5efdf 67%,#e8ddc5 68%,#f1e8d7 100%);border:1px solid #d5c9b4;overflow:hidden;border-radius:5px;margin:6px 0}
+#riseCanvas{display:block;width:100%;height:clamp(150px,29dvh,270px);touch-action:auto}
+#riseStage[hidden]{display:none}
+#riseAgain{position:absolute;right:7px;bottom:7px;min-height:32px;font-size:11px;padding:4px 9px;background:#faf7eeeb}
 #result h2{margin-bottom:4px}#result #rank,#result #score{display:inline-block;vertical-align:baseline}#result #score{margin-left:12px}#result #rank{font-size:34px}
 #result details{margin:8px 0;font:13px system-ui,sans-serif}#result summary{cursor:pointer;padding:6px 0}#result .actions button{min-height:42px}#result .note{margin:7px 0}
+
+.links{display:flex;gap:6px;justify-content:space-between}.links button{flex:1;min-height:34px;font-size:11px;padding:4px 6px}
+#registration{display:flex;gap:6px;margin:8px 0}#registration input{flex:1;min-width:0;padding:8px;border:1px solid #c7bfae;border-radius:5px;background:#fffdf7;font:inherit}
+#registration[hidden],#resultShare[hidden]{display:none!important}
+#resultShare{display:flex;gap:6px;margin:8px 0}#resultShare button{flex:1}
+#scores{padding-left:2em;margin:10px 0;max-height:48dvh;overflow:auto}#scores li{padding:6px 2px;border-bottom:1px solid #e4ddd0;font-size:14px;overflow-wrap:anywhere}#scores b{float:right;margin-left:8px}
 </style>
 </head>
 <body>
@@ -29,10 +35,13 @@ dialog{border:1px solid #c7bfae;background:#faf7ee;color:#302c24;width:min(92vw,
 <footer>
 <div class="status"><strong id="mode">筆圧：待機中</strong><span id="pct">–</span><div class="meter"><i id="bar"></i></div><label class="brush">太さ<input id="size" aria-label="筆の太さ" type="range" min="0.5" max="2" value="1" step=".1"></label></div>
 <div class="tools"><button id="undo" disabled>戻す</button><button id="clear">消去</button><button id="test">筆圧確認</button><button id="judge" class="primary" disabled>段位判定</button></div>
+<div class="links"><button id="boardOpen" type="button">ランキング</button><button id="policyOpen" type="button">配信・動画投稿について</button></div>
 </footer>
 </main>
-<dialog id="result"><h2>審査結果</h2><div id="rank"></div><div id="score"></div><div id="danceStage" hidden><canvas id="danceCanvas" aria-label="描いた作品が立体的に起き上がる演出"></canvas><button id="danceAgain" type="button">もう一度見る</button></div><details id="scoreDetails"><summary>採点の詳細</summary><div id="metrics"></div><p id="tip" class="note"></p><p class="note">自由作品の線・形・構成を数値で評価したゲーム独自の段位です。文字の正誤、絵の意味、品格は判定しません。</p></details><div class="actions"><button id="close">作品に戻る</button><button id="again" class="primary">もう一度</button></div></dialog>
+<dialog id="result"><h2>審査結果</h2><div id="rank"></div><div id="score"></div><div id="riseStage" hidden><canvas id="riseCanvas" aria-label="描いた作品が立体的に起き上がる演出"></canvas><button id="riseAgain" type="button">もう一度見る</button></div><details id="scoreDetails"><summary>採点の詳細</summary><div id="metrics"></div><p id="tip" class="note"></p><p class="note">自由作品の線・形・構成を数値で評価したゲーム独自の段位です。文字の正誤、絵の意味、品格は判定しません。</p></details><div id="resultShare"><button id="postX" type="button">Xにポスト</button><button id="resultBoard" type="button">ランキング</button></div><form id="registration"><input id="nickname" maxlength="20" required placeholder="ニックネーム" aria-label="ニックネーム"><button id="submitScore" type="submit">登録</button></form><p id="notice" class="note" role="status"></p><div class="actions"><button id="close">作品に戻る</button><button id="again" class="primary">もう一度</button></div></dialog>
 <dialog id="cal"><h2>筆圧の確認</h2><div class="calibration"><p class="note">下の枠を軽く触れてから強く押す、または指を動かしてください。接触面積は端末から取得できる場合のみ使用します。</p><div id="pad"><span><i id="dot"></i>ここを押す・なぞる</span></div><div id="reading" class="note">入力待機中</div><div class="actions"><button id="reset">感度リセット</button><button id="done" class="primary">閉じる</button></div></div></dialog>
+<dialog id="board"><h2>世界ランキング</h2><p id="boardNote" class="note" role="status"></p><ol id="scores"></ol><button id="boardClose" type="button">閉じる</button></dialog>
+<dialog id="policy"><h2>配信・動画投稿について</h2><p>実況配信やプレイ動画の投稿は、収益化の有無を問わず自由です。連絡や許可はいりません。ゲーム本体をコピーして別のサイトで公開したり、再配布・販売したりするのはご遠慮ください。</p><button id="policyClose" type="button">閉じる</button></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('paper'), ctx=canvas.getContext('2d');
@@ -58,7 +67,39 @@ function sizeCanvas(){const r=canvas.getBoundingClientRect();if(!r.width||!r.hei
 new ResizeObserver(sizeCanvas).observe(canvas);
 function dot(p){const r=Math.max(.38,p.w*Math.min(W,H)*.5);ctx.fillStyle='#27231c';ctx.beginPath();ctx.ellipse(p.x*W,p.y*H,r,r*.84,p.angle||0,0,Math.PI*2);ctx.fill();}
 function segment(a,b){const d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),n=Math.max(1,Math.ceil(d/Math.max(.7,Math.min(a.w,b.w)*Math.min(W,H)*.22)));for(let i=1;i<=n;i++){let t=i/n;dot({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,angle:b.angle});}}
-function render(){ctx.clearRect(0,0,W,H);for(const s of [...strokes,...(current?[current]:[])]){if(!s.length)continue;dot(s[0]);for(let i=1;i<s.length;i++){if(s.ending==='stop'&&i===s.length-1){const b=s[i],a=s[i-1],d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),r=b.w*Math.min(W,H)*.5;const u=clamp(1-r*.75/Math.max(.01,d));if(u>0)segment(a,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u});stopEdge(s);}else segment(s[i-1],s[i]);}}}
+function dryTip(s){
+ const end=s.at(-1),first=s[s.frayStart],side=Math.min(W,H);
+ const dx=(end.x-first.x)*W,dy=(end.y-first.y)*H,length=Math.hypot(dx,dy);
+ if(length<3)return;
+ const ux=dx/length,uy=dy/length,nx=-uy,ny=ux,base=first.w*side;
+ if(base<3)return;
+ const x=end.x*W,y=end.y*H,reach=Math.min(base*.28,length*.24);
+ ctx.save();ctx.fillStyle='#27231c';
+ for(const lane of [-1,1]){
+  const off=end.w*side*.31*lane,wide=Math.max(.22,base*.045),run=reach*(lane===1?.73:1);
+  ctx.globalAlpha=lane===1?.65:.85;ctx.beginPath();
+  ctx.moveTo(x-ux*reach*.8+nx*(off+wide),y-uy*reach*.8+ny*(off+wide));
+  ctx.quadraticCurveTo(x+nx*(off+wide*.5),y+ny*(off+wide*.5),x+ux*run+nx*off*.68,y+uy*run+ny*off*.68);
+  ctx.lineTo(x-ux*reach*.8+nx*(off-wide),y-uy*reach*.8+ny*(off-wide));ctx.closePath();ctx.fill();
+ }
+ ctx.restore();
+}
+function render(){
+ ctx.clearRect(0,0,W,H);
+ for(const s of [...strokes,...(current?[current]:[])]){
+  if(!s.length)continue;
+  dot(s[0]);
+  for(let i=1;i<s.length;i++){
+   if(s.ending==='stop'&&i===s.length-1){
+    const b=s[i],a=s[i-1],d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),r=b.w*Math.min(W,H)*.5;
+    const u=clamp(1-r*.75/Math.max(.01,d));
+    if(u>0)segment(a,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u});
+    stopEdge(s);
+   }else segment(s[i-1],s[i]);
+  }
+  if(Number.isInteger(s.frayStart))dryTip(s);
+ }
+}
 function controls(){$('undo').disabled=!strokes.length||!!current;$('judge').disabled=!strokes.length||!!current;}
 // The brush tip opens gradually as pressure is applied.
 function easePressure(before,target,dt){
@@ -118,13 +159,13 @@ function ending(points,released,W,H){
   const angle=Math.acos(clamp((ux*vx+uy*vy)/(inLen*outLen),-1,1))*180/Math.PI;
   const flick=d/Math.max(15,movingTime-c.t);
   const incoming=inLen/Math.max(15,c.t-b.t);
-  if(angle>=55&&angle<=165&&flick>=.13*unit&&(flick>=incoming*.8||end.p<c.p-.10)&&hold<95){
+  if(angle>=68&&angle<=165&&flick>=.17*unit&&(flick>=incoming*.8||end.p<c.p-.10)&&hold<95){
    const score=angle+12*Math.min(2,flick/Math.max(.03,incoming));
    if(!hook||score>hook.score)hook={kind:'hook',tail:d,score};
   }
  }
  if(hook)return hook;
- if(hold<85&&(speed>.22*unit||end.p<near.p-.10))return {kind:'sweep',tail:Math.min(total*.32,22*unit)};
+ if(hold<85&&(speed>.30*unit||end.p<near.p-.16))return {kind:'sweep',tail:Math.min(total*.32,22*unit)};
  return {kind:'normal'};
 }
 function finishShape(s,released){
@@ -132,8 +173,10 @@ function finishShape(s,released){
  s.ending=e.kind;
  if(e.kind==='normal'||s.length<3)return;
  let lengths=[0];for(let i=1;i<s.length;i++)lengths.push(lengths[i-1]+Math.hypot((s[i].x-s[i-1].x)*W,(s[i].y-s[i-1].y)*H));
- const total=lengths.at(-1),start=total-e.tail;
- // Insert a sample at the exact start of the terminal section.
+ const total=lengths.at(-1);
+ if(e.kind!=='stop')e.tail=Math.min(e.tail*.55,total*.19,13*side/370);
+ const start=total-e.tail;
+ // 終筆の補正開始点を補間する。
  let k=lengths.findIndex(d=>d>=start);
  if(k>0&&lengths[k]>start+.01){
   const a=s[k-1],b=s[k],u=(start-lengths[k-1])/(lengths[k]-lengths[k-1]);
@@ -146,11 +189,12 @@ function finishShape(s,released){
   const u=clamp((lengths[i]-start)/Math.max(.001,e.tail));
   if(e.kind==='stop')s[i].w=s[i].w*(1+.12*Math.sin(u*Math.PI/2));
   else{
-   const taper=Math.pow(1-u,e.kind==='hook'?.80:1.05);
-   s[i].w=Math.max(.00055,(base*.6+s[i].w*.4)*taper);
+   const taper=1-(e.kind==='hook'?.44:.57)*u*u;
+   s[i].w=Math.max(.00055,s[i].w*taper);
   }
  }
  if(e.kind==='stop')s.capStart=k;
+ if(e.kind==='sweep')s.frayStart=k;
 }
 // A held end has an angled, broad nib edge rather than a circular marker cap.
 function stopEdge(s){
@@ -189,9 +233,9 @@ bind($('pad'),e=>{previous=null;calibration(e)},calibration,()=>{previous=null})
 $('test').onclick=()=>$('cal').showModal();$('done').onclick=()=>$('cal').close();$('reset').onclick=resetSense;
 function rank(n){if(n>=96)return '五段';if(n>=93)return '四段';if(n>=90)return '三段';if(n>=87)return '二段';if(n>=84)return '初段';return Math.min(10,Math.max(1,Math.ceil((84-n)/5)))+'級';}
 
-let danceFrame=0,danceArt=null;
-const danceCanvas=$('danceCanvas'), danceCtx=danceCanvas.getContext('2d');
-function stopDance(){cancelAnimationFrame(danceFrame);danceFrame=0;}
+let riseFrame=0,riseArt=null;
+const riseCanvas=$('riseCanvas'), riseCtx=riseCanvas.getContext('2d');
+function stopRise(){cancelAnimationFrame(riseFrame);riseFrame=0;}
 function captureArt(){
  const points=strokes.flat();if(!points.length)return null;
  const side=Math.min(W,H);let left=W,right=0,top=H,bottom=0;
@@ -203,14 +247,14 @@ function captureArt(){
  art.getContext('2d').drawImage(canvas,x,y,w,h,0,0,art.width,art.height);return art;
 }
 function playRise(){
- stopDance();if(!danceArt||!$('result').open)return;
- const c=danceCtx,art=danceArt,start=performance.now();
+ stopRise();if(!riseArt||!$('result').open)return;
+ const c=riseCtx,art=riseArt,start=performance.now();
  function frame(now){
   if(!$('result').open)return;
-  const box=danceCanvas.getBoundingClientRect(),cw=box.width,ch=box.height,dpr=Math.min(devicePixelRatio||1,2);
-  if(cw<1||ch<1){danceFrame=requestAnimationFrame(frame);return;}
+  const box=riseCanvas.getBoundingClientRect(),cw=box.width,ch=box.height,dpr=Math.min(devicePixelRatio||1,2);
+  if(cw<1||ch<1){riseFrame=requestAnimationFrame(frame);return;}
   const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);
-  if(danceCanvas.width!==pw||danceCanvas.height!==ph){danceCanvas.width=pw;danceCanvas.height=ph;}
+  if(riseCanvas.width!==pw||riseCanvas.height!==ph){riseCanvas.width=pw;riseCanvas.height=ph;}
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);
   const t=clamp((now-start)/1150),ease=t*t*(3-2*t),angle=(.16+.5*Math.PI-.16)*ease+.16*(1-ease);
   const fit=Math.min(cw*.69/art.width,ch*.65/art.height),w=art.width*fit,h=art.height*fit;
@@ -229,22 +273,23 @@ function playRise(){
    }
    c.restore();
   }
-  if(t<1)danceFrame=requestAnimationFrame(frame);else danceFrame=0;
+  if(t<1)riseFrame=requestAnimationFrame(frame);else riseFrame=0;
  }
- danceFrame=requestAnimationFrame(frame);
+ riseFrame=requestAnimationFrame(frame);
 }
-$('danceAgain').onclick=playRise;
-$('result').addEventListener('close',()=>{stopDance();danceArt=null;});
-function showDancingResult(score){
- stopDance();danceArt=score===null?null:captureArt();
- $('danceStage').hidden=!danceArt;$('scoreDetails').open=!danceArt;
- $('result').showModal();if(danceArt)playRise();
+$('riseAgain').onclick=playRise;
+$('result').addEventListener('close',()=>{stopRise();riseArt=null;});
+function showResult(score){
+ stopRise();riseArt=score===null?null:captureArt();
+ $('riseStage').hidden=!riseArt;$('scoreDetails').open=!riseArt;
+ prepareResult(score);
+ $('result').showModal();if(riseArt)playRise();
 }
 
 function grade(){
  const pts=strokes.flat(),long=strokes.filter(s=>s.length>=4);
  const length=strokes.reduce((v,s)=>v+s.slice(1).reduce((l,p,i)=>l+distance(p,s[i]),0),0);
- if(length<.08||pts.length<5){$('rank').textContent='判定保留';$('score').textContent='もう少し描いてください';$('metrics').innerHTML='';$('tip').textContent='短い点や線だけでは評価できません。';showDancingResult(null);return;}
+ if(length<.08||pts.length<5){$('rank').textContent='判定保留';$('score').textContent='もう少し描いてください';$('metrics').innerHTML='';$('tip').textContent='短い点や線だけでは評価できません。';showResult(null);return;}
  const widths=pts.map(p=>p.w),variation=sd(widths)/Math.max(.001,mean(widths));
  const smooth=mean(long.map(s=>{let turns=[];for(let i=2;i<s.length;i++){let a=s[i-2],b=s[i-1],c=s[i],u=Math.atan2(b.y-a.y,b.x-a.x),v=Math.atan2(c.y-b.y,c.x-b.x);if(distance(a,b)>.002&&distance(b,c)>.002)turns.push(Math.abs(Math.atan2(Math.sin(v-u),Math.cos(v-u))));}return turns.length?1-clamp(mean(turns)/1.5):.6;}));
  const taper=mean(long.map(s=>{if(s.ending==='stop'||s.ending==='hook'||s.ending==='sweep')return .85;const mid=mean(s.slice(Math.floor(s.length*.25),Math.max(2,Math.ceil(s.length*.75))).map(p=>p.w));return clamp(1-s.at(-1).w/Math.max(.001,mid)+.25);}));
@@ -254,7 +299,7 @@ function grade(){
  const spread=clamp(Math.max(spanX,spanY)/.64);
  const jumps=mean(long.map(s=>{let ds=s.slice(1).map((p,i)=>distance(p,s[i]));return 1-clamp(sd(ds)/Math.max(.003,mean(ds)*3));}));
  const line=clamp(.3*smooth+.3*clamp(variation/.32)+.25*taper+.15*jumps);
- // No glyph template: shape is only a geometric coherence proxy.
+ // 自由書なので字形は見本との一致ではなく配置で評価する。
  const form=clamp(.42*smooth+.28*spread+.15*center+.15*clamp(length/.7));
  const composition=clamp(.5*center+.3*edge+.2*spread);
  const scores=[Math.round(line*40),Math.round(form*40),Math.round(composition*20)],total=scores.reduce((a,b)=>a+b,0);
@@ -263,9 +308,86 @@ function grade(){
  $('metrics').innerHTML=scores.map((v,i)=>'<div class="metric"><div><span>'+names[i]+'</span><b>'+v+' / '+weights[i]+'</b></div><div class="track"><i style="width:'+v/weights[i]*100+'%"></i></div><small>'+notes[i]+'</small></div>').join('');
  const weak=scores.map((s,i)=>s/weights[i]).indexOf(Math.min(...scores.map((s,i)=>s/weights[i])));
  const endings=['stop','hook','sweep'].map(k=>strokes.filter(s=>s.ending===k).length);$('tip').textContent='終筆の推定：留め '+endings[0]+' ／ ハネ '+endings[1]+' ／ 払い '+endings[2]+'。 '+['筆の太細と終筆の変化を意識してみましょう。','形の広がりと線の流れを意識してみましょう。','余白と作品の位置を意識してみましょう。'][weak];
- showDancingResult(total);
+ showResult(total);
 }
 $('judge').onclick=grade;$('close').onclick=()=>$('result').close();$('again').onclick=()=>{$('result').close();clear();};
+
+const scoresApi='https://hfxeeliebgszguzuuvxu.supabase.co/rest/v1/fudepen_scores';
+const publicKey='sb_publishable_WvLJOzY6gaQuaG4PlwYm_A_3oWfLtHK';
+const gameUrl='https://game-center-o.pages.dev/fudepen-shodo/';
+let resultEntry=null;
+function readName(){try{return localStorage.getItem('fudepen-name')||''}catch{return ''}}
+function rememberName(name){try{localStorage.setItem('fudepen-name',name)}catch{}}
+function makeImage(score,art){
+ if(!art)return Promise.resolve(null);
+ const image=document.createElement('canvas');
+ image.width=1000;image.height=1000;
+ const c=image.getContext('2d');
+ c.fillStyle='#ede8db';c.fillRect(0,0,1000,1000);
+ c.fillStyle='#fbf8ef';c.fillRect(55,130,890,720);
+ const scale=Math.min(810/art.width,650/art.height),w=art.width*scale,h=art.height*scale;
+ c.drawImage(art,(1000-w)/2,490-h/2,w,h);
+ c.fillStyle='#27231c';c.font='bold 42px serif';c.fillText('筆ペン書道シミュレータ',55,86);
+ c.fillStyle='#a54335';c.font='bold 58px serif';c.fillText(rank(score),55,943);
+ c.fillStyle='#27231c';c.font='36px serif';c.fillText(score+' / 100',260,943);
+ return new Promise(resolve=>image.toBlob(blob=>resolve(blob?new File([blob],'fudepen-result.png',{type:'image/png'}):null),'image/png'));
+}
+function prepareResult(score){
+ const valid=score!==null&&!!riseArt;
+ $('registration').hidden=!valid;$('resultShare').hidden=!valid;
+ $('notice').textContent='';$('nickname').value=readName();$('submitScore').disabled=false;
+ $('postX').disabled=true;
+ resultEntry=valid?{id:crypto.randomUUID(),score,file:null}:null;
+ if(resultEntry){
+  const entry=resultEntry;
+  makeImage(score,riseArt).then(file=>{if(resultEntry===entry){entry.file=file;$('postX').disabled=false;}}).catch(()=>{if(resultEntry===entry)$('postX').disabled=false});
+ }
+}
+async function openBoard(){
+ if(!$('board').open)$('board').showModal();
+ $('scores').replaceChildren();$('boardNote').textContent='読み込み中…';
+ try{
+  const response=await fetch(scoresApi+'?select=name,score&order=score.desc,created_at.asc,id.asc&limit=50',{headers:{apikey:publicKey},cache:'no-store'});
+  if(!response.ok)throw Error('ranking');
+  const rows=await response.json();
+  for(const row of rows){
+   const item=document.createElement('li'),value=document.createElement('b');
+   item.append(document.createTextNode(row.name));value.textContent=rank(row.score)+' '+row.score+'点';item.append(value);$('scores').append(item);
+  }
+  $('boardNote').textContent=rows.length?'上位50件':'まだ記録がありません。';
+ }catch{$('boardNote').textContent='ランキングに接続できません。';}
+}
+$('registration').onsubmit=async e=>{
+ e.preventDefault();
+ const entry=resultEntry,name=$('nickname').value.trim();
+ if(!entry||!name||$('submitScore').disabled)return;
+ $('submitScore').disabled=true;$('notice').textContent='登録中…';
+ try{
+  const response=await fetch(scoresApi,{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id:entry.id,name,score:entry.score})});
+  if(!response.ok&&response.status!==409)throw Error('save');
+  rememberName(name);
+  if(resultEntry===entry)$('notice').textContent='登録しました。';
+ }catch{if(resultEntry===entry){$('notice').textContent='登録できませんでした。';$('submitScore').disabled=false;}}
+};
+$('postX').onclick=async()=>{
+ const entry=resultEntry;if(!entry)return;
+ const text='筆ペン書道シミュレータで'+rank(entry.score)+'（'+entry.score+'点）でした！';
+ const message=text+'\n'+gameUrl;
+ if(entry.file&&navigator.share&&navigator.canShare?.({files:[entry.file]})){
+  try{await navigator.share({text:message,files:[entry.file]});return;}catch(err){if(err.name==='AbortError')return;}
+ }
+ if(entry.file){
+  const url=URL.createObjectURL(entry.file),a=document.createElement('a');a.href=url;a.download=entry.file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+  $('notice').textContent='作品画像を保存しました。Xの投稿画面で添付してください。';
+ }
+ const intent=new URL('https://x.com/intent/tweet');intent.searchParams.set('text',text);intent.searchParams.set('url',gameUrl);
+ window.open(intent.href,'_blank','noopener');
+};
+$('boardOpen').onclick=openBoard;$('resultBoard').onclick=openBoard;
+$('boardClose').onclick=()=>$('board').close();
+$('policyOpen').onclick=()=>$('policy').showModal();
+$('policyClose').onclick=()=>$('policy').close();
+
 sizeCanvas();controls();
 </script>
 </body></html>
