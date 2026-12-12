@@ -51,7 +51,7 @@ function sizeCanvas(){const r=canvas.getBoundingClientRect();if(!r.width||!r.hei
 new ResizeObserver(sizeCanvas).observe(canvas);
 function dot(p){const r=Math.max(.38,p.w*Math.min(W,H)*.5);ctx.fillStyle='#27231c';ctx.beginPath();ctx.ellipse(p.x*W,p.y*H,r,r*.84,p.angle||0,0,Math.PI*2);ctx.fill();}
 function segment(a,b){const d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),n=Math.max(1,Math.ceil(d/Math.max(.7,Math.min(a.w,b.w)*Math.min(W,H)*.22)));for(let i=1;i<=n;i++){let t=i/n;dot({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,angle:b.angle});}}
-function render(){ctx.clearRect(0,0,W,H);for(const s of [...strokes,...(current?[current]:[])]){if(!s.length)continue;dot(s[0]);for(let i=1;i<s.length;i++)segment(s[i-1],s[i]);}}
+function render(){ctx.clearRect(0,0,W,H);for(const s of [...strokes,...(current?[current]:[])]){if(!s.length)continue;dot(s[0]);for(let i=1;i<s.length;i++){if(s.ending==='stop'&&i===s.length-1){const b=s[i],a=s[i-1],d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),r=b.w*Math.min(W,H)*.5;const u=clamp(1-r*.75/Math.max(.01,d));if(u>0)segment(a,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u});stopEdge(s);}else segment(s[i-1],s[i]);}}}
 function controls(){$('undo').disabled=!strokes.length||!!current;$('judge').disabled=!strokes.length||!!current;}
 // The brush tip opens gradually as pressure is applied.
 function easePressure(before,target,dt){
@@ -78,7 +78,87 @@ function add(e){
  current.push(q);if(last)segment(last,q);else dot(q);
 }
 function begin(e){current=[];add(e);controls();}
-function end(){if(current?.length)strokes.push(current);current=null;controls();}
+function ending(points,released,W,H){
+ const side=Math.min(W,H), unit=side/370;
+ const a=points.map(p=>({...p,X:p.x*W,Y:p.y*H}));
+ const end=a.at(-1);
+ if(!end||a.length<3)return {kind:'normal'};
+ const dist=(p,q)=>Math.hypot(p.X-q.X,p.Y-q.Y);
+ let run=[0],movingTime=a[0].t;
+ for(let i=1;i<a.length;i++){const d=dist(a[i],a[i-1]);run.push(run[i-1]+d);if(d>.55*unit)movingTime=a[i].t;}
+ const total=run.at(-1);
+ if(total<12*unit)return {kind:'normal'};
+ const at=d=>{
+  const target=Math.max(0,total-d);let i=a.length-1;
+  while(i>0&&run[i-1]>=target)i--;
+  if(!i)return a[0];
+  const u=(target-run[i-1])/Math.max(.0001,run[i]-run[i-1]);
+  const p=a[i-1],q=a[i];
+  return {X:p.X+(q.X-p.X)*u,Y:p.Y+(q.Y-p.Y)*u,t:p.t+(q.t-p.t)*u,w:p.w+(q.w-p.w)*u,p:p.p+(q.p-p.p)*u};
+ };
+ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+ const hold=Math.max(0,released-movingTime);
+ const near=at(Math.min(total,10*unit));
+ const speed=10*unit/Math.max(12,movingTime-near.t);
+ if(hold>=105 || (hold>=55&&speed<.14*unit))return {kind:'stop',tail:Math.min(total*.28,11*unit)};
+ // Compare incoming and outgoing directions around candidate corners.
+ let hook=null;
+ for(let d=7*unit;d<=30*unit&&d+10*unit<total;d+=2*unit){
+  const c=at(d),b=at(d+Math.min(18*unit,total-d));
+  const ux=c.X-b.X,uy=c.Y-b.Y,vx=end.X-c.X,vy=end.Y-c.Y;
+  const inLen=Math.hypot(ux,uy),outLen=Math.hypot(vx,vy);
+  if(inLen<6*unit||outLen<5*unit||outLen/d<.68)continue;
+  const angle=Math.acos(clamp((ux*vx+uy*vy)/(inLen*outLen),-1,1))*180/Math.PI;
+  const flick=d/Math.max(15,movingTime-c.t);
+  const incoming=inLen/Math.max(15,c.t-b.t);
+  if(angle>=55&&angle<=165&&flick>=.13*unit&&(flick>=incoming*.8||end.p<c.p-.10)&&hold<95){
+   const score=angle+12*Math.min(2,flick/Math.max(.03,incoming));
+   if(!hook||score>hook.score)hook={kind:'hook',tail:d,score};
+  }
+ }
+ if(hook)return hook;
+ if(hold<85&&(speed>.22*unit||end.p<near.p-.10))return {kind:'sweep',tail:Math.min(total*.32,22*unit)};
+ return {kind:'normal'};
+}
+function finishShape(s,released){
+ const e=ending(s,released,W,H),side=Math.min(W,H);
+ s.ending=e.kind;
+ if(e.kind==='normal'||s.length<3)return;
+ let lengths=[0];for(let i=1;i<s.length;i++)lengths.push(lengths[i-1]+Math.hypot((s[i].x-s[i-1].x)*W,(s[i].y-s[i-1].y)*H));
+ const total=lengths.at(-1),start=total-e.tail;
+ // Insert a sample at the exact start of the terminal section.
+ let k=lengths.findIndex(d=>d>=start);
+ if(k>0&&lengths[k]>start+.01){
+  const a=s[k-1],b=s[k],u=(start-lengths[k-1])/(lengths[k]-lengths[k-1]);
+  s.splice(k,0,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u,t:a.t+(b.t-a.t)*u,p:a.p+(b.p-a.p)*u});
+  lengths.splice(k,0,start);
+ }
+ if(k<0)return;
+ const base=s[k].w;
+ for(let i=k;i<s.length;i++){
+  const u=clamp((lengths[i]-start)/Math.max(.001,e.tail));
+  if(e.kind==='stop')s[i].w=s[i].w*(1+.12*Math.sin(u*Math.PI/2));
+  else{
+   const taper=Math.pow(1-u,e.kind==='hook'?.80:1.05);
+   s[i].w=Math.max(.00055,(base*.6+s[i].w*.4)*taper);
+  }
+ }
+ if(e.kind==='stop')s.capStart=k;
+}
+// A held end has an angled, broad nib edge rather than a circular marker cap.
+function stopEdge(s){
+ const b=s.at(-1);let a=s[s.length-2],j=s.length-2;
+ while(j>0&&Math.hypot((b.x-a.x)*W,(b.y-a.y)*H)<2){a=s[--j];}
+ const bx=b.x*W,by=b.y*H,dx=bx-a.x*W,dy=by-a.y*H,L=Math.hypot(dx,dy);
+ if(L<.1)return;
+ const ux=dx/L,uy=dy/L,nx=-uy,ny=ux,r=b.w*Math.min(W,H)*.47,back=Math.max(r*1.25,2);
+ ctx.fillStyle='#27231c';ctx.beginPath();
+ ctx.moveTo(bx-ux*back+nx*r,by-uy*back+ny*r);
+ ctx.lineTo(bx+nx*r*.88-ux*r*.20,by+ny*r*.88-uy*r*.20);
+ ctx.lineTo(bx-nx*r*.88+ux*r*.20,by-ny*r*.88+uy*r*.20);
+ ctx.lineTo(bx-ux*back-nx*r,by-uy*back-ny*r);ctx.closePath();ctx.fill();
+}
+function end(e){if(current?.length){if(e&&!e.cancelled)finishShape(current,e.t);strokes.push(current);}current=null;render();controls();}
 function clear(){strokes=[];current=null;render();controls();}
 $('clear').onclick=clear;$('undo').onclick=()=>{strokes.pop();render();controls();};
 // Prefer Pointer Events for stylus and mouse. Touch Events supply radii on iOS.
@@ -90,10 +170,10 @@ function bind(el,start,move,finish){
  el.addEventListener('contextmenu',e=>e.preventDefault());
  el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&touchAvailable){latest=readPointer(e);return;}if(active!==null||e.button!==0)return;e.preventDefault();active=e.pointerId;try{el.setPointerCapture(active)}catch{}start(readPointer(e));});
  el.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&touchAvailable){latest=readPointer(e);return;}if(active!==e.pointerId)return;e.preventDefault();const batch=e.getCoalescedEvents?.();for(const p of batch?.length?batch:[e])move(readPointer(p));});
- for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,e=>{if(active===e.pointerId){active=null;finish();}});
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,e=>{if(active===e.pointerId){active=null;finish({...readPointer(e),cancelled:type!=='pointerup'});}});
  el.addEventListener('touchstart',e=>{e.preventDefault();if(active!==null)return;const t=e.changedTouches[0];active='t'+t.identifier;start(readTouch(t,e));},{passive:false});
  el.addEventListener('touchmove',e=>{e.preventDefault();const t=Array.from(e.changedTouches).find(t=>'t'+t.identifier===active);if(t)move(readTouch(t,e));},{passive:false});
- for(const type of ['touchend','touchcancel'])el.addEventListener(type,e=>{e.preventDefault();if(Array.from(e.changedTouches).some(t=>'t'+t.identifier===active)){active=null;finish();}},{passive:false});
+ for(const type of ['touchend','touchcancel'])el.addEventListener(type,e=>{e.preventDefault();const t=Array.from(e.changedTouches).find(t=>'t'+t.identifier===active);if(t){active=null;finish({...readTouch(t,e),cancelled:type!=='touchend'});}},{passive:false});
 }
 bind(canvas,begin,add,end);
 let previous=null;
@@ -107,7 +187,7 @@ function grade(){
  if(length<.08||pts.length<5){$('rank').textContent='判定保留';$('score').textContent='もう少し描いてください';$('metrics').innerHTML='';$('tip').textContent='短い点や線だけでは評価できません。';$('result').showModal();return;}
  const widths=pts.map(p=>p.w),variation=sd(widths)/Math.max(.001,mean(widths));
  const smooth=mean(long.map(s=>{let turns=[];for(let i=2;i<s.length;i++){let a=s[i-2],b=s[i-1],c=s[i],u=Math.atan2(b.y-a.y,b.x-a.x),v=Math.atan2(c.y-b.y,c.x-b.x);if(distance(a,b)>.002&&distance(b,c)>.002)turns.push(Math.abs(Math.atan2(Math.sin(v-u),Math.cos(v-u))));}return turns.length?1-clamp(mean(turns)/1.5):.6;}));
- const taper=mean(long.map(s=>{const mid=mean(s.slice(Math.floor(s.length*.25),Math.max(2,Math.ceil(s.length*.75))).map(p=>p.w));return clamp(1-s.at(-1).w/Math.max(.001,mid)+.25);}));
+ const taper=mean(long.map(s=>{if(s.ending==='stop'||s.ending==='hook'||s.ending==='sweep')return .85;const mid=mean(s.slice(Math.floor(s.length*.25),Math.max(2,Math.ceil(s.length*.75))).map(p=>p.w));return clamp(1-s.at(-1).w/Math.max(.001,mid)+.25);}));
  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
  const spanX=right-left,spanY=bottom-top,center=1-clamp(Math.hypot((left+right)/2-.5,(top+bottom)/2-.5)*2.5);
  const margin=Math.min(left,1-right,top,1-bottom),edge=clamp(margin/.055);
@@ -122,7 +202,7 @@ function grade(){
  $('rank').textContent=rank(total);$('score').textContent=total+' / 100';
  $('metrics').innerHTML=scores.map((v,i)=>'<div class="metric"><div><span>'+names[i]+'</span><b>'+v+' / '+weights[i]+'</b></div><div class="track"><i style="width:'+v/weights[i]*100+'%"></i></div><small>'+notes[i]+'</small></div>').join('');
  const weak=scores.map((s,i)=>s/weights[i]).indexOf(Math.min(...scores.map((s,i)=>s/weights[i])));
- $('tip').textContent=['筆の太細と終筆の変化を意識してみましょう。','形の広がりと線の流れを意識してみましょう。','余白と作品の位置を意識してみましょう。'][weak];
+ const endings=['stop','hook','sweep'].map(k=>strokes.filter(s=>s.ending===k).length);$('tip').textContent='終筆の推定：留め '+endings[0]+' ／ ハネ '+endings[1]+' ／ 払い '+endings[2]+'。 '+['筆の太細と終筆の変化を意識してみましょう。','形の広がりと線の流れを意識してみましょう。','余白と作品の位置を意識してみましょう。'][weak];
  $('result').showModal();
 }
 $('judge').onclick=grade;$('close').onclick=()=>$('result').close();$('again').onclick=()=>{$('result').close();clear();};
