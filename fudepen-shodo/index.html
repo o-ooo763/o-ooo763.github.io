@@ -43,7 +43,7 @@ function measure(e,speed){
  if(touch&&a>0){sensing.amin=Math.min(sensing.amin,a);sensing.amax=Math.max(sensing.amax,a);}
  let method='speed',value=.13+.75/(1+speed*2.6);
  if(pen&&f>0&&f<=1||touch&&f>0&&f<=1&&sensing.fmax-sensing.fmin>.025){method='force';value=f;}
- else if(touch&&a>0&&sensing.amax-sensing.amin>Math.max(3,sensing.amin*.04)){method='area';value=.12+.76*(a-sensing.amin)/Math.max(sensing.amax-sensing.amin,sensing.amin*.13,3);}
+ else if(touch&&a>0&&sensing.amax-sensing.amin>Math.max(3,sensing.amin*.04)){method='area';const growth=Math.sqrt(a/Math.max(1,sensing.amin))-1;value=.24+.56*clamp(growth/.32);}
  return {method,value:clamp(value,.035,1),area:a,force:f};
 }
 function show(p){let n=Math.round(p.value*100);$('mode').textContent='筆圧：'+labels[p.method];$('pct').textContent=n+'%';$('bar').style.width=n+'%';$('dot').style.transform='scale('+(.45+p.value*1.7)+')';$('reading').textContent=labels[p.method]+' '+n+'% ／ 接触面積 '+(p.area?Math.round(p.area)+' px²':'取得不可')+' ／ 圧力値 '+(Number.isFinite(p.force)?p.force.toFixed(3):'取得不可');}
@@ -53,10 +53,28 @@ function dot(p){const r=Math.max(.38,p.w*Math.min(W,H)*.5);ctx.fillStyle='#27231
 function segment(a,b){const d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),n=Math.max(1,Math.ceil(d/Math.max(.7,Math.min(a.w,b.w)*Math.min(W,H)*.22)));for(let i=1;i<=n;i++){let t=i/n;dot({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,angle:b.angle});}}
 function render(){ctx.clearRect(0,0,W,H);for(const s of [...strokes,...(current?[current]:[])]){if(!s.length)continue;dot(s[0]);for(let i=1;i<s.length;i++)segment(s[i-1],s[i]);}}
 function controls(){$('undo').disabled=!strokes.length||!!current;$('judge').disabled=!strokes.length||!!current;}
-function add(e){const r=canvas.getBoundingClientRect(),last=current.at(-1),x=clamp((e.x-r.left)/r.width),y=clamp((e.y-r.top)/r.height),dt=last?Math.max(4,e.t-last.t):16,dx=last?(x-last.x)*W:0,dy=last?(y-last.y)*H:0,v=last?.45*last.v+.55*Math.hypot(dx,dy)/dt:.4,p=measure(e,v);show(p);
- const target=(.0035+.048*p.value)*Number($('size').value),w=last?.23*last.w+.77*target:target;
- const q={x,y,t:e.t,v,w,p:p.value,method:p.method,angle:Math.atan2(dy,dx)+.23};
- if(last&&Math.hypot(dx,dy)<.25&&Math.abs(w-last.w)<.0008)return;
+// The brush tip opens gradually as pressure is applied.
+function easePressure(before,target,dt){
+ const alpha=1-Math.exp(-clamp(dt,4,60)/95);
+ return before+clamp((target-before)*alpha,-.009*dt,.009*dt);
+}
+function brushWidth(before,target,dt,travel,shortSide){
+ const alpha=1-Math.exp(-clamp(dt,4,60)/55);
+ const maxStep=Math.min(.00014*clamp(dt,4,60),(.12*travel+.10)/Math.max(1,shortSide));
+ return before+clamp((target-before)*alpha,-maxStep,maxStep);
+}
+function widthFor(pressure,scale){return (.009+.021*pressure)*scale;}
+function add(e){
+ const r=canvas.getBoundingClientRect(),last=current.at(-1);
+ const x=clamp((e.x-r.left)/r.width),y=clamp((e.y-r.top)/r.height);
+ const dt=last?Math.max(4,e.t-last.t):16,dx=last?(x-last.x)*W:0,dy=last?(y-last.y)*H:0;
+ const travel=Math.hypot(dx,dy),v=last?.7*last.v+.3*travel/dt:.4,raw=measure(e,v);
+ const p=last?easePressure(last.p,raw.value,dt):.48+.22*(raw.value-.48);
+ const scale=Number($('size').value),target=widthFor(p,scale);
+ const w=last?brushWidth(last.w,target,dt,travel,Math.min(W,H)):target;
+ show({...raw,value:p});
+ const q={x,y,t:e.t,v,w,p,method:raw.method,angle:travel>.25?Math.atan2(dy,dx)+.23:last?.angle||0};
+ if(last&&travel<.25&&Math.abs(w-last.w)<.00012&&Math.abs(p-last.p)<.005)return;
  current.push(q);if(last)segment(last,q);else dot(q);
 }
 function begin(e){current=[];add(e);controls();}
@@ -79,7 +97,7 @@ function bind(el,start,move,finish){
 }
 bind(canvas,begin,add,end);
 let previous=null;
-function calibration(e){const v=previous?Math.hypot(e.x-previous.x,e.y-previous.y)/Math.max(4,e.t-previous.t):0;show(measure(e,v));previous=e;}
+function calibration(e){const dt=previous?Math.max(4,e.t-previous.t):16,v=previous?Math.hypot(e.x-previous.x,e.y-previous.y)/dt:0;const raw=measure(e,v),p=previous?easePressure(previous.p,raw.value,dt):.48+.22*(raw.value-.48);show({...raw,value:p});previous={...e,p};}
 bind($('pad'),e=>{previous=null;calibration(e)},calibration,()=>{previous=null});
 $('test').onclick=()=>$('cal').showModal();$('done').onclick=()=>$('cal').close();$('reset').onclick=resetSense;
 function rank(n){if(n>=96)return '五段';if(n>=93)return '四段';if(n>=90)return '三段';if(n>=87)return '二段';if(n>=84)return '初段';return Math.min(10,Math.max(1,Math.ceil((84-n)/5)))+'級';}
