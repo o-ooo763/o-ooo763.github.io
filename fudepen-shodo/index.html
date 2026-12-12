@@ -206,9 +206,9 @@ function dancePower(score){const s=clamp(score/100);return {energy:.12+.88*s*s,t
 
 function danceStyle(score){
  const grade=rank(score);
- return ({'3級':'cheek','2級':'twoStep','1級':'bad','初段':'break'})[grade]||'normal';
+ return ({'3級':'cheek','2級':'twoStep','1級':'bad','初段':'break','二段':'naruto','三段':'sway','四段':'mente','五段':'xonada'})[grade]||'normal';
 }
-const danceNames={cheek:'チークダンス',twoStep:'ツーステ',bad:'BAD / ATEEZ',break:'ブレイクダンス',normal:'オリジナルダンス'};
+const danceNames={cheek:'チークダンス',twoStep:'ツーステ',bad:'BAD / ATEEZ',break:'ブレイクダンス',naruto:'なるとダンス',sway:'横揺れダンス',mente:'MENTE MÁ',xonada:'MONTAGEM XONADA',normal:'オリジナルダンス'};
 function dancePose(c,art,x,y,w,h,angle,pose){
  c.save();c.translate(x,y);c.rotate(angle||0);c.scale(pose.flip||1,1);
  const leg=pose.leg||h*.25,reach=Math.max(8,Math.min(h*.38,w*.6));
@@ -224,7 +224,15 @@ function dancePose(c,art,x,y,w,h,angle,pose){
   const elbow=pose.elbows?.[i]||[s*(w*.45+reach*.45),-h*.37];
   limb([s*w*.44,-h*.58],elbow,hand);
  }
- c.drawImage(art,-w/2,-h,w,h);c.restore();
+ if(pose.waist){
+  const rows=Math.min(48,art.height),step=art.height/rows;
+  for(let i=0;i<rows;i++){
+   const u=i/rows,sy=i*step,sh=Math.min(art.height-sy,step+.4);
+   const shift=pose.waist*Math.sin(u*Math.PI*.85)*u;
+   c.drawImage(art,0,sy,art.width,sh,-w/2+shift,-h+u*h,w,h*sh/art.height+.25);
+  }
+ }else c.drawImage(art,-w/2,-h,w,h);
+ c.restore();
 }
 function danceShadow(c,x,y,w,alpha=.13){
  c.save();c.fillStyle='rgba(70,51,29,'+alpha+')';c.beginPath();c.ellipse(x,y,w,4,0,0,Math.PI*2);c.fill();c.restore();
@@ -281,6 +289,56 @@ function choreograph(c,art,cw,ch,t,style,energy){
    danceShadow(c,x,floor,w*.68);
    dancePose(c,art,x,cy,w,h,ang,{leg,feet:[[-w*.48-leg*.38,leg*.65],[w*.38+leg*.22,leg*.35]],hands:[[-w*.55,-h*.20],[w*.42,-h*.70]],elbows:[[-w*.6,-h*.40],[w*.6,-h*.45]]});
   }
+ }else if(style==='naruto'){
+  // Knee swivels and wrist turns, with alternating sliding footwork.
+  const [w,h]=fit(cw*.49,ch*.48),p=t*(2.65+.18*energy)*Math.PI*2;
+  const a=Math.sin(p),b=Math.cos(p),shift=Math.sin(p*.5);
+  const x=cw*.5+shift*cw*.085,down=(1-Math.abs(a))*leg*.20;
+  const shoulder=-h*.58,reach=Math.min(w*.45,leg*.75);
+  const wrists=[[-w*.55+reach*.28*b,shoulder+reach*.45*a],[w*.55-reach*.28*b,shoulder-reach*.45*a]];
+  danceShadow(c,x,floor,w*.48);
+  dancePose(c,art,x,floor-leg+down,w,h*(1-.04*Math.abs(b)),a*.10,{leg,
+   feet:[[-w*.22+a*leg*.52,leg-down-Math.max(0,b)*leg*.16],[w*.22+a*leg*.52,leg-down-Math.max(0,-b)*leg*.16]],
+   elbows:[[-w*.30,-h*.37],[w*.30,-h*.37]],hands:wrists,waist:a*w*.07});
+ }else if(style==='sway'){
+  // Repeated sideways shrimp-like hops with upper body and hips swaying together.
+  const [w,h]=fit(cw*.45,ch*.45),p=t*(2.35+.28*energy)*Math.PI*2;
+  const a=Math.sin(p*.5),bounce=Math.pow(Math.abs(Math.sin(p)),1.3)*leg*(.56+.34*energy);
+  const x=cw*.5+a*cw*.19,twist=a*.34,compress=1-.11*Math.max(0,Math.cos(p*2));
+  danceShadow(c,x,floor,w*.44,.13-bounce/ch*.25);
+  dancePose(c,art,x,floor-leg-bounce,w,h*compress,twist,{leg,
+   feet:[[-w*.23-a*leg*.45,leg-Math.max(0,a)*leg*.36],[w*.23-a*leg*.45,leg-Math.max(0,-a)*leg*.36]],
+   hands:[[-w*.55-a*leg*.62,-h*.35+leg*.22*Math.cos(p)],[w*.55-a*leg*.62,-h*.50-leg*.28*Math.cos(p)]],
+   elbows:[[-w*.58,-h*.42],[w*.58,-h*.42]],waist:-a*w*.12});
+ }else if(style==='mente'){
+  // Marching steps with alternating forward and sideways hand gestures.
+  const [w,h]=fit(cw*.48,ch*.49),step=t*(2.8+.2*energy),p=step*Math.PI*2;
+  const a=Math.sin(p),b=Math.cos(p),side=Math.sin(p*.25),phrase=Math.floor(step/2)%4;
+  const x=cw*.5+side*cw*.11,hop=Math.abs(a)*leg*.24,hit=Math.pow(Math.max(0,b),3);
+  const reach=Math.min(w*.45,leg*.8),direction=phrase===1?-1:phrase===3?1:0;
+  let hands,elbows;
+  if(direction===0){
+   hands=[[-w*.09+side*reach*.15,-h*.65-hit*leg*.10],[w*.09+side*reach*.15,-h*.65-hit*leg*.10]];
+   elbows=[[-w*.58,-h*.38],[w*.58,-h*.38]];
+  }else{
+   hands=[[direction*(w*.52+reach),-h*.64],[direction*(w*.34+reach*.7),-h*.53]];
+   elbows=[[-w*.46+direction*reach*.55,-h*.39],[w*.46+direction*reach*.45,-h*.40]];
+  }
+  danceShadow(c,x,floor,w*.45);
+  dancePose(c,art,x,floor-leg-hop,w,h*(1+.045*hit),side*.12,{leg,hands,elbows,
+   feet:[[-w*.25+a*leg*.27,leg-Math.max(0,a)*leg*.67],[w*.25-a*leg*.27,leg-Math.max(0,-a)*leg*.67]],waist:side*w*.055});
+ }else if(style==='xonada'){
+  // Alternating sharp hip hits, grounded knees and contrasting arm accents.
+  const [w,h]=fit(cw*.47,ch*.48),step=t*(3.0+.3*energy),p=step*Math.PI*2;
+  const pulse=Math.tanh(3.3*Math.sin(p*.5)),hit=Math.pow(Math.abs(Math.sin(p)),5);
+  const side=Math.sin(p*.25),dip=leg*(.14+.27*hit),hip=pulse*w*(.16+.13*energy);
+  const x=cw*.5+side*cw*.105+hip*.45;
+  const hands=[[-w*.66+hip*.15,-h*.37-leg*.64*Math.max(0,pulse)],[w*.66+hip*.15,-h*.37-leg*.64*Math.max(0,-pulse)]];
+  danceShadow(c,x,floor,w*.53);
+  dancePose(c,art,x,floor-leg+dip-hit*leg*.11,w*(1+.045*hit),h*(1-.07*hit),-pulse*.19,{leg,hands,
+   elbows:[[-w*.58,-h*.49],[w*.58,-h*.49]],
+   feet:[[-w*.36-hip*.20,leg-dip+hit*leg*.11],[w*.36-hip*.20,leg-dip+hit*leg*.11]],waist:hip});
+
  }
 }
 
