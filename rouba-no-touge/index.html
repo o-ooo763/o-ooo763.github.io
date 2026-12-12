@@ -14,7 +14,7 @@
 const $=id=>document.getElementById(id), canvas=$('view');
 let gl=canvas.getContext('webgl',{antialias:true,alpha:false});
 if(!gl)gl=software(canvas);
-function software(canvas){const ctx=canvas.getContext('2d');if(!ctx)throw Error('描画機能が利用できません');let buffer, uniforms={},queue=[],bg='#a3babe';const noop=()=>{};const g={VERTEX_SHADER:1,FRAGMENT_SHADER:2,COMPILE_STATUS:3,DEPTH_TEST:4,ARRAY_BUFFER:5,STATIC_DRAW:6,FLOAT:7,TRIANGLES:8,COLOR_BUFFER_BIT:16,DEPTH_BUFFER_BIT:32,createShader:()=>({}),shaderSource:noop,compileShader:noop,getShaderParameter:()=>true,createProgram:()=>({}),attachShader:noop,linkProgram:noop,useProgram:noop,getAttribLocation:()=>0,getUniformLocation:(p,n)=>n,enable:noop,createBuffer:()=>({}),bindBuffer:(t,b)=>buffer=b,bufferData:(t,a)=>buffer.data=a,enableVertexAttribArray:noop,vertexAttribPointer:noop,uniformMatrix4fv:(n,t,v)=>uniforms[n]=v,uniform1f:(n,v)=>uniforms[n]=v,uniform3fv:(n,v)=>uniforms[n]=v,viewport:noop,clearColor:noop,clear:()=>{queue=[];ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height)},drawArrays:(t,first,count)=>{let m=uniforms.uModel,vp=uniforms.uVP,mat=mul(vp,m),a=buffer.data,W=canvas.width/2,H=canvas.height/2,mode=uniforms.uMode;for(let i=0;i<a.length;i+=27){let coords=[],depth=0,valid=true;for(let k=0;k<3;k++){let j=i+k*9,x=a[j],y=a[j+1],z=a[j+2],w=mat[3]*x+mat[7]*y+mat[11]*z+mat[15];if(w<.08){valid=false;break}let px=(mat[0]*x+mat[4]*y+mat[8]*z+mat[12])/w,py=(mat[1]*x+mat[5]*y+mat[9]*z+mat[13])/w;coords.push(px,py);depth+=w}if(!valid||[0,1].some(axis=>[1,-1].some(sign=>coords[axis]*sign>1.15&&coords[axis+2]*sign>1.15&&coords[axis+4]*sign>1.15)))continue;let nx=a[i+3],ny=a[i+4],nz=a[i+5],light=Math.max(0,-.46*(m[0]*nx+m[4]*ny+m[8]*nz)+.80*(m[1]*nx+m[5]*ny+m[9]*nz)+.35*(m[2]*nx+m[6]*ny+m[10]*nz)),f=.65+.40*Math.min(1,light),fog=1-Math.exp(-depth/3*.0065),c=[0,1,2].map(j=>Math.round(255*Math.min(1,a[i+6+j]*f*(1-fog)+[.64,.73,.74][j]*fog)));queue.push([depth,coords,c]);}},flush:()=>{queue.sort((a,b)=>b[0]-a[0]);let W=canvas.width/2,H=canvas.height/2;for(let [,p,c] of queue){ctx.fillStyle='rgb('+c.join(',')+')';ctx.beginPath();ctx.moveTo(W+p[0]*W,H-p[1]*H);ctx.lineTo(W+p[2]*W,H-p[3]*H);ctx.lineTo(W+p[4]*W,H-p[5]*H);ctx.closePath();ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.7;ctx.stroke();}}};return g;}
+function software(canvas){const ctx=canvas.getContext('2d');if(!ctx)throw Error('描画機能が利用できません');let buffer, uniforms={},queue=[],bg='#a3babe';const noop=()=>{};const g={VERTEX_SHADER:1,FRAGMENT_SHADER:2,COMPILE_STATUS:3,DEPTH_TEST:4,ARRAY_BUFFER:5,STATIC_DRAW:6,FLOAT:7,TRIANGLES:8,COLOR_BUFFER_BIT:16,DEPTH_BUFFER_BIT:32,createShader:()=>({}),shaderSource:noop,compileShader:noop,getShaderParameter:()=>true,createProgram:()=>({}),attachShader:noop,linkProgram:noop,useProgram:noop,getAttribLocation:()=>0,getUniformLocation:(p,n)=>n,enable:noop,createBuffer:()=>({}),bindBuffer:(t,b)=>buffer=b,bufferData:(t,a)=>buffer.data=a,enableVertexAttribArray:noop,vertexAttribPointer:noop,uniformMatrix4fv:(n,t,v)=>uniforms[n]=v,uniform1f:(n,v)=>uniforms[n]=v,uniform3fv:(n,v)=>uniforms[n]=v,viewport:noop,clearColor:noop,clear:()=>{queue=[];ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height)},drawArrays:(t,first,count)=>{let m=uniforms.uModel,vp=uniforms.uVP,mat=mul(vp,m),a=buffer.data,W=canvas.width/2,H=canvas.height/2;for(let i=0;i<a.length;i+=27){let coords=[],depth=0,valid=true;for(let k=0;k<3;k++){let j=i+k*9,x=a[j],y=a[j+1],z=a[j+2],w=mat[3]*x+mat[7]*y+mat[11]*z+mat[15];if(w<.08){valid=false;break}let px=(mat[0]*x+mat[4]*y+mat[8]*z+mat[12])/w,py=(mat[1]*x+mat[5]*y+mat[9]*z+mat[13])/w;coords.push(px,py);depth+=w}if(!valid||[0,1].some(axis=>[1,-1].some(sign=>coords[axis]*sign>1.15&&coords[axis+2]*sign>1.15&&coords[axis+4]*sign>1.15)))continue;let nx=a[i+3],ny=a[i+4],nz=a[i+5],light=Math.max(0,-.46*(m[0]*nx+m[4]*ny+m[8]*nz)+.80*(m[1]*nx+m[5]*ny+m[9]*nz)+.35*(m[2]*nx+m[6]*ny+m[10]*nz)),f=.65+.40*Math.min(1,light),fog=1-Math.exp(-depth/3*.0065),c=[0,1,2].map(j=>Math.round(255*Math.min(1,a[i+6+j]*f*(1-fog)+[.64,.73,.74][j]*fog)));queue.push([depth,coords,c]);}},flush:()=>{queue.sort((a,b)=>b[0]-a[0]);let W=canvas.width/2,H=canvas.height/2;for(let [,p,c] of queue){ctx.fillStyle='rgb('+c.join(',')+')';ctx.beginPath();ctx.moveTo(W+p[0]*W,H-p[1]*H);ctx.lineTo(W+p[2]*W,H-p[3]*H);ctx.lineTo(W+p[4]*W,H-p[5]*H);ctx.closePath();ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.7;ctx.stroke();}}};return g;}
 
 const V=`attribute vec3 aPos,aNormal,aColor; uniform mat4 uVP,uModel; varying vec3 vPos,vN,vC; void main(){vec4 p=uModel*vec4(aPos,1.);vPos=p.xyz;vN=normalize(mat3(uModel)*aNormal);vC=aColor;gl_Position=uVP*p;}`;
 const F=`precision mediump float;varying vec3 vPos,vN,vC;uniform vec3 uCam;uniform float uMode;void main(){vec3 n=normalize(vN);vec3 light=normalize(vec3(-.5,.86,.38));float nd=max(dot(n,light),0.);vec3 col=vC*(.60+.48*nd);if(uMode==1.){float grain=fract(sin(dot(floor(vPos.xz*95.),vec2(12.9898,78.233)))*43758.5453);col*=.86+.28*grain;}if(uMode==2.){float spec=pow(max(dot(reflect(-light,n),normalize(uCam-vPos)),0.),24.);col+=vec3(spec*.40);}float d=length(vPos-uCam);float fog=1.-exp(-d*.0065);col=mix(col,vec3(.64,.73,.74),fog);gl_FragColor=vec4(col,1.);}`;
@@ -25,7 +25,7 @@ function look(eye,target){let z=norm(sub(eye,target)),x=norm(cross([0,1,0],z)),y
 function perspective(f,asp,n,far){let k=1/Math.tan(f/2);return[k/asp,0,0,0,0,k,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
 function tri(out,p,q,r,c,ns){let n=norm(cross(sub(q,p),sub(r,p)));[p,q,r].forEach((v,i)=>out.push(...v,...(ns?ns[i]:n),...c))}function quad(out,a,b,c,d,col){tri(out,a,b,c,col);tri(out,a,c,d,col)}
 function upload(arr,old){let b=old?.b||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);return{b,n:arr.length/9}}function draw(mesh,m=I(),mode=0){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.b);for(let i=0;i<3;i++){gl.enableVertexAttribArray(a[i]);gl.vertexAttribPointer(a[i],3,gl.FLOAT,false,36,i*12)}gl.uniformMatrix4fv(u.uModel,false,m);gl.uniform1f(u.uMode,mode);gl.drawArrays(gl.TRIANGLES,0,mesh.n)}
-const colors={tire:[.075,.078,.075],metal:[.60,.64,.65],dark:[.16,.19,.19],seat:[.19,.22,.25],coat:[.34,.16,.19],skin:[.72,.49,.36],hair:[.72,.72,.68],pants:[.19,.23,.27],shoe:[.12,.10,.09],helper:[.57,.64,.59],white:[.81,.83,.78],fox:[.76,.32,.095],foxLight:[.93,.83,.66],bear:[.29,.19,.12],bearMuzzle:[.54,.38,.23],deer:[.52,.33,.19],deerLight:[.81,.69,.49],antler:[.68,.56,.36],eye:[.045,.035,.028]};const cache={};
+const colors={tire:[.075,.078,.075],metal:[.60,.64,.65],dark:[.16,.19,.19],seat:[.19,.22,.25],coat:[.34,.16,.19],skin:[.72,.49,.36],hair:[.72,.72,.68],pants:[.19,.23,.27],shoe:[.12,.10,.09],helper:[.57,.64,.59],fox:[.76,.32,.095],foxLight:[.93,.83,.66],bear:[.29,.19,.12],bearMuzzle:[.54,.38,.23],deer:[.52,.33,.19],deerLight:[.81,.69,.49],antler:[.68,.56,.36],eye:[.045,.035,.028]};const cache={};
 function sphere(col){let out=[],N=gl.flush?10:20,M=gl.flush?7:12;function p(i,j){let t=i*Math.PI*2/N,v=j*Math.PI/M;return[Math.sin(v)*Math.cos(t),Math.cos(v),Math.sin(v)*Math.sin(t)]}for(let j=0;j<M;j++)for(let i=0;i<N;i++){let a=p(i,j),b=p(i+1,j),c=p(i+1,j+1),d=p(i,j+1);tri(out,a,b,c,col,[a,b,c]);tri(out,a,c,d,col,[a,c,d])}return upload(out)}
 function box(col){let out=[];for(let k=0;k<3;k++)for(let s of [-1,1]){let a=(k+1)%3,b=(k+2)%3,p=[];for(let [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){let v=[0,0,0];v[k]=s;v[a]=x;v[b]=y;p.push(v)}if(s<0)p.reverse();quad(out,...p,col)}return upload(out)}
 function torus(col){let out=[],N=gl.flush?20:36,M=gl.flush?6:10;function p(i,j){let t=i*2*Math.PI/N,v=j*2*Math.PI/M,r=1+.13*Math.cos(v);return [[.13*Math.sin(v),r*Math.cos(t),r*Math.sin(t)],[Math.sin(v),Math.cos(v)*Math.cos(t),Math.cos(v)*Math.sin(t)]]}for(let i=0;i<N;i++)for(let j=0;j<M;j++){let a=p(i,j),b=p(i+1,j),c=p(i+1,j+1),d=p(i,j+1);tri(out,a[0],b[0],c[0],col,[a[1],b[1],c[1]]);tri(out,a[0],c[0],d[0],col,[a[1],c[1],d[1]])}return upload(out)}
@@ -57,6 +57,9 @@ segment(c,[0,bodyY,-.28],[0,headY,-.51],b?.25:d?.14:.15);part('sphere',c,0,headY
 for(let side of [-1,1]){part('sphere','eye',side*(b?.22:.14),headY+.04,-.65,.026,.026,.024);if(b){part('sphere',c,side*.22,headY+.22,-.50,.11,.12,.075)}else{part('sphere',c,side*.12,headY+.20,-.51,.07,d?.18:.14,.055,0,0,-side*.42);part('sphere',light,side*.14,headY+.21,-.55,.038,.085,.028,0,0,-side*.42)}if(d){let base=[side*.105,headY+.14,-.49],tip=[side*.26,headY+.58,-.32];rod('antler',base,tip,.025);rod('antler',mix(base,tip,.55),[side*.31,headY+.48,-.62],.020);rod('antler',mix(base,tip,.75),[side*.38,headY+.66,-.39],.019)}for(let front of [-1,1]){let xx=side*(b?.24:.13),z=front*(b?.36:.29),step=stride*side*front;segment(c,[xx,bodyY-.05,z],[xx,leg*.45,z+step],b?.14:d?.068:.072);segment(d?'deerLight':c,[xx,leg*.45,z+step],[xx,.07,z-step*.25],b?.105:.053);part('sphere','eye',xx,.065,z-step*.25-.025,b?.11:.065,.06,.09)}}
 if(f){segment('fox',[0,bodyY,.35],[0,bodyY+.07,.82],.14);segment('foxLight',[0,bodyY+.07,.75],[0,bodyY+.14,1.04],.105)}else{part('sphere',c,0,bodyY+.08,b?.63:.57,.10,.10,.14)}if(d)part('sphere','deerLight',0,bodyY+.04,.51,.16,.17,.09);
 }
+const MAX_SPEED = 28; // m/s
+const MIN_SPEED = 4;
+const START_ACCELERATION = 4;
 const DAMAGE_SCALE = 0.8;
 const HIT_COOLDOWN = 0.7;
 const SCREEN_HIT_SPEED = 80;
@@ -79,19 +82,26 @@ function damage(amount, who, obstacle) {
   hp = Math.max(0, Math.round((hp - loss) * 100) / 100);
   hitClock = HIT_COOLDOWN;
   hitMessage = who + ' × ' + obstacle + '　−' + loss;
-  v = Math.max(4, v * .80);
+  v = Math.max(MIN_SPEED, v * .80);
   hudHP();
   if (hp === 0) finish('体力が尽きた', collisionKmh);
   return true;
 }
 
-function bodyContacts(p){let result=[{x:x,s:s,r:.53,who:'おばあちゃん'}];let points=[p.head,p.shoulders,p.hips,...p.arms.flat(),...p.legs.flat()];for(let q of points)result.push({x:q[0],s:-q[2],r:.16,who:'女性'});return result}
+function bodyContacts(pose) {
+  const contacts = [{ x, s, r: .53, who: 'おばあちゃん' }];
+  const points = [pose.head, pose.shoulders, pose.hips, ...pose.arms.flat(), ...pose.legs.flat()];
+  for (const point of points) {
+    contacts.push({ x: point[0], s: -point[2], r: .16, who: '女性' });
+  }
+  return contacts;
+}
+
 function launchAnimal(a,speed){
   const kmh=speed*3.6, strength=clamp(kmh/130,0,1), close=kmh>=SCREEN_HIT_SPEED-1e-8;
   const origin=[a.x,height(a.s)+.02,-a.s], anchor=[x,height(s),-s];
-  const direction=norm(sub(cam||[x+2,height(s)+10,-s-12],origin));
   const sign=a.x>=x?1:-1;
-  flying.push({...a,flight:{origin,anchor,direction,sign,age:0,duration:close?.85-strength*.15:.65+strength*.30,strength,close,impact:false,pos:origin.slice(),rot:[0,a.dir*Math.PI/2,0],zoom:1}});
+  flying.push({...a,flight:{origin,anchor,sign,age:0,duration:close?.85-strength*.15:.65+strength*.30,strength,close,impact:false,pos:origin.slice(),rot:[0,a.dir*Math.PI/2,0],zoom:1}});
 }
 function screenHit(strength){
   const power=clamp(strength,0,1),amp=5+power*13;
@@ -104,14 +114,14 @@ function resetImpact(){for(const anim of screenAnimations)anim.cancel();screenAn
 function advanceFlights(dt){for(const a of flying){const f=a.flight;f.age+=dt;if(f.close&&!f.impact&&f.age>=f.duration*.86){f.impact=true;screenHit(f.strength)}}flying=flying.filter(a=>a.flight.age<a.flight.duration);}
 function startFinalFlight(collisionKmh){
   const pose=dragPose||poseDragged(),body=chairMatrix(),riderCenter=worldPoint(body,[0,.84,-.04]),helperCenter=pose.shoulders.slice();
-  finalFlight={age:0,duration:1.55,body,riderCenter,helperCenter,pose,hit:[false,false],collisionKmh};
+  finalFlight={age:0,duration:1.55,riderCenter,helperCenter,pose,hit:[false,false],collisionKmh};
 }
 function advanceFinalFlight(dt){if(!finalFlight)return;const f=finalFlight;f.age+=dt;for(let i=0;i<2;i++){if(!f.hit[i]&&f.age>=[.88,1.05][i]){f.hit[i]=true;screenHit(1);playCollision(f.collisionKmh)}}}
 function finalMotion(origin,age,hitTime,side){
   const t=clamp(age/hitTime,0,1),approach=Math.pow(t,1.65),forward=norm(sub(viewTarget,cam)),right=norm(cross(forward,[0,1,0])),up=norm(cross(right,forward));
   const near=add(add(cam,scale(forward,.92)),scale(right,side*.24));
   const dest=add(mix(origin,near,approach),scale(up,Math.sin(t*Math.PI)*.95));
-  return {dest,t,rot:[t*2.6,t*side*1.3,t*side*1.6]};
+  return {dest,rot:[t*2.6,t*side*1.3,t*side*1.6]};
 }
 function drawFinalFlight(){
   const f=finalFlight;if(!f)return;
@@ -161,8 +171,58 @@ function collisions() {
   }
 }
 
-function start(){resetSwipe();resetImpact();runRecord=null;state='intro';s=0;x=center(0);v=1.1;vx=0;yaw=0;lean=0;wheel=0;elapsed=0;maxSpeed=slip=steer=0;hp=100;hitClock=0;hitMessage='';travel=0;animals=[];flying=[];resultDelay=0;nextAnimal=24;animalId=0;dragOffset=dragVelocity=drop=0;dragPose=null;populate();hudHP();cam=null;keys={left:false,right:false};$('start').classList.add('hidden');$('result').classList.add('hidden');$('hud').style.display='block';$('intro').classList.remove('hidden');$('intro').textContent='ゆっくりと坂道へ…';$('touch').classList.add('active');if(soundOn)audioInit()}
-function finish(reason,collisionKmh=v*3.6){resetSwipe();state='end';let score=Math.floor(travel);runRecord={id:makeRunId(),score,topSpeed:Math.floor(maxSpeed*3.6),submitted:false};best=Math.max(best,score);try{localStorage.setItem('baba-distance-v2',best)}catch{};$('reason').textContent=reason;$('finalscore').textContent=score.toLocaleString()+' m';$('stats').innerHTML=`最高速度　${Math.floor(maxSpeed*3.6)} km/h<br>自己ベスト　${best.toLocaleString()} m`;startFinalFlight(collisionKmh);resultDelay=finalFlight.duration;$('touch').classList.remove('active');$('intro').classList.add('hidden');}
+function start() {
+  resetSwipe();
+  resetImpact();
+  runRecord = null;
+  state = 'intro';
+  s = 0;
+  x = center(0);
+  v = 1.1;
+  vx = yaw = lean = wheel = elapsed = 0;
+  maxSpeed = slip = steer = 0;
+  hp = 100;
+  hitClock = 0;
+  hitMessage = '';
+  travel = 0;
+  animals = [];
+  flying = [];
+  resultDelay = 0;
+  nextAnimal = 24;
+  animalId = 0;
+  dragOffset = dragVelocity = drop = 0;
+  dragPose = null;
+  populate();
+  hudHP();
+  cam = null;
+  keys = { left: false, right: false };
+
+  $('start').classList.add('hidden');
+  $('result').classList.add('hidden');
+  $('hud').style.display = 'block';
+  $('intro').classList.remove('hidden');
+  $('intro').textContent = 'ゆっくりと坂道へ…';
+  $('touch').classList.add('active');
+  if (soundOn) audioInit();
+}
+
+function finish(reason, collisionKmh = v * 3.6) {
+  resetSwipe();
+  state = 'end';
+  const score = Math.floor(travel);
+  const topSpeed = Math.floor(maxSpeed * 3.6);
+  runRecord = { id: makeRunId(), score, topSpeed, submitted: false };
+  best = Math.max(best, score);
+  try { localStorage.setItem('baba-distance-v2', best); } catch {}
+  $('reason').textContent = reason;
+  $('finalscore').textContent = score.toLocaleString() + ' m';
+  $('stats').innerHTML = '最高速度　' + topSpeed + ' km/h<br>自己ベスト　' + best.toLocaleString() + ' m';
+  startFinalFlight(collisionKmh);
+  resultDelay = finalFlight.duration;
+  $('touch').classList.remove('active');
+  $('intro').classList.add('hidden');
+}
+
 function update(dt) {
   advanceFlights(dt);
   if (state === 'end') {
@@ -187,7 +247,7 @@ function updateIntro(dt) {
   const oldS = s;
   s += v * dt;
   if (elapsed >= 1.2) {
-    v += 4 * dt;
+    v += START_ACCELERATION * dt;
     drop = clamp((elapsed - 1.2) * 1.7, 0, 1);
     $('intro').textContent = elapsed < 2.6 ? 'きゃっ…！' : 'ハンドルを離さない！';
   }
@@ -215,7 +275,7 @@ function updateRun(dt) {
   hitClock = Math.max(0, hitClock - dt);
 
   v += (9.81 * grade + .7 - .0018 * v * v) * dt;
-  v = clamp(v, 4, 28);
+  v = clamp(v, MIN_SPEED, MAX_SPEED);
   const target = Math.atan(slope(s)) + steer * .39;
   const turn = 5.4;
   yaw += (target - yaw) * Math.min(1, turn * dt);
@@ -294,12 +354,121 @@ function playCollision(kmh) {
   playImpact(collisionBuffers[collisionBand(kmh)]);
 }
 
-let soundOn=true,ac=null,osc=null,gain=null,noiseGain=null;function audioInit(){if(ac){ac.resume();return}try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});loadCollisionSounds();osc=ac.createOscillator();osc.type='triangle';gain=ac.createGain();gain.gain.value=0;osc.connect(gain).connect(ac.destination);osc.start();let b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);let d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;let n=ac.createBufferSource();n.buffer=b;n.loop=true;let filter=ac.createBiquadFilter();filter.type='lowpass';filter.frequency.value=1200;noiseGain=ac.createGain();noiseGain.gain.value=0;n.connect(filter).connect(noiseGain).connect(ac.destination);n.start()}catch{soundOn=false}}$('sound').onclick=()=>{soundOn=!soundOn;if(soundOn)audioInit();if(collisionBus)collisionBus.gain.value=soundOn?.75:0;$('sound').textContent='SOUND '+(soundOn?'ON':'OFF')};function soundUpdate(){if(!ac)return;let active=soundOn&&(state==='intro'||state==='run');osc.frequency.setTargetAtTime(45+v*4,ac.currentTime,.1);gain.gain.setTargetAtTime(active?.014:0,ac.currentTime,.15);noiseGain.gain.setTargetAtTime(active?Math.min(.12,v*.0018+Math.abs(slip)*.12):0,ac.currentTime,.15)}
-function render(dt){let ratio=Math.min(devicePixelRatio||1,1.65),w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h);gl.clearColor(.64,.73,.74,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);environment(s);let title=state==='title',y=height(s),tangent=Math.atan(slope(s)),portrait=w/h<.9,forward=title?4.3:11+v*.14,alt=title?5.2:12+v*.15,side=title?3.3:portrait?1.7:2.8,eye=[x+Math.sin(tangent)*forward+Math.cos(tangent)*side,y+alt,-s-Math.cos(tangent)*forward+Math.sin(tangent)*side],ahead=title?0:4.5+v*.13,target=[x+Math.sin(tangent)*ahead,y-.6,-s-Math.cos(tangent)*ahead];// Camera tilt: 5° flatter.
-let horizontal=Math.hypot(eye[0]-target[0],eye[2]-target[2]);
-let angle=Math.atan2(eye[1]-target[1],horizontal)-5*Math.PI/180;
-eye[1]=target[1]+horizontal*Math.tan(angle);viewTarget=target;
-if(!cam)cam=eye.slice();for(let i=0;i<3;i++)cam[i]+=(eye[i]-cam[i])*Math.min(1,dt*8);gl.uniform3fv(u.uCam,cam);gl.uniformMatrix4fv(u.uVP,false,mul(perspective((title?53:portrait?58:63)*Math.PI/180,w/h,.08,300),look(cam,target)));draw(env.world);draw(env.road,I(),1);draw(env.lines);for(let a of animals){if(a.s>s-8&&a.s<s+60&&!a.hit)animalModel(a)}root=chairMatrix();part('sphere','dark',0,.005,0,.51,.014,.64);chair(!finalFlight);if(!finalFlight)drawDragged(dragPose||poseDragged());for(const a of flying)renderFlight(a);if(finalFlight)drawFinalFlight();if(gl.flush)gl.flush();soundUpdate();}
+let soundOn = true;
+let ac = null, osc = null, gain = null, noiseGain = null;
+
+function audioInit() {
+  if (ac) {
+    ac.resume();
+    return;
+  }
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    ac.resume().catch(() => {});
+    loadCollisionSounds();
+
+    osc = ac.createOscillator();
+    osc.type = 'triangle';
+    gain = ac.createGain();
+    gain.gain.value = 0;
+    osc.connect(gain).connect(ac.destination);
+    osc.start();
+
+    const noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const samples = noise.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    const source = ac.createBufferSource();
+    source.buffer = noise;
+    source.loop = true;
+    const filter = ac.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1200;
+    noiseGain = ac.createGain();
+    noiseGain.gain.value = 0;
+    source.connect(filter).connect(noiseGain).connect(ac.destination);
+    source.start();
+  } catch {
+    soundOn = false;
+  }
+}
+
+$('sound').onclick = () => {
+  soundOn = !soundOn;
+  if (soundOn) audioInit();
+  if (collisionBus) collisionBus.gain.value = soundOn ? .75 : 0;
+  $('sound').textContent = 'SOUND ' + (soundOn ? 'ON' : 'OFF');
+};
+
+function soundUpdate() {
+  if (!ac) return;
+  const active = soundOn && (state === 'intro' || state === 'run');
+  osc.frequency.setTargetAtTime(45 + v * 4, ac.currentTime, .1);
+  gain.gain.setTargetAtTime(active ? .014 : 0, ac.currentTime, .15);
+  noiseGain.gain.setTargetAtTime(active ? Math.min(.12, v * .0018 + Math.abs(slip) * .12) : 0, ac.currentTime, .15);
+}
+
+function updateCamera(dt, width, heightPx) {
+  const title = state === 'title';
+  const y = height(s);
+  const tangent = Math.atan(slope(s));
+  const portrait = width / heightPx < .9;
+  const forward = title ? 4.3 : 11 + v * .14;
+  const altitude = title ? 5.2 : 12 + v * .15;
+  const side = title ? 3.3 : portrait ? 1.7 : 2.8;
+  const eye = [
+    x + Math.sin(tangent) * forward + Math.cos(tangent) * side,
+    y + altitude,
+    -s - Math.cos(tangent) * forward + Math.sin(tangent) * side
+  ];
+  const ahead = title ? 0 : 4.5 + v * .13;
+  const target = [
+    x + Math.sin(tangent) * ahead,
+    y - .6,
+    -s - Math.cos(tangent) * ahead
+  ];
+  // Keep the road ahead visible on narrow screens.
+  const horizontal = Math.hypot(eye[0] - target[0], eye[2] - target[2]);
+  const angle = Math.atan2(eye[1] - target[1], horizontal) - 5 * Math.PI / 180;
+  eye[1] = target[1] + horizontal * Math.tan(angle);
+  viewTarget = target;
+  if (!cam) cam = eye.slice();
+  for (let i = 0; i < 3; i++) cam[i] += (eye[i] - cam[i]) * Math.min(1, dt * 8);
+
+  const fov = (title ? 53 : portrait ? 58 : 63) * Math.PI / 180;
+  gl.uniform3fv(u.uCam, cam);
+  gl.uniformMatrix4fv(u.uVP, false, mul(perspective(fov, width / heightPx, .08, 300), look(cam, target)));
+}
+
+function render(dt) {
+  const ratio = Math.min(devicePixelRatio || 1, 1.65);
+  const width = Math.round(canvas.clientWidth * ratio);
+  const heightPx = Math.round(canvas.clientHeight * ratio);
+  if (canvas.width !== width || canvas.height !== heightPx) {
+    canvas.width = width;
+    canvas.height = heightPx;
+  }
+  gl.viewport(0, 0, width, heightPx);
+  gl.clearColor(.64, .73, .74, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  environment(s);
+  updateCamera(dt, width, heightPx);
+
+  draw(env.world);
+  draw(env.road, I(), 1);
+  draw(env.lines);
+  for (const animal of animals) {
+    if (animal.s > s - 8 && animal.s < s + 60 && !animal.hit) animalModel(animal);
+  }
+  root = chairMatrix();
+  part('sphere', 'dark', 0, .005, 0, .51, .014, .64);
+  chair(!finalFlight);
+  if (!finalFlight) drawDragged(dragPose || poseDragged());
+  for (const animal of flying) renderFlight(animal);
+  if (finalFlight) drawFinalFlight();
+  if (gl.flush) gl.flush();
+  soundUpdate();
+}
+
 let swipePointer = null;
 let swipeStartX = 0;
 let swipeSteer = 0;
@@ -335,7 +504,57 @@ canvas.addEventListener('pointerup', endSwipe);
 canvas.addEventListener('pointercancel', endSwipe);
 canvas.addEventListener('lostpointercapture', endSwipe);
 
-const keymap={ArrowLeft:'left',ArrowRight:'right',a:'left',d:'right',A:'left',D:'right'};window.addEventListener('keydown',e=>{if(activeDialog)return;let k=keymap[e.key];if(k){e.preventDefault();keys[k]=true}});window.addEventListener('keyup',e=>{let k=keymap[e.key];if(k){e.preventDefault();keys[k]=false}});window.addEventListener('blur',()=>{resetSwipe();keys={left:false,right:false};document.querySelectorAll('#touch button').forEach(b=>b.classList.remove('on'))});for(let b of document.querySelectorAll('#touch button')){let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=true;b.classList.add('on')});let release=()=>{keys[k]=false;b.classList.remove('on')};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release)}$('play').onclick=start;$('retry').onclick=start;let last=performance.now(),acc=0;function frame(now){let dt=Math.min(.06,(now-last)/1000);last=now;acc+=dt;while(acc>=1/120){update(1/120);acc-=1/120}render(dt||.016);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+const keymap = { ArrowLeft: 'left', ArrowRight: 'right', a: 'left', d: 'right', A: 'left', D: 'right' };
+
+function setKey(event, pressed) {
+  const key = keymap[event.key];
+  if (!key) return;
+  event.preventDefault();
+  keys[key] = pressed;
+}
+window.addEventListener('keydown', event => {
+  if (!activeDialog) setKey(event, true);
+});
+window.addEventListener('keyup', event => setKey(event, false));
+window.addEventListener('blur', () => {
+  resetSwipe();
+  keys = { left: false, right: false };
+  document.querySelectorAll('#touch button').forEach(button => button.classList.remove('on'));
+});
+
+for (const button of document.querySelectorAll('#touch button')) {
+  const key = button.dataset.key;
+  button.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    keys[key] = true;
+    button.classList.add('on');
+  });
+  const release = () => {
+    keys[key] = false;
+    button.classList.remove('on');
+  };
+  button.addEventListener('pointerup', release);
+  button.addEventListener('pointercancel', release);
+  button.addEventListener('lostpointercapture', release);
+}
+$('play').onclick = start;
+$('retry').onclick = start;
+
+const STEP = 1 / 120;
+let last = performance.now(), accumulator = 0;
+function frame(now) {
+  const dt = Math.min(.06, (now - last) / 1000);
+  last = now;
+  accumulator += dt;
+  while (accumulator >= STEP) {
+    update(STEP);
+    accumulator -= STEP;
+  }
+  render(dt || .016);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 
 const rankingURL='https://hfxeeliebgszguzuuvxu.supabase.co/rest/v1/baba_touge_scores';
 const publicKey='sb_publishable_WvLJOzY6gaQuaG4PlwYm_A_3oWfLtHK';
@@ -348,7 +567,26 @@ for(const m of document.querySelectorAll('.modal'))m.addEventListener('click',e=
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeDialog)closeDialog(activeDialog)});
 $('legalOpen').onclick=()=>showDialog('legalModal');
 $('backTitle').onclick=()=>{resetSwipe();resetImpact();state='title';s=0;x=center(0);v=0;drop=0;dragPose=null;cam=null;animals=[];flying=[];resultDelay=0;$('hud').style.display='none';$('result').classList.add('hidden');$('start').classList.remove('hidden')};
-async function rankRequest(query,options={}){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);try{const res=await fetch(rankingURL+query,{...options,signal:ctrl.signal,headers:{apikey:publicKey,'Content-Type':'application/json',...(options.headers||{})}});if(!res.ok)throw new Error('HTTP '+res.status);return res}finally{clearTimeout(timer)}}
+async function rankRequest(query, options = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(rankingURL + query, {
+      ...options,
+      signal: controller.signal,
+      headers: {
+        apikey: publicKey,
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      }
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function updateRankEntry(){const canEnter=state==='end'&&runRecord&&!runRecord.submitted;$('rankEntry').classList.toggle('hidden',!canEnter);$('rankSubmit').disabled=false}
 function openRanking(){updateRankEntry();try{$('playerName').value=localStorage.getItem('baba-player-name')||''}catch{}showDialog('rankModal');loadRanking()}
 $('titleRank').onclick=openRanking;$('resultRank').onclick=openRanking;$('rankReload').onclick=loadRanking;
