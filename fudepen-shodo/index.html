@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ede8db">
+<title>筆ペン書道シミュレータ</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overscroll-behavior:none}body{background:#ede8db;color:#302c24;font-family:"Yu Mincho","Hiragino Mincho ProN",serif}button,input{font:inherit}button{min-height:42px;border:1px solid #c7bfae;background:#faf7ee;color:#302c24;border-radius:5px;padding:7px 12px;touch-action:manipulation;cursor:pointer}button:disabled{opacity:.4}button.primary{background:#373e32;color:#fffdf3;border-color:#373e32;font-weight:bold}
+main{width:min(100%,840px);height:100vh;height:100dvh;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px}h1{font-size:clamp(17px,4.8vw,26px);margin:0;letter-spacing:.02em;font-weight:600}.seal{font-size:12px;color:#a54335;border:1px solid #a54335;padding:4px 6px;white-space:nowrap}
+.stage{min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden}.paper{width:100%;height:100%;max-width:680px;max-height:680px;background:radial-gradient(ellipse at 35% 25%,#fffef8,#f9f5e9);box-shadow:0 3px 12px #493b2520;border:1px solid #cfc6b5;position:relative;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}.paper:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23ad9e83' filter='url(%23n)' opacity='.32' d='M0 0h130v130H0z'/%3E%3C/svg%3E")}
+footer{display:grid;gap:6px}.status{display:flex;align-items:center;gap:7px;font:12px system-ui,sans-serif;color:#736c60;min-width:0}.status strong{color:#454a3b;white-space:nowrap}.meter{flex:1;min-width:20px;height:5px;background:#d8d0c0;border-radius:4px;overflow:hidden}.meter i{display:block;width:0;height:100%;background:#737b61}.tools{display:flex;gap:5px;align-items:center}.tools button{flex:1;white-space:nowrap;padding:7px 5px;font-size:13px}.tools .primary{flex:1.65}.brush{display:flex;gap:5px;align-items:center;font-size:12px;white-space:nowrap}.brush input{width:65px;accent-color:#555d4c}#mode{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog{border:1px solid #c7bfae;background:#faf7ee;color:#302c24;width:min(92vw,440px);max-height:86dvh;overflow:auto;border-radius:8px;padding:17px}dialog::backdrop{background:#241f19aa}h2{margin:0 0 8px;font-size:18px}#rank{font-size:44px;color:#a54335;line-height:1.15}#score{font-size:21px}.metric{margin-top:12px;font:13px system-ui,sans-serif}.metric div:first-child{display:flex;justify-content:space-between}.track{height:5px;background:#ddd6c9;margin:5px 0}.track i{height:100%;display:block;background:#737b61}.note{font:12px/1.6 system-ui,sans-serif;color:#746c60}.actions{display:flex;gap:8px}.actions button{flex:1}.calibration{display:grid;gap:8px}#pad{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:1px dashed #9c917d;min-height:110px;display:grid;place-items:center;text-align:center;background:#fffdf6}#dot{display:block;width:18px;height:18px;background:#302c24;border-radius:50%;margin:auto 0}
+@media(max-width:350px){.brush input{width:44px}.tools button{font-size:12px}h1{font-size:16px}.seal{display:none}}@media(orientation:landscape) and (max-height:500px){main{width:100%;grid-template-columns:minmax(0,1fr) 145px;grid-template-rows:auto minmax(0,1fr);gap:6px}header{grid-column:1/-1}.stage{grid-column:1;grid-row:2}footer{grid-column:2;grid-row:2;align-content:center}.tools{flex-wrap:wrap}.tools button{flex-basis:45%}.status{flex-wrap:wrap}.brush{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>筆ペン書道シミュレータ</h1><span class="seal">自由書</span></header>
+<div class="stage"><div class="paper"><canvas id="paper" aria-label="自由に文字や絵を描く半紙"></canvas></div></div>
+<footer>
+<div class="status"><strong id="mode">筆圧：待機中</strong><span id="pct">–</span><div class="meter"><i id="bar"></i></div><label class="brush">太さ<input id="size" aria-label="筆の太さ" type="range" min="0.5" max="2" value="1" step=".1"></label></div>
+<div class="tools"><button id="undo" disabled>戻す</button><button id="clear">消去</button><button id="test">筆圧確認</button><button id="judge" class="primary" disabled>段位判定</button></div>
+</footer>
+</main>
+<dialog id="result"><h2>審査結果</h2><div id="rank"></div><div id="score"></div><div id="metrics"></div><p id="tip" class="note"></p><p class="note">自由作品の線・形・構成を数値で評価したゲーム独自の段位です。文字の正誤、絵の意味、品格は判定しません。</p><div class="actions"><button id="close">作品に戻る</button><button id="again" class="primary">もう一度</button></div></dialog>
+<dialog id="cal"><h2>筆圧の確認</h2><div class="calibration"><p class="note">下の枠を軽く触れてから強く押す、または指を動かしてください。接触面積は端末から取得できる場合のみ使用します。</p><div id="pad"><span><i id="dot"></i>ここを押す・なぞる</span></div><div id="reading" class="note">入力待機中</div><div class="actions"><button id="reset">感度リセット</button><button id="done" class="primary">閉じる</button></div></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('paper'), ctx=canvas.getContext('2d');
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+const sd=a=>Math.sqrt(mean(a.map(x=>(x-mean(a))**2)));
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+let strokes=[],current=null,W=1,H=1,ratio=1;
+const sensing={fmin:Infinity,fmax:-Infinity,amin:Infinity,amax:-Infinity};
+const labels={force:'実測値',area:'接触面積',speed:'移動速度'};
+function resetSense(){Object.assign(sensing,{fmin:Infinity,fmax:-Infinity,amin:Infinity,amax:-Infinity});$('reading').textContent='入力待機中';$('mode').textContent='筆圧：待機中';$('pct').textContent='–';$('bar').style.width='0';}
+function measure(e,speed){
+ let f=Number(e.pressure),a=Number(e.area)||0,pen=e.kind==='pen',touch=e.kind==='touch';
+ if(!a&&e.width>1&&e.height>1)a=Math.PI*e.width*e.height/4;
+ if((pen||touch)&&f>0&&f<=1){sensing.fmin=Math.min(sensing.fmin,f);sensing.fmax=Math.max(sensing.fmax,f);}
+ if(touch&&a>0){sensing.amin=Math.min(sensing.amin,a);sensing.amax=Math.max(sensing.amax,a);}
+ let method='speed',value=.13+.75/(1+speed*2.6);
+ if(pen&&f>0&&f<=1||touch&&f>0&&f<=1&&sensing.fmax-sensing.fmin>.025){method='force';value=f;}
+ else if(touch&&a>0&&sensing.amax-sensing.amin>Math.max(3,sensing.amin*.04)){method='area';value=.12+.76*(a-sensing.amin)/Math.max(sensing.amax-sensing.amin,sensing.amin*.13,3);}
+ return {method,value:clamp(value,.035,1),area:a,force:f};
+}
+function show(p){let n=Math.round(p.value*100);$('mode').textContent='筆圧：'+labels[p.method];$('pct').textContent=n+'%';$('bar').style.width=n+'%';$('dot').style.transform='scale('+(.45+p.value*1.7)+')';$('reading').textContent=labels[p.method]+' '+n+'% ／ 接触面積 '+(p.area?Math.round(p.area)+' px²':'取得不可')+' ／ 圧力値 '+(Number.isFinite(p.force)?p.force.toFixed(3):'取得不可');}
+function sizeCanvas(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;W=r.width;H=r.height;ratio=Math.min(devicePixelRatio||1,3);canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);render();}
+new ResizeObserver(sizeCanvas).observe(canvas);
+function dot(p){const r=Math.max(.38,p.w*Math.min(W,H)*.5);ctx.fillStyle='#27231c';ctx.beginPath();ctx.ellipse(p.x*W,p.y*H,r,r*.84,p.angle||0,0,Math.PI*2);ctx.fill();}
+function segment(a,b){const d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),n=Math.max(1,Math.ceil(d/Math.max(.7,Math.min(a.w,b.w)*Math.min(W,H)*.22)));for(let i=1;i<=n;i++){let t=i/n;dot({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,angle:b.angle});}}
+function render(){ctx.clearRect(0,0,W,H);for(const s of [...strokes,...(current?[current]:[])]){if(!s.length)continue;dot(s[0]);for(let i=1;i<s.length;i++)segment(s[i-1],s[i]);}}
+function controls(){$('undo').disabled=!strokes.length||!!current;$('judge').disabled=!strokes.length||!!current;}
+function add(e){const r=canvas.getBoundingClientRect(),last=current.at(-1),x=clamp((e.x-r.left)/r.width),y=clamp((e.y-r.top)/r.height),dt=last?Math.max(4,e.t-last.t):16,dx=last?(x-last.x)*W:0,dy=last?(y-last.y)*H:0,v=last?.45*last.v+.55*Math.hypot(dx,dy)/dt:.4,p=measure(e,v);show(p);
+ const target=(.0035+.048*p.value)*Number($('size').value),w=last?.23*last.w+.77*target:target;
+ const q={x,y,t:e.t,v,w,p:p.value,method:p.method,angle:Math.atan2(dy,dx)+.23};
+ if(last&&Math.hypot(dx,dy)<.25&&Math.abs(w-last.w)<.0008)return;
+ current.push(q);if(last)segment(last,q);else dot(q);
+}
+function begin(e){current=[];add(e);controls();}
+function end(){if(current?.length)strokes.push(current);current=null;controls();}
+function clear(){strokes=[];current=null;render();controls();}
+$('clear').onclick=clear;$('undo').onclick=()=>{strokes.pop();render();controls();};
+// Prefer Pointer Events for stylus and mouse. Touch Events supply radii on iOS.
+function bind(el,start,move,finish){
+ let active=null,latest=null;
+ const touchAvailable='ontouchstart' in window||navigator.maxTouchPoints>0;
+ const readPointer=e=>({x:e.clientX,y:e.clientY,t:e.timeStamp,pressure:e.pressure,width:e.width,height:e.height,kind:e.pointerType});
+ const readTouch=(t,e)=>{let a=t.radiusX>0&&t.radiusY>0?Math.PI*t.radiusX*t.radiusY:0;const q=latest&&Math.abs(e.timeStamp-latest.t)<120&&Math.hypot(t.clientX-latest.x,t.clientY-latest.y)<20?latest:null;return {x:t.clientX,y:t.clientY,t:e.timeStamp,pressure:t.force>0&&t.force<1?t.force:q?.pressure??t.force,area:a>3.2?a:0,width:q?.width,height:q?.height,kind:'touch'};};
+ el.addEventListener('contextmenu',e=>e.preventDefault());
+ el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&touchAvailable){latest=readPointer(e);return;}if(active!==null||e.button!==0)return;e.preventDefault();active=e.pointerId;try{el.setPointerCapture(active)}catch{}start(readPointer(e));});
+ el.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&touchAvailable){latest=readPointer(e);return;}if(active!==e.pointerId)return;e.preventDefault();const batch=e.getCoalescedEvents?.();for(const p of batch?.length?batch:[e])move(readPointer(p));});
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,e=>{if(active===e.pointerId){active=null;finish();}});
+ el.addEventListener('touchstart',e=>{e.preventDefault();if(active!==null)return;const t=e.changedTouches[0];active='t'+t.identifier;start(readTouch(t,e));},{passive:false});
+ el.addEventListener('touchmove',e=>{e.preventDefault();const t=Array.from(e.changedTouches).find(t=>'t'+t.identifier===active);if(t)move(readTouch(t,e));},{passive:false});
+ for(const type of ['touchend','touchcancel'])el.addEventListener(type,e=>{e.preventDefault();if(Array.from(e.changedTouches).some(t=>'t'+t.identifier===active)){active=null;finish();}},{passive:false});
+}
+bind(canvas,begin,add,end);
+let previous=null;
+function calibration(e){const v=previous?Math.hypot(e.x-previous.x,e.y-previous.y)/Math.max(4,e.t-previous.t):0;show(measure(e,v));previous=e;}
+bind($('pad'),e=>{previous=null;calibration(e)},calibration,()=>{previous=null});
+$('test').onclick=()=>$('cal').showModal();$('done').onclick=()=>$('cal').close();$('reset').onclick=resetSense;
+function rank(n){if(n>=96)return '五段';if(n>=93)return '四段';if(n>=90)return '三段';if(n>=87)return '二段';if(n>=84)return '初段';return Math.min(10,Math.max(1,Math.ceil((84-n)/5)))+'級';}
+function grade(){
+ const pts=strokes.flat(),long=strokes.filter(s=>s.length>=4);
+ const length=strokes.reduce((v,s)=>v+s.slice(1).reduce((l,p,i)=>l+distance(p,s[i]),0),0);
+ if(length<.08||pts.length<5){$('rank').textContent='判定保留';$('score').textContent='もう少し描いてください';$('metrics').innerHTML='';$('tip').textContent='短い点や線だけでは評価できません。';$('result').showModal();return;}
+ const widths=pts.map(p=>p.w),variation=sd(widths)/Math.max(.001,mean(widths));
+ const smooth=mean(long.map(s=>{let turns=[];for(let i=2;i<s.length;i++){let a=s[i-2],b=s[i-1],c=s[i],u=Math.atan2(b.y-a.y,b.x-a.x),v=Math.atan2(c.y-b.y,c.x-b.x);if(distance(a,b)>.002&&distance(b,c)>.002)turns.push(Math.abs(Math.atan2(Math.sin(v-u),Math.cos(v-u))));}return turns.length?1-clamp(mean(turns)/1.5):.6;}));
+ const taper=mean(long.map(s=>{const mid=mean(s.slice(Math.floor(s.length*.25),Math.max(2,Math.ceil(s.length*.75))).map(p=>p.w));return clamp(1-s.at(-1).w/Math.max(.001,mid)+.25);}));
+ const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+ const spanX=right-left,spanY=bottom-top,center=1-clamp(Math.hypot((left+right)/2-.5,(top+bottom)/2-.5)*2.5);
+ const margin=Math.min(left,1-right,top,1-bottom),edge=clamp(margin/.055);
+ const spread=clamp(Math.max(spanX,spanY)/.64);
+ const jumps=mean(long.map(s=>{let ds=s.slice(1).map((p,i)=>distance(p,s[i]));return 1-clamp(sd(ds)/Math.max(.003,mean(ds)*3));}));
+ const line=clamp(.3*smooth+.3*clamp(variation/.32)+.25*taper+.15*jumps);
+ // No glyph template: shape is only a geometric coherence proxy.
+ const form=clamp(.42*smooth+.28*spread+.15*center+.15*clamp(length/.7));
+ const composition=clamp(.5*center+.3*edge+.2*spread);
+ const scores=[Math.round(line*40),Math.round(form*40),Math.round(composition*20)],total=scores.reduce((a,b)=>a+b,0);
+ const names=['線の質','形のまとまり','全体構成'],weights=[40,40,20],notes=['線の滑らかさ・太細・終筆・運筆','形の広がり・線の連続性・重心','配置・余白・紙面の使い方'];
+ $('rank').textContent=rank(total);$('score').textContent=total+' / 100';
+ $('metrics').innerHTML=scores.map((v,i)=>'<div class="metric"><div><span>'+names[i]+'</span><b>'+v+' / '+weights[i]+'</b></div><div class="track"><i style="width:'+v/weights[i]*100+'%"></i></div><small>'+notes[i]+'</small></div>').join('');
+ const weak=scores.map((s,i)=>s/weights[i]).indexOf(Math.min(...scores.map((s,i)=>s/weights[i])));
+ $('tip').textContent=['筆の太細と終筆の変化を意識してみましょう。','形の広がりと線の流れを意識してみましょう。','余白と作品の位置を意識してみましょう。'][weak];
+ $('result').showModal();
+}
+$('judge').onclick=grade;$('close').onclick=()=>$('result').close();$('again').onclick=()=>{$('result').close();clear();};
+sizeCanvas();controls();
+</script>
+</body></html>
