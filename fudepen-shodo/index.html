@@ -31,7 +31,7 @@ dialog{border:1px solid #c7bfae;background:#faf7ee;color:#302c24;width:min(92vw,
 <div class="tools"><button id="undo" disabled>戻す</button><button id="clear">消去</button><button id="test">筆圧確認</button><button id="judge" class="primary" disabled>段位判定</button></div>
 </footer>
 </main>
-<dialog id="result"><h2>審査結果</h2><div id="rank"></div><div id="score"></div><div id="danceStage" hidden><canvas id="danceCanvas" aria-label="描いた線や点が立ち上がって踊る演出"></canvas><button id="danceAgain" type="button">もう一度踊る</button></div><details id="scoreDetails"><summary>採点の詳細</summary><div id="metrics"></div><p id="tip" class="note"></p><p class="note">自由作品の線・形・構成を数値で評価したゲーム独自の段位です。文字の正誤、絵の意味、品格は判定しません。</p></details><div class="actions"><button id="close">作品に戻る</button><button id="again" class="primary">もう一度</button></div></dialog>
+<dialog id="result"><h2>審査結果</h2><div id="rank"></div><div id="score"></div><div id="danceStage" hidden><canvas id="danceCanvas" aria-label="描いた作品が立体的に起き上がる演出"></canvas><button id="danceAgain" type="button">もう一度見る</button></div><details id="scoreDetails"><summary>採点の詳細</summary><div id="metrics"></div><p id="tip" class="note"></p><p class="note">自由作品の線・形・構成を数値で評価したゲーム独自の段位です。文字の正誤、絵の意味、品格は判定しません。</p></details><div class="actions"><button id="close">作品に戻る</button><button id="again" class="primary">もう一度</button></div></dialog>
 <dialog id="cal"><h2>筆圧の確認</h2><div class="calibration"><p class="note">下の枠を軽く触れてから強く押す、または指を動かしてください。接触面積は端末から取得できる場合のみ使用します。</p><div id="pad"><span><i id="dot"></i>ここを押す・なぞる</span></div><div id="reading" class="note">入力待機中</div><div class="actions"><button id="reset">感度リセット</button><button id="done" class="primary">閉じる</button></div></div></dialog>
 <script>
 'use strict';
@@ -58,7 +58,57 @@ function sizeCanvas(){const r=canvas.getBoundingClientRect();if(!r.width||!r.hei
 new ResizeObserver(sizeCanvas).observe(canvas);
 function dot(p){const r=Math.max(.38,p.w*Math.min(W,H)*.5);ctx.fillStyle='#27231c';ctx.beginPath();ctx.ellipse(p.x*W,p.y*H,r,r*.84,p.angle||0,0,Math.PI*2);ctx.fill();}
 function segment(a,b){const d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),n=Math.max(1,Math.ceil(d/Math.max(.7,Math.min(a.w,b.w)*Math.min(W,H)*.22)));for(let i=1;i<=n;i++){let t=i/n;dot({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:a.w+(b.w-a.w)*t,angle:b.angle});}}
-function render(){ctx.clearRect(0,0,W,H);for(const s of [...strokes,...(current?[current]:[])]){if(!s.length)continue;dot(s[0]);for(let i=1;i<s.length;i++){if(s.ending==='stop'&&i===s.length-1){const b=s[i],a=s[i-1],d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),r=b.w*Math.min(W,H)*.5;const u=clamp(1-r*.75/Math.max(.01,d));if(u>0)segment(a,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u});stopEdge(s);}else segment(s[i-1],s[i]);}}}
+// Split the last part of a sweep into irregular, tapered bristle tracks.
+function dryTail(s){
+ const k=s.dryStart,side=Math.min(W,H),path=s.slice(k);
+ if(path.length<2)return;
+ const pts=path.map(p=>({x:p.x*W,y:p.y*H,w:p.w*side}));
+ const len=[0];for(let i=1;i<pts.length;i++)len.push(len[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));
+ const total=len.at(-1);if(total<.5)return;
+ function sample(u){
+  const d=clamp(u)*total;let i=1;while(i<len.length-1&&len[i]<d)i++;
+  const a=pts[i-1],b=pts[i],f=clamp((d-len[i-1])/Math.max(.0001,len[i]-len[i-1]));
+  return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,w:a.w+(b.w-a.w)*f};
+ }
+ const base=pts[0].w, count=Math.max(5,Math.min(13,Math.round(base*.9))),n=Math.max(12,Math.ceil(total/1.1));
+ // Narrow dark core joins the wet ink, then disappears into separated hairs.
+ for(let i=1;i<=n;i++){
+  const u=i/n;if(u>.29)break;
+  const p=sample((i-1)/n),q=sample(u);
+  const w=base*Math.pow(Math.max(0,1-u/.30),1.45);
+  if(w<.12)break;
+  ctx.fillStyle='#27231c';ctx.beginPath();ctx.ellipse(q.x,q.y,w*.48,w*.43,Math.atan2(q.y-p.y,q.x-p.x),0,Math.PI*2);ctx.fill();
+ }
+ for(let j=0;j<count;j++){
+  const lane=(j/(count-1)-.5)*2,seed=(j*37%17)/16;
+  const end=.60+.40*(1-Math.abs(lane)*.45)*(.64+.36*seed);
+  const left=[],right=[];
+  for(let i=0;i<=n;i++){
+   const u=end*i/n,p=sample(u),a=sample(Math.max(0,u-.018)),b=sample(Math.min(1,u+.018)),dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+   const spread=base*.47*(.96-.40*u)+p.w*.07;
+   const drift=lane*spread+base*.055*Math.sin(u*8+j*1.7)*Math.sin(Math.PI*u);
+   const width=base/count*(1.32-.69*Math.min(1,u*3))*(.62+.55*seed)*Math.pow(Math.max(0,1-i/n),.65);
+   left.push([p.x+nx*(drift+width*.5),p.y+ny*(drift+width*.5)]);
+   right.push([p.x+nx*(drift-width*.5),p.y+ny*(drift-width*.5)]);
+  }
+  ctx.save();ctx.globalAlpha=.65+.33*seed;ctx.fillStyle='#27231c';ctx.beginPath();ctx.moveTo(...left[0]);for(const p of left.slice(1))ctx.lineTo(...p);for(const p of right.reverse())ctx.lineTo(...p);ctx.closePath();ctx.fill();ctx.restore();
+ }
+}
+function render(){
+ ctx.clearRect(0,0,W,H);
+ for(const s of [...strokes,...(current?[current]:[])]){
+  if(!s.length)continue;dot(s[0]);
+  const dry=s.ending==='sweep'&&Number.isInteger(s.dryStart);
+  const limit=dry?s.dryStart:s.length-1;
+  for(let i=1;i<=limit;i++){
+   if(s.ending==='stop'&&i===s.length-1){
+    const b=s[i],a=s[i-1],d=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),r=b.w*Math.min(W,H)*.5,u=clamp(1-r*.75/Math.max(.01,d));
+    if(u>0)segment(a,{...b,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,w:a.w+(b.w-a.w)*u});stopEdge(s);
+   }else segment(s[i-1],s[i]);
+  }
+  if(dry)dryTail(s);
+ }
+}
 function controls(){$('undo').disabled=!strokes.length||!!current;$('judge').disabled=!strokes.length||!!current;}
 // The brush tip opens gradually as pressure is applied.
 function easePressure(before,target,dt){
@@ -132,7 +182,9 @@ function finishShape(s,released){
  s.ending=e.kind;
  if(e.kind==='normal'||s.length<3)return;
  let lengths=[0];for(let i=1;i<s.length;i++)lengths.push(lengths[i-1]+Math.hypot((s[i].x-s[i-1].x)*W,(s[i].y-s[i-1].y)*H));
- const total=lengths.at(-1),start=total-e.tail;
+ const total=lengths.at(-1);
+ if(e.kind==='sweep')e.tail=Math.min(total*.48,Math.max(e.tail,36*side/370));
+ const start=total-e.tail;
  // Insert a sample at the exact start of the terminal section.
  let k=lengths.findIndex(d=>d>=start);
  if(k>0&&lengths[k]>start+.01){
@@ -151,6 +203,7 @@ function finishShape(s,released){
   }
  }
  if(e.kind==='stop')s.capStart=k;
+ if(e.kind==='sweep')s.dryStart=k;
 }
 // A held end has an angled, broad nib edge rather than a circular marker cap.
 function stopEdge(s){
@@ -189,7 +242,7 @@ bind($('pad'),e=>{previous=null;calibration(e)},calibration,()=>{previous=null})
 $('test').onclick=()=>$('cal').showModal();$('done').onclick=()=>$('cal').close();$('reset').onclick=resetSense;
 function rank(n){if(n>=96)return '五段';if(n>=93)return '四段';if(n>=90)return '三段';if(n>=87)return '二段';if(n>=84)return '初段';return Math.min(10,Math.max(1,Math.ceil((84-n)/5)))+'級';}
 
-let danceFrame=0,danceArt=null,danceScore=0;
+let danceFrame=0,danceArt=null;
 const danceCanvas=$('danceCanvas'), danceCtx=danceCanvas.getContext('2d');
 function stopDance(){cancelAnimationFrame(danceFrame);danceFrame=0;}
 function captureArt(){
@@ -202,72 +255,9 @@ function captureArt(){
  art.width=Math.max(1,Math.round(w*scale));art.height=Math.max(1,Math.round(h*scale));
  art.getContext('2d').drawImage(canvas,x,y,w,h,0,0,art.width,art.height);return art;
 }
-function dancePower(score){const s=clamp(score/100);return {energy:.12+.88*s*s,tempo:1.05+2.5*s*s};}
-
-function danceStyle(score){
- const grade=rank(score);
- return ({'3級':'cheek','2級':'twoStep','1級':'bad','初段':'break','二段':'naruto','三段':'sway','四段':'mente','五段':'xonada'})[grade]||'normal';
-}
-// The original ink is the only moving object. Bend its surface in strips,
-// with shared edge offsets so neighboring strips remain connected.
-function inkPose(style,t,energy){
- const pi=Math.PI, p=t*2*pi;
- const wave=Math.sin;
- let x=0,hop=0,angle=0,sx=1,sy=1,bend=0,ripple=0,phase=p,frequency=1.5;
- switch(style){
- case 'cheek':
-  phase=p*.70;x=.10*wave(phase);angle=.18*wave(phase);bend=.13*wave(phase);ripple=.025;hop=.012*(1+wave(phase*2));break;
- case 'twoStep':
-  phase=p*2.8;x=.18*wave(phase*.5);hop=.13*Math.abs(wave(phase));angle=.22*wave(phase*.5);bend=.15*wave(phase);sx=1+.09*wave(phase);sy=1-.12*wave(phase);ripple=.055;break;
- case 'bad':{
-  phase=p*2.35;const hit=Math.pow(Math.max(0,Math.cos(phase)),5),side=wave(phase*.5);
-  x=.10*side;hop=.055*hit;angle=.22*side; sx=1+.16*hit;sy=1-.15*hit;bend=.27*side*hit;ripple=.10;break;}
- case 'break':{
-  const q=t%5.6;phase=p*3.2;
-  if(q<1.05){x=.10*wave(phase);hop=.11*Math.abs(wave(phase));angle=.25*wave(phase);bend=.19*wave(phase);}
-  else if(q<3.10){const u=(q-1.05)/2.05;angle=6*pi*u;hop=.17; sx=1+.13*wave(phase);sy=.83;bend=.25*wave(phase);x=.09*wave(phase*.4);}
-  else if(q<4.25){angle=pi+.25*wave(phase);hop=.13;sy=1.05;bend=.18*wave(phase);ripple=.07;}
-  else {angle=-1.1+.12*wave(phase);hop=.08;sy=.78;bend=.16*wave(phase);}
-  break;}
- case 'naruto':
-  phase=p*2.75;x=.12*wave(phase*.5);hop=.045*Math.abs(wave(phase));angle=.18*wave(phase);bend=.32*wave(phase);ripple=.12;frequency=2; sx=1+.10*wave(phase);sy=1-.10*wave(phase);break;
- case 'sway':
-  phase=p*2.6;x=.23*wave(phase*.5);hop=.14*Math.abs(wave(phase));angle=.43*wave(phase*.5);bend=.35*wave(phase*.5);ripple=.12; sx=1+.12*wave(phase);sy=1-.18*Math.abs(wave(phase));break;
- case 'mente':{
-  phase=p*3;const hit=Math.pow(Math.abs(wave(phase)),4),side=wave(phase*.25);
-  x=.16*side;hop=.15*hit;angle=.28*side;bend=.34*side;ripple=.16;frequency=2.2;sx=1+.16*hit;sy=1-.19*hit;break;}
- case 'xonada':{
-  phase=p*3.3;const pulse=Math.tanh(3.3*wave(phase*.5)),hit=Math.pow(Math.abs(wave(phase)),5);
-  x=.18*wave(phase*.25);hop=.20*hit;angle=-.36*pulse;bend=.48*pulse;ripple=.22;frequency=2.7;sx=1+.23*hit;sy=1-.25*hit;break;}
- default:
-  phase=p*(1+energy*2);x=.11*wave(phase*.5);hop=.09*Math.abs(wave(phase));angle=.17*wave(phase*.5);bend=.15*wave(phase*.7);ripple=.04;
- }
- return {x:x*energy,hop:hop*energy,angle:angle*energy,sx:1+(sx-1)*energy,sy:1+(sy-1)*energy,bend:bend*energy,ripple:ripple*energy,phase,frequency};
-}
-function drawInk(c,art,w,h,pose){
- // Choose the long axis so both wide brush strokes and tall characters can flex.
- const horizontal=w>h*1.3, along=horizontal?w:h, across=horizontal?h:w;
- const sourceAlong=horizontal?art.width:art.height,sourceAcross=horizontal?art.height:art.width;
- const count=Math.max(1,Math.min(64,sourceAlong,Math.ceil(along/2.5)));
- const offset=u=>across*(pose.bend*Math.sin(u*Math.PI)+pose.ripple*Math.sin(u*Math.PI*2*pose.frequency-pose.phase)*Math.sin(u*Math.PI));
- for(let i=0;i<count;i++){
-  const u=i/count,v=(i+1)/count,a=offset(u),b=offset(v),d=along/count;
-  const lo=Math.max(0,u*sourceAlong-.35),hi=Math.min(sourceAlong,v*sourceAlong+.35),len=hi-lo;
-  const extra=(lo-u*sourceAlong)*along/sourceAlong,extent=len*along/sourceAlong;
-  c.save();
-  if(horizontal){
-   c.transform(1,(b-a)/d,0,1,-w/2+u*along,-h/2+a);
-   c.drawImage(art,lo,0,len,sourceAcross,extra,0,extent,h);
-  }else{
-   c.transform(1,0,(b-a)/d,1,-w/2+a,-h/2+u*along);
-   c.drawImage(art,0,lo,sourceAcross,len,0,extra,w,extent);
-  }
-  c.restore();
- }
-}
-function playDance(){
+function playRise(){
  stopDance();if(!danceArt||!$('result').open)return;
- const start=performance.now(),power=dancePower(danceScore),c=danceCtx,art=danceArt,style=danceStyle(danceScore);
+ const c=danceCtx,art=danceArt,start=performance.now();
  function frame(now){
   if(!$('result').open)return;
   const box=danceCanvas.getBoundingClientRect(),cw=box.width,ch=box.height,dpr=Math.min(devicePixelRatio||1,2);
@@ -275,22 +265,33 @@ function playDance(){
   const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);
   if(danceCanvas.width!==pw||danceCanvas.height!==ph){danceCanvas.width=pw;danceCanvas.height=ph;}
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);
-  const time=(now-start)/1000,u=clamp(time/.85),rise=u*u*(3-2*u),t=Math.max(0,time-.85);
-  const pose=inkPose(style,t,power.energy*rise);
-  const fit=Math.min(cw*.55/art.width,ch*.54/art.height, style==='break'?Math.min(cw,ch)*.50/Math.hypot(art.width,art.height):Infinity);
-  const w=art.width*fit*pose.sx,h=art.height*fit*pose.sy*(.12+.88*rise);
-  const x=cw*.5+pose.x*cw,y=ch*.76-h*.5-pose.hop*ch;
-  c.save();c.translate(x,y);c.rotate(pose.angle);drawInk(c,art,w,h,pose);c.restore();
-  danceFrame=requestAnimationFrame(frame);
+  const t=clamp((now-start)/1150),ease=t*t*(3-2*t),angle=(.16+.5*Math.PI-.16)*ease+.16*(1-ease);
+  const fit=Math.min(cw*.69/art.width,ch*.65/art.height),w=art.width*fit,h=art.height*fit;
+  const floor=ch*.83,cx=cw*.5,sin=Math.sin(angle),cos=Math.max(0,Math.cos(angle));
+  // Rotate the ink surface around its lower edge; perspective narrows the far edge.
+  const project=u=>{const depth=h*u*cos,z=1+depth/(Math.max(cw,ch)*1.35);return {x:cx,y:floor-(h*u*sin+depth*.28)/z,scale:1/z};};
+  c.save();c.fillStyle='rgba(46,38,25,'+(.09+.07*ease)+')';c.beginPath();c.ellipse(cx,floor+2,w*.40,Math.max(3,h*.055),0,0,Math.PI*2);c.fill();c.restore();
+  const rows=Math.min(72,art.height);
+  // A thin ink edge is visible as the work stands upright; no new silhouette or limbs.
+  for(let layer=3;layer>=0;layer--){
+   c.save();c.globalAlpha=layer?(.15+.06*ease):1;
+   for(let i=0;i<rows;i++){
+    const a=project(1-i/rows),b=project(1-(i+1)/rows),scale=(a.scale+b.scale)*.5;
+    const sy=i*art.height/rows,sh=Math.min(art.height-sy,art.height/rows+.35);
+    c.drawImage(art,0,sy,art.width,sh,cx-w*scale*.5+layer*ease*.8,a.y+layer*ease*.45,w*scale,Math.max(.3,b.y-a.y+.35));
+   }
+   c.restore();
+  }
+  if(t<1)danceFrame=requestAnimationFrame(frame);else danceFrame=0;
  }
  danceFrame=requestAnimationFrame(frame);
 }
-$('danceAgain').onclick=playDance;
+$('danceAgain').onclick=playRise;
 $('result').addEventListener('close',()=>{stopDance();danceArt=null;});
 function showDancingResult(score){
- stopDance();danceArt=score===null?null:captureArt();danceScore=score??0;
+ stopDance();danceArt=score===null?null:captureArt();
  $('danceStage').hidden=!danceArt;$('scoreDetails').open=!danceArt;
- $('result').showModal();if(danceArt)playDance();
+ $('result').showModal();if(danceArt)playRise();
 }
 
 function grade(){
