@@ -19,7 +19,7 @@
 #shareMessage,#rankingMessage{min-height:1em;margin:5px 0;font-size:12px}
 #result .modal{padding:16px}
 #result .modal button:disabled{opacity:.5}
-</style></head><body><div id="app"><header><div><small>ALPACA BARBER</small><h1>イケメンアルパカ</h1></div><button id="sound" aria-label="音声切替">♪</button></header><div id="stage"><canvas id="gl"></canvas><div id="error">WebGL 2.0 に対応したブラウザで開いてください。</div><div id="guide">指を滑らせて毛を刈る<br>2本指で回転・拡大縮小</div><div class="angle"><button id="left" aria-label="左回転">↶</button><button id="front" aria-label="正面">◎</button><button id="right" aria-label="右回転">↷</button></div><div id="zoomControls"><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button><button id="focus" aria-label="顔と全体の切替">全体</button></div><div id="renderMode"></div><div id="cursor"></div><div id="status">お好みの髪型に仕上げよう</div></div><div id="panel"><div class="label">バリカンの長さ（短い刃ほど深く刈れます）</div><div class="tools"><button data-cut="0.035" class="active">短め</button><button data-cut="0.10">中間</button><button data-cut="0.25">長め</button><button id="view" class="view">視点操作</button></div><div class="bottom"><button class="reset" id="reset">やり直す</button><button class="finish" id="finish">仕上がりを見る</button></div></div><div id="start"><div class="modal"><div class="tag">ALPACA BARBER</div><div class="titlemark">イケメン<br>アルパカ</div><p>もふもふの毛を刈って、最高のイケメンに。<br>目隠れ・ツーブロック・マッシュを狙おう。</p><button id="play">カットを始める</button><button id="startRanking" class="secondary">ランキング</button><button id="about" style="background:#e6dfd2;color:#50463c">配信・動画投稿について</button></div></div><div id="result" hidden><div class="modal"><div class="tag">STYLE CHECK</div><h2 id="rank"></h2><div class="score" id="score"></div><div class="detail" id="detail"></div><button id="shareResult" disabled>Xにポスト</button><button id="saveImage" class="secondary" hidden>結果画像を保存</button><p id="shareMessage" role="status"></p><button id="resultRanking">ランキング</button><button id="inspect" class="secondary">仕上がりを眺める</button><button id="again">もう一度</button></div></div><div id="leaderboard" hidden><div class="modal"><h2>世界ランキング</h2><form id="scoreEntry" hidden><input id="playerName" maxlength="20" placeholder="名前" aria-label="名前" required><button id="registerScore" type="submit">登録</button></form><p id="rankingMessage" role="status"></p><ol id="scoreList"></ol><button id="reloadRanking" class="secondary">更新</button><button id="closeRanking">閉じる</button></div></div><div id="notice" hidden><div class="modal"><h2>配信・動画投稿について</h2><p>実況配信やプレイ動画の投稿は、収益化の有無を問わず自由です。連絡や許可はいりません。ゲーム本体の転載・再配布・販売はご遠慮ください。</p><button id="closeNotice">閉じる</button></div></div></div>
+</style></head><body><div id="app"><header><div><small>ALPACA BARBER</small><h1>イケメンアルパカ</h1></div><button id="sound" aria-label="音声切替">♪</button></header><div id="stage"><canvas id="gl"></canvas><div id="error">WebGL 2.0 に対応したブラウザで開いてください。</div><div id="guide">指を滑らせて毛を刈る<br>2本指で回転・拡大縮小</div><div class="angle"><button id="left" aria-label="左回転">↶</button><button id="front" aria-label="正面">◎</button><button id="right" aria-label="右回転">↷</button></div><div id="zoomControls"><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button><button id="focus" aria-label="顔と全体の切替">全体</button></div><div id="renderMode"></div><div id="cursor"></div><div id="status">お好みの髪型に仕上げよう</div></div><div id="panel"><div class="label">バリカンの長さ（短い刃ほど深く刈れます）</div><div class="tools"><button data-cut="0.035" class="active">短め</button><button data-cut="0.10">中間</button><button data-cut="0.25">長め</button><button id="view" class="view">視点操作</button></div><div class="bottom"><button class="reset" id="reset">やり直す</button><button class="finish" id="finish">仕上がりを見る</button></div></div><div id="start"><div class="modal"><div class="tag">ALPACA BARBER</div><div class="titlemark">イケメン<br>アルパカ</div><p>もふもふの毛を刈って、最高のイケメンに。<br>自由に刈って、あなたの髪型を見つけよう。</p><button id="play">カットを始める</button><button id="startRanking" class="secondary">ランキング</button><button id="about" style="background:#e6dfd2;color:#50463c">配信・動画投稿について</button></div></div><div id="result" hidden><div class="modal"><div class="tag">STYLE CHECK</div><h2 id="rank"></h2><p id="hairStyle" style="font-size:17px;font-weight:700;margin:4px 0"></p><div class="score" id="score"></div><div class="detail" id="detail"></div><button id="shareResult" disabled>Xにポスト</button><button id="saveImage" class="secondary" hidden>結果画像を保存</button><p id="shareMessage" role="status"></p><button id="resultRanking">ランキング</button><button id="inspect" class="secondary">仕上がりを眺める</button><button id="again">もう一度</button></div></div><div id="leaderboard" hidden><div class="modal"><h2>世界ランキング</h2><form id="scoreEntry" hidden><input id="playerName" maxlength="20" placeholder="名前" aria-label="名前" required><button id="registerScore" type="submit">登録</button></form><p id="rankingMessage" role="status"></p><ol id="scoreList"></ol><button id="reloadRanking" class="secondary">更新</button><button id="closeRanking">閉じる</button></div></div><div id="notice" hidden><div class="modal"><h2>配信・動画投稿について</h2><p>実況配信やプレイ動画の投稿は、収益化の有無を問わず自由です。連絡や許可はいりません。ゲーム本体の転載・再配布・販売はご遠慮ください。</p><button id="closeNotice">閉じる</button></div></div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('gl'), stage=$('stage');
@@ -49,7 +49,7 @@ let skinVao=null;if(gl){skinVao=gl.createVertexArray();gl.bindVertexArray(skinVa
 const patches=[];function patchSurface(c,s,count,type){const phi=(1+Math.sqrt(5))/2;for(let i=0;i<count;i++){let y=1-2*(i+.5)/count, a=i*2*Math.PI/phi, r=Math.sqrt(1-y*y),u=[r*Math.cos(a),y,r*Math.sin(a)],root=add(c,u.map((v,j)=>v*s[j])),n=norm(u.map((v,j)=>v/s[j]));let zone=type,len,dir;
 if(type==='head'){let [x,Y,z]=root;if(Y<.79&&z>.11)continue;if(Y>.995&&z>.16&&Math.abs(x)<.40){zone='fringe';len=.38+rand()*.10;dir=norm(add(mul(n,.55),[x*.28,-.95,.43]));}else if(Y>1.15){zone='top';len=.25+rand()*.13;dir=norm(add(mul(n,.88),[x*.22,.30,.24]));}else if(Math.abs(x)>.29){zone=x<0?'left':'right';len=.22+rand()*.12;dir=norm(add(mul(n,.85),[x*.13,-.52,.06]));}else{zone='back';len=.20+rand()*.10;dir=norm(add(n,[0,-.5,0]));}}
 else if(type==='muzzle'){if(root[2]>.60&&root[1]>.43&&root[1]<.70)continue;zone='face';len=.025+rand()*.025;dir=norm(add(n,[0,-.8,0]));}
-else {zone='neck';len=.15+rand()*.13;dir=norm(add(mul(n,.86),[0,-.70,0]));}
+else {zone=type;len=.15+rand()*.13;dir=norm(add(mul(n,.86),[0,-.70,0]));}
 if(type==='head'&&root[1]>.84&&root[1]<1.105&&root[2]>.25&&Math.abs(root[0])>.27){zone='face';len=.023+rand()*.023;dir=norm(add(n,[0,-.5,0]));}
 patches.push({root,n,dir,zone,len,initial:len,phase:rand(),tone:.46+rand()*.43,children:[]});}}
 patchSurface([0,.84,0],[.535,.635,.465],2650,'head');patchSurface([0,.55,.32],[.383,.334,.364],850,'muzzle');patchSurface([0,-.35,-.10],[.455,1.15,.435],2200,'neck');patchSurface([0,-1.43,-.32],[1.06,.65,.75],1150,'body');
@@ -83,8 +83,389 @@ canvas.addEventListener('pointerdown',e=>{e.preventDefault();try{canvas.setPoint
 canvas.addEventListener('pointermove',e=>{let p=local(e);if(!touches.has(e.pointerId)){if(e.pointerType==='mouse'&&started&&!finished&&!viewMode)cursor(p,true);return}touches.set(e.pointerId,p);if(touches.size>=2){let g=multi();if(gesture){yaw+=(g.x-gesture.x)*.008;pitch=clamp(pitch+(g.y-gesture.y)*.006,-.60,.60);zoom=clamp(zoom*g.d/Math.max(gesture.d,1),.65,2.1);camera()}gesture=g;return}if(gesture)return;if(!moved&&!viewMode&&!finished&&origin&&Math.hypot(p.x-origin.x,p.y-origin.y)<5)return;if(previous){moved=true;if(viewMode||finished){yaw+=(p.x-previous.x)*.009;pitch=clamp(pitch+(p.y-previous.y)*.006,-.60,.60);camera()}else{cursor(p,true);let n=Math.max(1,Math.ceil(Math.hypot(p.x-previous.x,p.y-previous.y)/14));for(let i=1;i<=n;i++)shave(previous.x+(p.x-previous.x)*i/n,previous.y+(p.y-previous.y)*i/n)}}previous=p});
 function release(e){touches.delete(e.pointerId);audio(false);if(!touches.size){gesture=null;previous=null;origin=null;moved=false;cursor({x:0,y:0},false);if(!finished)$('status').textContent='お好みの髪型に仕上げよう'}}canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);window.addEventListener('blur',()=>{touches.clear();gesture=null;previous=null;origin=null;audio(false);cursor({x:0,y:0},false);});canvas.addEventListener('pointerleave',()=>{if(!touches.size)cursor({x:0,y:0},false)});canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.65,2.1);camera()},{passive:false});
 $('left').onclick=()=>{yaw-=Math.PI/5;camera()};$('right').onclick=()=>{yaw+=Math.PI/5;camera()};function updateFocus(){ $('focus').textContent=focusHead?'全体':'顔';camera(); }updateFocus();$('focus').onclick=()=>{focusHead=!focusHead;zoom=1;updateFocus();};$('plus').onclick=()=>{zoom=clamp(zoom*1.22,.65,2.1);camera();};$('minus').onclick=()=>{zoom=clamp(zoom/1.22,.65,2.1);camera();};$('front').onclick=()=>{yaw=0;pitch=.02;zoom=1;camera()};document.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>{cut=+b.dataset.cut;viewMode=false;document.querySelectorAll('.tools button').forEach(x=>x.classList.remove('active'));b.classList.add('active')});$('view').onclick=()=>{viewMode=!viewMode;document.querySelectorAll('.tools button').forEach(x=>x.classList.remove('active'));(viewMode?$('view'):document.querySelector(`[data-cut="${cut}"]`)||document.querySelector('[data-cut]')).classList.add('active');$('status').textContent=viewMode?'ドラッグで視点回転':'お好みの髪型に仕上げよう'};
-function average(zone){let a=patches.filter(p=>zone.includes(p.zone));return a.reduce((v,p)=>v+p.len,0)/(a.length||1)}function scoreStyle(){let top=average(['top']),fringe=average(['fringe']),l=average(['left']),r=average(['right']),s=(l+r)/2,back=average(['back']);let eyeCoverage=[];for(const side of [-1,1]){let cells=new Set();for(const p of patches){if(p.zone!=='fringe'&&p.zone!=='top')continue;for(const c of p.children){let len=p.len*c.l;for(let i=1;i<=7;i++){let t=i/7,pt=add(add(c.root,mul(c.d,len*t)),add(mul(p.n,len*.34*Math.sin(t*Math.PI)),[0,-len*.19*t*t,0]));let x=pt[0]-side*.396,y=pt[1]-1.006;if(Math.abs(x)<.093&&Math.abs(y)<.093&&pt[2]>.39){cells.add(Math.floor((x+.093)/.031)+6*Math.floor((y+.093)/.031))}}}}eyeCoverage.push(cells.size/36)}let coverage=(eyeCoverage[0]+eyeCoverage[1])/2;let eyePts=Math.round(20*clamp(coverage/.18)*clamp((1-coverage)/.54));let two=Math.round(30*clamp((top-s-.025)/.15)*clamp((.18-s)/.10)*clamp(top/.18));let target=.26,roundness=clamp(1-Math.max(0,Math.abs(top-fringe-.11)-.045)/.22)*clamp(1-Math.max(0,Math.abs(top-target)-.04)/.21)*clamp(1-Math.max(0,Math.abs(back-s)-.035)/.24);let mushroom=Math.round(30*roundness*clamp((top-s)/.07));let balance=Math.round(10*clamp(1-Math.abs(l-r)/.12)*clamp(removed/80));let neck=average(['neck']);let clean=Math.round(10*clamp((.24-neck)/.16));return {total:eyePts+two+mushroom+balance+clean,rows:[['目隠れヘア',eyePts,20],['ツーブロック',two,30],['マッシュ',mushroom,30],['左右のバランス',balance,10],['首・体の仕上がり',clean,10]],coverage,top,s,fringe,back};}
-function result(){finished=true;audio(false);yaw=0;pitch=.02;zoom=1;cursor({x:0,y:0},false);let s=scoreStyle();$('rank').textContent=s.total>=85?'国宝級イケメン':s.total>=65?'モテ系アルパカ':s.total>=45?'雰囲気イケメン':s.total>=25?'個性派アルパカ':'伸びしろアルパカ';$('score').innerHTML=s.total+'<span> / 100</span>';$('detail').innerHTML=s.rows.map(([name,n,max])=>`<div><span>${name}</span><strong>${n} / ${max}</strong></div>`).join('');$('result').hidden=false;$('status').textContent='イケメン度 '+s.total+' 点';camera();prepareResult(s.total);}
+const hairProfiles = [
+  [
+    "マッシュ",
+    [
+      0.3,
+      0.25,
+      0.25,
+      0.22,
+      0.22,
+      0.22,
+      0.22,
+      0.22
+    ]
+  ],
+  [
+    "ツーブロックマッシュ",
+    [
+      0.3,
+      0.25,
+      0.25,
+      0.035,
+      0.035,
+      0.1,
+      0.1,
+      0.1
+    ]
+  ],
+  [
+    "ツーブロック",
+    [
+      0.3,
+      0.25,
+      0.1,
+      0.035,
+      0.035,
+      0.1,
+      0.1,
+      0.035
+    ]
+  ],
+  [
+    "ウルフ",
+    [
+      0.25,
+      0.25,
+      0.1,
+      0.1,
+      0.1,
+      0.25,
+      0.25,
+      0.25
+    ]
+  ],
+  [
+    "ロング",
+    [
+      0.32,
+      0.3,
+      0.43,
+      0.28,
+      0.28,
+      0.25,
+      0.25,
+      0.27
+    ]
+  ],
+  [
+    "ミディアム",
+    [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ]
+  ],
+  [
+    "ショート",
+    [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ]
+  ],
+  [
+    "ベリーショート",
+    [
+      0.1,
+      0.1,
+      0.035,
+      0.035,
+      0.035,
+      0.035,
+      0.035,
+      0.035
+    ]
+  ],
+  [
+    "坊主",
+    [
+      0.035,
+      0.035,
+      0.035,
+      0.035,
+      0.035,
+      0.035,
+      0.035,
+      0.035
+    ]
+  ],
+  [
+    "ボブ風",
+    [
+      0.25,
+      0.25,
+      0.1,
+      0.25,
+      0.25,
+      0.1,
+      0.1,
+      0.1
+    ]
+  ],
+  [
+    "ワンレン風",
+    [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.1,
+      0.1,
+      0.1
+    ]
+  ],
+  [
+    "モヒカン",
+    [
+      0.3,
+      0.035,
+      0.1,
+      0.035,
+      0.035,
+      0.1,
+      0.035,
+      0.035
+    ]
+  ],
+  [
+    "ソフトモヒカン",
+    [
+      0.25,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.035
+    ]
+  ],
+  [
+    "アシンメトリー",
+    [
+      0.25,
+      0.25,
+      0.25,
+      0.035,
+      0.25,
+      0.1,
+      0.1,
+      0.1
+    ]
+  ],
+  [
+    "アシンメトリー",
+    [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.035,
+      0.1,
+      0.1,
+      0.1
+    ]
+  ],
+  [
+    "目隠れヘア",
+    [
+      0.25,
+      0.25,
+      0.4,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "eyes"
+  ],
+  [
+    "フレンチクロップ",
+    [
+      0.1,
+      0.1,
+      0.25,
+      0.035,
+      0.035,
+      0.1,
+      0.035,
+      0.035
+    ]
+  ],
+  [
+    "クルーカット",
+    [
+      0.25,
+      0.1,
+      0.035,
+      0.035,
+      0.035,
+      0.1,
+      0.035,
+      0.035
+    ]
+  ],
+  [
+    "スポーツ刈り",
+    [
+      0.1,
+      0.1,
+      0.1,
+      0.035,
+      0.035,
+      0.035,
+      0.035,
+      0.035
+    ]
+  ],
+  [
+    "アンダーカット",
+    [
+      0.3,
+      0.3,
+      0.25,
+      0.035,
+      0.035,
+      0.035,
+      0.035,
+      0.035
+    ]
+  ],
+  [
+    "ハイフェード風",
+    [
+      0.25,
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.035,
+      0.035,
+      0.035
+    ]
+  ],
+  [
+    "ローフェード風",
+    [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.1,
+      0.1,
+      0.035
+    ]
+  ],
+  [
+    "前下がりボブ風",
+    [
+      0.25,
+      0.25,
+      0.3,
+      0.25,
+      0.25,
+      0.1,
+      0.1,
+      0.035
+    ]
+  ]
+];
+function hairSection(p) {
+    const [x,y,z]=p.root;
+    switch(p.zone){
+        case 'top': return Math.abs(x)<.18 ? 0 : 1;
+        case 'fringe': return 2;
+        case 'left': return 3;
+        case 'right': return 4;
+        case 'back': return y>.95 ? 5 : y>.67 ? 6 : 7;
+        default: return -1;
+    }
+}
+
+function eyeCover(patches) {
+    return [-1,1].map(side=>{
+        const cells=new Set();
+        for(const p of patches){
+            if(p.zone!=='fringe'&&p.zone!=='top') continue;
+            for(const c of p.children){
+                const len=p.len*c.l;
+                for(let i=1;i<=7;i++){
+                    const t=i/7;
+                    const x=c.root[0]+c.d[0]*len*t+p.n[0]*len*.34*Math.sin(t*Math.PI)-side*.396;
+                    const y=c.root[1]+c.d[1]*len*t+p.n[1]*len*.34*Math.sin(t*Math.PI)-len*.19*t*t-1.006;
+                    const z=c.root[2]+c.d[2]*len*t+p.n[2]*len*.34*Math.sin(t*Math.PI);
+                    if(Math.abs(x)<.093&&Math.abs(y)<.093&&z>.39) cells.add(Math.floor((x+.093)/.031)+6*Math.floor((y+.093)/.031));
+                }
+            }
+        }
+        return cells.size/36;
+    });
+}
+
+function mean(values){return values.reduce((sum,v)=>sum+v,0)/(values.length||1);}
+
+function gradeHair(patches, profiles) {
+    const clamp=v=>Math.max(0,Math.min(1,v));
+    const groups=Array.from({length:8},()=>[]);
+    const neck=[];
+    const pairs=new Map();
+    for(const p of patches){
+        if(p.zone==='neck') neck.push(p.len);
+        const section=hairSection(p);
+        if(section<0) continue;
+        groups[section].push(p.len);
+        const [x,y,z]=p.root;
+        const key=[section===4?3:section,Math.round(Math.abs(x)*12),Math.round(y*12),Math.round(z*12)].join('/');
+        if(!pairs.has(key))pairs.set(key,[[],[]]);
+        pairs.get(key)[x<0?0:1].push(p.len);
+    }
+    const lengths=groups.map(mean);
+    const weights=[1.1,1,1.2,1,1,.8,.8,1];
+    const eye=eyeCover(patches);
+    const eyeFit=mean(eye.map(v=>clamp(v/.15)*clamp((.65-v)/.40)));
+    let best=null;
+    for(const [name,target,kind] of profiles){
+        const errors=lengths.map((v,i)=>Math.max(0,Math.abs(v-target[i])-.018));
+        const shape=clamp(1-errors.reduce((sum,v,i)=>sum+weights[i]*v,0)/8.9/.13);
+        const match=kind==='eyes' ? shape*(.65+.35*eyeFit) : shape;
+        if(!best || match>best.match) best={name,target,match};
+    }
+    const expectedDifference=best.target[3]-best.target[4];
+    const diffs=[];
+    for(const [key,[left,right]] of pairs){
+        if(!left.length||!right.length)continue;
+        const zone=Number(key.split('/')[0]);
+        const expected=zone===3?expectedDifference:0;
+        diffs.push(Math.abs(mean(left)-mean(right)-expected));
+    }
+    const balance=Math.round(15*clamp(1-Math.max(0,mean(diffs)-.022)/.105));
+    const uneven=mean(groups.map((values,i)=>mean(values.map(v=>Math.abs(v-lengths[i])))));
+    const smooth=Math.round(15*clamp(1-Math.max(0,uneven-.018)/.075));
+    const neckAverage=mean(neck);
+    const neckUneven=mean(neck.map(v=>Math.abs(v-neckAverage)));
+    const neckScore=Math.round(10*clamp(1-Math.max(0,neckUneven-.012)/.07));
+    const style=Math.round(60*best.match);
+    return {name:best.name,total:style+balance+smooth+neckScore,rows:[
+        ['髪型の完成度',style,60],['左右のバランス',balance,15],['刈りムラの少なさ',smooth,15],['首毛の仕上がり',neckScore,10]
+    ]};
+}
+function scoreStyle(){return gradeHair(patches,hairProfiles);}
+function result(){finished=true;audio(false);yaw=0;pitch=.02;zoom=1;cursor({x:0,y:0},false);let s=scoreStyle();$('hairStyle').textContent=s.name;$('rank').textContent=s.total>=85?'国宝級イケメン':s.total>=65?'モテ系アルパカ':s.total>=45?'雰囲気イケメン':s.total>=25?'個性派アルパカ':'伸びしろアルパカ';$('score').innerHTML=s.total+'<span> / 100</span>';$('detail').innerHTML=s.rows.map(([name,n,max])=>`<div><span>${name}</span><strong>${n} / ${max}</strong></div>`).join('');$('result').hidden=false;$('status').textContent='イケメン度 '+s.total+' 点';camera();prepareResult(s.total);}
 function reset(){clearResult();for(const p of patches)p.len=p.initial;particles=[];removed=0;dirty=true;finished=false;viewMode=false;started=true;yaw=0;pitch=.02;zoom=1;$('result').hidden=true;$('start').hidden=true;$('status').textContent='お好みの髪型に仕上げよう';document.querySelector('[data-cut="0.035"]').click();}
 $('play').onclick=()=>{started=true;$('start').hidden=true;};$('finish').onclick=result;$('reset').onclick=reset;$('again').onclick=reset;$('inspect').onclick=()=>{$('result').hidden=true;viewMode=true;$('status').textContent='ドラッグで完成した髪型を確認'};$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'×♪':'♪';audio(false)};$('about').onclick=()=>{$('notice').hidden=false};$('closeNotice').onclick=()=>{$('notice').hidden=true};
 
@@ -131,7 +512,7 @@ function prepareResult(score) {
         pen.font = 'bold 40px sans-serif';
         pen.fillText('イケメンアルパカ', 450, 61);
         pen.font = 'bold 46px sans-serif';
-        pen.fillText($('rank').textContent, 450, 866);
+        pen.fillText($('hairStyle').textContent + ' · ' + $('rank').textContent, 450, 866, 850);
         pen.font = 'bold 70px sans-serif';
         pen.fillText(score + ' / 100', 450, 946);
         image.toBlob(blob => {
@@ -158,7 +539,7 @@ function saveResultImage() {
 $('saveImage').onclick = saveResultImage;
 $('shareResult').onclick = async () => {
     if (!resultFile || finalScore === null) return;
-    const message = 'イケメン度 ' + finalScore + '点！ ' + $('rank').textContent + '\n#イケメンアルパカ\n' + gameUrl;
+    const message = 'イケメン度 ' + finalScore + '点！ ' + $('hairStyle').textContent + ' · ' + $('rank').textContent + '\n#イケメンアルパカ\n' + gameUrl;
     const data = {files:[resultFile], text:message};
     if (navigator.share && navigator.canShare && navigator.canShare(data)) {
         try {
