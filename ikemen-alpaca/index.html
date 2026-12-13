@@ -1,0 +1,247 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><title>イケメンアルパカ</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',Meiryo,sans-serif;color:#302b26;background:#f4f0e8}button{font:inherit;border:0;cursor:pointer;touch-action:manipulation}#app{height:100dvh;display:flex;flex-direction:column;max-width:1050px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 9px;gap:8px}h1{font-size:19px;letter-spacing:.08em;margin:0}small{font-size:10px;letter-spacing:.12em;color:#85796b}#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#f8f4ea 0,#dfd9cb 65%,#bdb3a3 100%);border-radius:18px;margin:0 10px}canvas{width:100%;height:100%;display:block;touch-action:none}#guide{position:absolute;top:12px;left:12px;pointer-events:none;font-size:11px;line-height:1.6;color:#5b5147;background:#f9f6efd9;padding:8px 10px;border-radius:10px}#cursor{position:absolute;width:50px;height:50px;transform:translate(-50%,-50%);border:2px dashed #fff;box-shadow:0 0 0 1px #534435;border-radius:50%;pointer-events:none;display:none}#stage .angle{position:absolute;right:10px;top:10px;display:flex;gap:4px} .angle button{width:35px;height:35px;border-radius:10px;background:#fff9;color:#3f392f;font-size:19px}#status{position:absolute;bottom:11px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;background:#312c25b8;color:white;border-radius:20px;padding:6px 12px;pointer-events:none}#panel{padding:10px 14px max(10px,env(safe-area-inset-bottom));display:grid;gap:8px}.tools{display:flex;gap:6px;align-items:center}.tools button{flex:1;min-height:40px;background:#e6dfd2;border-radius:10px;color:#5f554a;font-size:12px;font-weight:700}.tools .active{background:#3a5149;color:#fff}.tools .view{flex:.9}.bottom{display:flex;gap:7px}.bottom button{min-height:42px;border-radius:11px;font-weight:700}.reset{background:#e6dfd2;color:#5f554a;padding:0 14px}.finish{flex:1;background:#343b32;color:white}.label{font-size:10px;color:#74695c}#result,#start,#notice{position:absolute;inset:0;display:grid;place-items:center;background:#25201980;z-index:5;padding:20px;backdrop-filter:blur(4px)}#result[hidden],#start[hidden],#notice[hidden]{display:none}.modal{max-width:350px;width:100%;max-height:100%;overflow:auto;background:#faf7ee;border-radius:22px;padding:24px;text-align:center;box-shadow:0 20px 80px #0003}.modal h2{margin:6px 0;font-size:25px}.modal p{font-size:12px;line-height:1.7;color:#6d6254}.modal button{width:100%;padding:13px;border-radius:10px;color:white;background:#3a5149;margin-top:7px;font-weight:bold}.score{font-size:56px;font-weight:800;line-height:1.1;color:#3a5149}.score span{font-size:17px}.detail{display:grid;gap:6px;text-align:left;font-size:12px;margin:12px 0}.detail div{display:flex;justify-content:space-between;border-bottom:1px solid #e4ddd0;padding-bottom:5px}#error{position:absolute;inset:0;display:none;place-items:center;padding:20px;text-align:center}#result .secondary{background:#e6dfd2;color:#50463c}#start .modal{background:#faf7eef2}.tag{font-size:10px;letter-spacing:.19em;color:#867967}.titlemark{font-size:39px;line-height:1.05;letter-spacing:-.06em;font-weight:900;color:#344338;margin:12px 0}#sound{background:none;color:#655a4e;font-size:20px} @media (min-width:800px) and (min-height:650px){header{padding:17px 20px}#stage{margin:0 16px}#panel{padding:12px 20px 18px;grid-template-columns:1fr 1fr;align-items:end}.bottom{grid-column:2;grid-row:2}.tools{grid-column:1;grid-row:2}.label{grid-column:1}h1{font-size:22px}}@media(max-height:440px){header{padding:4px 12px}h1{font-size:15px}#panel{padding:4px 12px;grid-template-columns:1fr 1fr;gap:2px}.label{display:none}.tools button,.bottom button{min-height:30px}.modal{padding:12px}.modal h2{font-size:19px}.modal p{margin:4px 0}.score{font-size:36px}.detail{gap:2px;margin:5px 0}.titlemark{font-size:28px}#guide{font-size:9px;padding:4px 6px}}
+
+#app{height:100vh;height:100dvh;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#stage{isolation:isolate}#guide{max-width:64%;font-size:11px}.angle{flex-wrap:wrap;justify-content:flex-end;max-width:150px}.angle button{width:40px;height:40px;touch-action:manipulation}.tools button,.bottom button{min-height:48px}.tools button{white-space:nowrap}.tools .view{flex:1.3}.tools button.active{outline:2px solid #fff;outline-offset:-4px}#cursor{z-index:2}#status{max-width:95%;overflow:hidden;text-overflow:ellipsis}.modal{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.modal button{min-height:46px}#stage,#stage *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#renderMode{font-size:10px;color:#796a59;position:absolute;bottom:8px;right:9px;pointer-events:none}#zoomControls{position:absolute;right:10px;top:62px;display:flex;gap:4px}#zoomControls button{width:40px;height:40px;border-radius:10px;background:#fff9;color:#3f392f;font-size:19px}#zoomControls #focus{font-size:12px;font-weight:bold;white-space:nowrap;padding:0}
+@media(pointer:coarse){#panel{gap:7px}.tools button{font-size:13px}#guide{background:#f9f6efeb}#renderMode{bottom:33px}}
+@media(max-height:500px) and (orientation:landscape){#app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 180px;grid-template-rows:auto minmax(0,1fr)}header{grid-column:1/-1;padding:4px 12px}#stage{margin:0 0 5px 6px}#panel{display:flex;flex-direction:column;justify-content:center;padding:4px 7px max(5px,env(safe-area-inset-bottom));gap:8px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tools button,.bottom button{min-height:40px}.bottom{flex-direction:column;gap:5px}.bottom button{flex:auto}.label{display:block;font-size:10px}.angle button,#zoomControls button{width:34px;height:34px}#zoomControls{top:50px}#guide{font-size:9px}.modal button{min-height:35px}.modal{padding:12px}.titlemark{font-size:28px}}
+
+#leaderboard {position:absolute;inset:0;display:grid;place-items:center;background:#25201980;z-index:8;padding:16px;backdrop-filter:blur(4px)}
+#leaderboard[hidden],#scoreEntry[hidden],#saveImage[hidden]{display:none}
+#leaderboard .modal{max-height:90dvh;padding:18px}
+#leaderboard form{display:flex;gap:6px;align-items:center;margin:10px 0}
+#leaderboard input{min-width:0;flex:1;padding:11px;border:1px solid #bfb4a6;border-radius:8px;font:inherit;font-size:16px}
+#leaderboard form button{width:auto;margin:0;white-space:nowrap}
+#scoreList{padding-left:28px;text-align:left;font-size:14px;max-height:36dvh;overflow:auto}
+#scoreList li{padding:8px 4px;border-bottom:1px solid #e6dfd2;overflow-wrap:anywhere}
+#scoreList strong{float:right;margin-left:8px}
+#shareResult{background:#171717}
+#shareMessage,#rankingMessage{min-height:1em;margin:5px 0;font-size:12px}
+#result .modal{padding:16px}
+#result .modal button:disabled{opacity:.5}
+</style></head><body><div id="app"><header><div><small>ALPACA BARBER</small><h1>イケメンアルパカ</h1></div><button id="sound" aria-label="音声切替">♪</button></header><div id="stage"><canvas id="gl"></canvas><div id="error">WebGL 2.0 に対応したブラウザで開いてください。</div><div id="guide">指を滑らせて毛を刈る<br>2本指で回転・拡大縮小</div><div class="angle"><button id="left" aria-label="左回転">↶</button><button id="front" aria-label="正面">◎</button><button id="right" aria-label="右回転">↷</button></div><div id="zoomControls"><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button><button id="focus" aria-label="顔と全体の切替">全体</button></div><div id="renderMode"></div><div id="cursor"></div><div id="status">お好みの髪型に仕上げよう</div></div><div id="panel"><div class="label">バリカンの長さ（短い刃ほど深く刈れます）</div><div class="tools"><button data-cut="0.035" class="active">短め</button><button data-cut="0.10">中間</button><button data-cut="0.25">長め</button><button id="view" class="view">視点操作</button></div><div class="bottom"><button class="reset" id="reset">やり直す</button><button class="finish" id="finish">仕上がりを見る</button></div></div><div id="start"><div class="modal"><div class="tag">ALPACA BARBER</div><div class="titlemark">イケメン<br>アルパカ</div><p>もふもふの毛を刈って、最高のイケメンに。<br>目隠れ・ツーブロック・マッシュを狙おう。</p><button id="play">カットを始める</button><button id="startRanking" class="secondary">ランキング</button><button id="about" style="background:#e6dfd2;color:#50463c">配信・動画投稿について</button></div></div><div id="result" hidden><div class="modal"><div class="tag">STYLE CHECK</div><h2 id="rank"></h2><div class="score" id="score"></div><div class="detail" id="detail"></div><button id="shareResult" disabled>Xにポスト</button><button id="saveImage" class="secondary" hidden>結果画像を保存</button><p id="shareMessage" role="status"></p><button id="resultRanking">ランキング</button><button id="inspect" class="secondary">仕上がりを眺める</button><button id="again">もう一度</button></div></div><div id="leaderboard" hidden><div class="modal"><h2>世界ランキング</h2><form id="scoreEntry" hidden><input id="playerName" maxlength="20" placeholder="名前" aria-label="名前" required><button id="registerScore" type="submit">登録</button></form><p id="rankingMessage" role="status"></p><ol id="scoreList"></ol><button id="reloadRanking" class="secondary">更新</button><button id="closeRanking">閉じる</button></div></div><div id="notice" hidden><div class="modal"><h2>配信・動画投稿について</h2><p>実況配信やプレイ動画の投稿は、収益化の有無を問わず自由です。連絡や許可はいりません。ゲーム本体の転載・再配布・販売はご遠慮ください。</p><button id="closeNotice">閉じる</button></div></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('gl'), stage=$('stage');
+const mobile=matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0;
+let gl=null;try{gl=canvas.getContext('webgl2',{antialias:!mobile,alpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});}catch(e){}
+const soft= !gl, ctx=soft?canvas.getContext('2d',{alpha:true}):null;
+$('renderMode').textContent=soft?'互換描画':'3D';
+
+const add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,s)=>a.map(v=>v*s), sub=(a,b)=>a.map((v,i)=>v-b[i]), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norm=a=>mul(a,1/(Math.hypot(...a)||1)), mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+let seed=72;function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;}
+const header=`#version 300 es
+precision highp float;
+uniform vec3 uRight,uUp,uFront,uCenter;uniform vec2 uScale;uniform float uTime;
+vec4 project(vec3 p){vec3 q=p-uCenter;return vec4(dot(q,uRight)*uScale.x,dot(q,uUp)*uScale.y,-dot(q,uFront)*.18,1.);}
+`;
+function program(v,f){function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}let p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,v));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;}
+const skin=gl?program(header+`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;out vec3 N,C,P;void main(){N=n;C=c;P=p;gl_Position=project(p);}`,`#version 300 es
+precision highp float;in vec3 N,C,P;out vec4 outColor;uniform vec3 uFront;void main(){vec3 n=normalize(N);vec3 l=normalize(vec3(-.65,1.,.8));float d=max(dot(n,l),0.);float spec=pow(max(dot(n,normalize(l+uFront)),0.),34.);float rim=pow(1.-max(dot(n,uFront),0.),2.);outColor=vec4(C*(.54+.54*d)+vec3(.17)*spec+vec3(.035,.028,.02)*rim,1.);}`):null;
+const fur=gl?program(header+`layout(location=0)in vec2 corner;layout(location=1)in vec3 root;layout(location=2)in vec3 normal;layout(location=3)in vec3 dir;layout(location=4)in vec4 data;out vec3 N;out float T,H;void main(){float t=corner.x;float len=data.x;float phase=data.y;vec3 b=normalize(cross(dir,uFront)+vec3(.0001));float sway=sin(uTime*2.1+phase*8.+root.y*5.)*.022*min(1.,len*4.);vec3 p=root+dir*len*t+normal*len*.34*sin(t*3.14159)+vec3(sway*t*t,-len*.19*t*t,0.);p+=b*(corner.y*data.z*(1.-t*.88)+sin(t*8.+phase*12.)*len*.045*t);N=normalize(normal+dir*.25);T=t;H=data.w;gl_Position=project(p);}`,`#version 300 es
+precision highp float;in vec3 N;in float T,H;out vec4 outColor;uniform vec3 uFront;void main(){vec3 n=normalize(N);float d=max(dot(n,normalize(vec3(-.65,1.,.8))),0.);float rim=pow(1.-max(dot(n,uFront),0.),2.);vec3 base=mix(vec3(.36,.235,.135),vec3(.91,.80,.63),H);float shade=(.42+.58*d)*(.47+.53*smoothstep(0.,.62,T));vec3 col=base*shade+vec3(.10,.085,.058)*rim+vec3(.065)*T;outColor=vec4(col,1.);}`):null;
+let skinVerts=[], shapes=[];function ellipsoid(c,s,col,rotation=0,segments=32,rings=20){shapes.push({c,s,col,rotation});if(!gl)return;if(mobile){segments=Math.min(segments,24);rings=Math.min(rings,15);}const cs=Math.cos(rotation),sn=Math.sin(rotation);function rot(v){return [v[0]*cs-v[1]*sn,v[0]*sn+v[1]*cs,v[2]]}function vertex(t,p){let unit=[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)],pos=add(c,rot(unit.map((x,i)=>x*s[i]))),n=norm(rot(unit.map((x,i)=>x/s[i])));return [...pos,...n,...col]};for(let i=0;i<rings;i++)for(let j=0;j<segments;j++){let a=i*Math.PI/rings,b=(i+1)*Math.PI/rings,p=j*2*Math.PI/segments,q=(j+1)*2*Math.PI/segments;skinVerts.push(...vertex(a,p),...vertex(b,p),...vertex(b,q),...vertex(a,p),...vertex(b,q),...vertex(a,q));}}
+const wool=[.57,.40,.25],short=[.65,.50,.35],muzzle=[.66,.53,.40],nose=[.24,.17,.13],eye=[.063,.035,.022];
+ellipsoid([0,-1.43,-.32],[1.05,.65,.74],wool);ellipsoid([0,-.35,-.10],[.45,1.15,.43],wool);ellipsoid([0,.84,0],[.53,.63,.46],short);ellipsoid([0,.55,.32],[.38,.33,.36],muzzle);ellipsoid([0,.39,.40],[.29,.17,.26],[.55,.39,.26]);
+for(const side of [-1,1]){ellipsoid([side*.39,1.40,-.04],[.145,.23,.13],short,side*-.25);ellipsoid([side*.49,1.72,-.055],[.127,.43,.105],short,side*-.28);ellipsoid([side*.50,1.75,.018],[.075,.31,.048],[.35,.245,.195],side*-.28);ellipsoid([side*.385,1.00,.302],[.146,.152,.14],[.35,.255,.17],side*.13);ellipsoid([side*.396,1.006,.344],[.113,.113,.113],eye);ellipsoid([side*.396,1.006,.405],[.080,.086,.061],[.13,.076,.038]);ellipsoid([side*.392,1.01,.45],[.064,.076,.028],[.028,.018,.014]);ellipsoid([side*.406-.018,1.04,.473],[.025,.028,.012],[.95,.90,.79]);ellipsoid([side*.406+.023,.981,.463],[.010,.010,.009],[.64,.60,.51]);ellipsoid([side*.095,.638,.635],[.087,.047,.042],nose,side*-.35);ellipsoid([side*.087,.635,.667],[.044,.024,.017],[.075,.045,.035],side*-.35);}
+ellipsoid([0,.589,.653],[.034,.061,.019],[.28,.19,.135]);for(let i=0;i<19;i++){let x=(i-9)*.023,y=.471+.033*Math.abs(x)/.21;ellipsoid([x,y,.625-.12*Math.pow(x/.24,2)],[.021,.011,.013],[.31,.21,.15],0,8,6)}
+let skinVao=null;if(gl){skinVao=gl.createVertexArray();gl.bindVertexArray(skinVao);let sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(skinVerts),gl.STATIC_DRAW);for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12)}}
+const patches=[];function patchSurface(c,s,count,type){const phi=(1+Math.sqrt(5))/2;for(let i=0;i<count;i++){let y=1-2*(i+.5)/count, a=i*2*Math.PI/phi, r=Math.sqrt(1-y*y),u=[r*Math.cos(a),y,r*Math.sin(a)],root=add(c,u.map((v,j)=>v*s[j])),n=norm(u.map((v,j)=>v/s[j]));let zone=type,len,dir;
+if(type==='head'){let [x,Y,z]=root;if(Y<.79&&z>.11)continue;if(Y>.995&&z>.16&&Math.abs(x)<.40){zone='fringe';len=.38+rand()*.10;dir=norm(add(mul(n,.55),[x*.28,-.95,.43]));}else if(Y>1.15){zone='top';len=.25+rand()*.13;dir=norm(add(mul(n,.88),[x*.22,.30,.24]));}else if(Math.abs(x)>.29){zone=x<0?'left':'right';len=.22+rand()*.12;dir=norm(add(mul(n,.85),[x*.13,-.52,.06]));}else{zone='back';len=.20+rand()*.10;dir=norm(add(n,[0,-.5,0]));}}
+else if(type==='muzzle'){if(root[2]>.60&&root[1]>.43&&root[1]<.70)continue;zone='face';len=.025+rand()*.025;dir=norm(add(n,[0,-.8,0]));}
+else {zone='neck';len=.15+rand()*.13;dir=norm(add(mul(n,.86),[0,-.70,0]));}
+if(type==='head'&&root[1]>.84&&root[1]<1.105&&root[2]>.25&&Math.abs(root[0])>.27){zone='face';len=.023+rand()*.023;dir=norm(add(n,[0,-.5,0]));}
+patches.push({root,n,dir,zone,len,initial:len,phase:rand(),tone:.46+rand()*.43,children:[]});}}
+patchSurface([0,.84,0],[.535,.635,.465],2650,'head');patchSurface([0,.55,.32],[.383,.334,.364],850,'muzzle');patchSurface([0,-.35,-.10],[.455,1.15,.435],2200,'neck');patchSurface([0,-1.43,-.32],[1.06,.65,.75],1150,'body');
+for(const p of patches){const u=norm(cross(p.n,Math.abs(p.n[1])>.9?[1,0,0]:[0,1,0])),v=cross(p.n,u);let count=p.zone==='face'?(mobile?2:3):(mobile?4:6);for(let j=0;j<count;j++){let off=add(mul(u,(rand()-.5)*.034),mul(v,(rand()-.5)*.034)),d=norm(add(p.dir,add(mul(u,(rand()-.5)*.55),mul(v,(rand()-.5)*.55))));p.children.push({root:add(p.root,off),d,l:.72+rand()*.55,phase:rand(),w:(p.zone==='face'?.003:.0045)+rand()*.0038,tone:clamp(p.tone+(rand()-.5)*.32)});}}
+let furVao=null,fb=null,cv=[];if(gl){furVao=gl.createVertexArray();gl.bindVertexArray(furVao);const corners=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,corners);for(let i=0;i<(mobile?4:5);i++){let steps=mobile?4:5,a=i/steps,b=(i+1)/steps;cv.push(a,-1,a,1,b,1,a,-1,b,1,b,-1)}gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(cv),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);fb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,fb);for(let i=1;i<=4;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===4?4:3,gl.FLOAT,false,52,(i-1)*12);gl.vertexAttribDivisor(i,1)}}let instanceCount=0,dirty=true,particles=[];const strandData=new Float32Array((patches.reduce((sum,p)=>sum+p.children.length,0)+220)*13);
+function rebuild(){if(!gl){dirty=false;return;}let k=0;function strand(root,n,dir,l,phase,w,tone){strandData[k++]=root[0];strandData[k++]=root[1];strandData[k++]=root[2];strandData[k++]=n[0];strandData[k++]=n[1];strandData[k++]=n[2];strandData[k++]=dir[0];strandData[k++]=dir[1];strandData[k++]=dir[2];strandData[k++]=l;strandData[k++]=phase;strandData[k++]=w;strandData[k++]=tone}for(const p of patches)for(const c of p.children){let l=p.len*c.l;if(l<.009)continue;strand(c.root,p.n,c.d,l,c.phase,c.w,c.tone)}for(const p of particles)strand(p.root,p.n,p.dir,p.len,p.phase,p.w,p.tone);instanceCount=k/13;gl.bindBuffer(gl.ARRAY_BUFFER,fb);gl.bufferData(gl.ARRAY_BUFFER,strandData.subarray(0,k),gl.DYNAMIC_DRAW);dirty=false;}
+let focusHead=mobile,yaw=0,pitch=.02,zoom=1,cut=.035,viewMode=false,started=false,finished=false,muted=false,ac,noise,noiseGain,removed=0;let cam={};function camera(){let front=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],right=norm(cross([0,1,0],front)),up=cross(front,right);let aspect=canvas.width/Math.max(1,canvas.height),sy=(focusHead?Math.min(.86,1.08*aspect):Math.min(.43,.82*aspect))*zoom,sx=sy/aspect;cam={front,right,up,center:focusHead?[0,.93,0]:[0,.13,0],sx,sy};}
+function project(p){let q=sub(p,cam.center);return [(dot(q,cam.right)*cam.sx+1)*canvas.clientWidth/2,(1-dot(q,cam.up)*cam.sy)*canvas.clientHeight/2,dot(q,cam.front)]}
+function uniforms(p,t){for(const [name,v] of [['uRight',cam.right],['uUp',cam.up],['uFront',cam.front],['uCenter',cam.center]])gl.uniform3fv(gl.getUniformLocation(p,name),v);gl.uniform2f(gl.getUniformLocation(p,'uScale'),cam.sx,cam.sy);gl.uniform1f(gl.getUniformLocation(p,'uTime'),t);}
+function resize(){let d=soft?Math.min(1,480/Math.max(canvas.clientWidth,canvas.clientHeight)):Math.min(devicePixelRatio||1,mobile?1.15:1.7);let w=Math.round(canvas.clientWidth*d),h=Math.round(canvas.clientHeight*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;if(gl)gl.viewport(0,0,w,h)}camera()}
+
+let softKey='',basePixels=null,baseDepth=null,softTime=-1;
+const light=norm([-.65,1,.8]);
+function renderSoft(t){if(!ctx||!canvas.width||!canvas.height)return;const w=canvas.width,h=canvas.height, key=[w,h,yaw,pitch,zoom,focusHead].join('|');
+const toPix=p=>{let q=sub(p,cam.center);return [(dot(q,cam.right)*cam.sx+1)*w/2,(1-dot(q,cam.up)*cam.sy)*h/2,dot(q,cam.front)]};
+if(key!==softKey){softKey=key;basePixels=ctx.createImageData(w,h);baseDepth=new Float32Array(w*h);baseDepth.fill(-1e9);let data=basePixels.data;
+for(const sh of shapes){let cs=Math.cos(sh.rotation),sn=Math.sin(sh.rotation),inv=v=>[(v[0]*cs+v[1]*sn)/sh.s[0],(-v[0]*sn+v[1]*cs)/sh.s[1],v[2]/sh.s[2]],fw=inv(cam.front),rr=inv(cam.right),uu=inv(cam.up),A=dot(fw,fw),C=toPix(sh.c),r=Math.max(...sh.s)*w*cam.sx/2+2,rY=Math.max(...sh.s)*h*cam.sy/2+2;
+for(let y=Math.max(0,Math.floor(C[1]-rY));y<Math.min(h,Math.ceil(C[1]+rY));y++)for(let x=Math.max(0,Math.floor(C[0]-r));x<Math.min(w,Math.ceil(C[0]+r));x++){let dx=(x+.5-C[0])*2/w/cam.sx,dy=(C[1]-y-.5)*2/h/cam.sy,q=[rr[0]*dx+uu[0]*dy,rr[1]*dx+uu[1]*dy,rr[2]*dx+uu[2]*dy],B=dot(q,fw),disc=B*B-A*(dot(q,q)-1);if(disc<0)continue;let z=(-B+Math.sqrt(disc))/A,depth=C[2]+z,i=y*w+x;if(depth<=baseDepth[i])continue;baseDepth[i]=depth;let u=add(q,mul(fw,z)),n=norm([(u[0]/sh.s[0])*cs-(u[1]/sh.s[1])*sn,(u[0]/sh.s[0])*sn+(u[1]/sh.s[1])*cs,u[2]/sh.s[2]]),d=.54+.54*Math.max(0,dot(n,light)),spec=.13*Math.pow(Math.max(0,dot(n,norm(add(light,cam.front)))),30),j=i*4;for(let k=0;k<3;k++)data[j+k]=255*(sh.col[k]*d+spec);data[j+3]=255;}}
+}
+let image=ctx.createImageData(w,h);image.data.set(basePixels.data);let depth=new Float32Array(baseDepth),data=image.data;
+function strand(root,n,dir,len,phase,width,tone){if(len<.009)return;let normal=norm(add(n,mul(dir,.25))),d=.42+.58*Math.max(0,dot(normal,light)),rim=Math.pow(1-Math.max(0,dot(normal,cam.front)),2),rgb=mix([.36,.235,.135],[.91,.80,.63],tone);let prev=toPix(root);for(let j=1;j<=4;j++){let f=j/4,pt=toPix(add(add(root,mul(dir,len*f)),add(mul(n,len*.34*Math.sin(f*Math.PI)),[Math.sin(t*2.1+phase*8+root[1]*5)*.016*f*f,-len*.19*f*f,0]))),steps=Math.max(1,Math.ceil(Math.hypot(pt[0]-prev[0],pt[1]-prev[1]))),shade=d*(.47+.53*Math.min(1,f/.62));for(let k=0;k<=steps;k++){let u=k/steps,x=Math.round(prev[0]+(pt[0]-prev[0])*u),y=Math.round(prev[1]+(pt[1]-prev[1])*u),z=prev[2]+(pt[2]-prev[2])*u;if(x<0||x>=w||y<0||y>=h)continue;let i=y*w+x;if(z<depth[i]-.002)continue;depth[i]=z;let idx=i*4;for(let c=0;c<3;c++)data[idx+c]=255*(rgb[c]*shade+[.10,.085,.058][c]*rim+.065*f);data[idx+3]=255;}prev=pt;}}
+for(const p of patches){if(dot(p.n,cam.front)<-.65)continue;for(let j=0;j<p.children.length;j++){let c=p.children[j];strand(c.root,p.n,c.d,p.len*c.l,c.phase,c.w,c.tone);}}for(const p of particles)strand(p.root,p.n,p.dir,p.len,p.phase,p.w,p.tone);ctx.putImageData(image,0,0);
+}
+
+let last=0;function frame(ms){let t=ms/1000,dt=Math.min(.04,t-last||.016);last=t;resize();if(particles.length){for(const p of particles){p.vel[1]-=2.9*dt;p.root=add(p.root,mul(p.vel,dt));p.dir=norm(add(p.dir,mul(p.spin,dt)));p.life-=dt;}particles=particles.filter(p=>p.life>0&&p.root[1]>-2.1);dirty=true;}if(soft){if(dirty||softKey!==[canvas.width,canvas.height,yaw,pitch,zoom,focusHead].join("|")||t-softTime>.12){renderSoft(t);softTime=t;dirty=false;}requestAnimationFrame(frame);return;}if(dirty)rebuild();gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(skin);uniforms(skin,t);gl.bindVertexArray(skinVao);gl.drawArrays(gl.TRIANGLES,0,skinVerts.length/9);gl.useProgram(fur);uniforms(fur,t);gl.bindVertexArray(furVao);gl.drawArraysInstanced(gl.TRIANGLES,0,cv.length/2,instanceCount);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function audio(on){if(muted)on=false;if(on&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();let b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*.25+Math.sin(i/ac.sampleRate*2*Math.PI*135)*.2;noise=ac.createBufferSource();noise.buffer=b;noise.loop=true;let filter=ac.createBiquadFilter();filter.type='lowpass';filter.frequency.value=800;noiseGain=ac.createGain();noiseGain.gain.value=0;noise.connect(filter).connect(noiseGain).connect(ac.destination);noise.start();}catch{}}if(ac&&noiseGain){if(on)ac.resume().catch(()=>{});noiseGain.gain.setTargetAtTime(on?.12:0,ac.currentTime,.04)}}
+function shave(x,y){if(!started||finished||viewMode)return;let radius=brushRadius();let count=0;for(const p of patches){if(p.len<=cut+.004||dot(p.n,cam.front)<.10)continue;let a=project(p.root),b=project(add(p.root,mul(p.dir,p.len*.80)));let dx=b[0]-a[0],dy=b[1]-a[1],u=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1));let distance=Math.hypot(x-a[0]-dx*u,y-a[1]-dy*u);if(distance>radius)continue;let old=p.len;p.len=Math.min(old,cut+Math.max(0,distance/radius-.75)*.035);removed+=old-p.len;count++;if(particles.length<220&&rand()<.23){particles.push({root:add(p.root,mul(p.dir,p.len)),n:p.n,dir:p.dir,len:Math.min(.19,old-p.len),phase:rand(),w:.008,tone:p.tone,vel:[(rand()-.5)*.6,.15+rand()*.25,.25+rand()*.3],spin:[rand()-.5,rand()-.5,rand()-.5],life:1.2+rand()*.5})}}if(count){dirty=true;$('status').textContent='カット中 · 毛が落ちています';audio(true)}else audio(false)}
+function brushRadius(){return Math.max(11,Math.min(27,Math.min(canvas.clientWidth,canvas.clientHeight)*.037));}
+const touches=new Map();let gesture=null,previous=null,origin=null,moved=false;function local(e){let r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}function multi(){let [a,b]=[...touches.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}}function cursor(p,show){let e=$('cursor');e.style.display=show?'block':'none';e.style.left=p.x+'px';e.style.top=p.y+'px';let r=brushRadius();e.style.width=e.style.height=r*2+'px'}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();try{canvas.setPointerCapture(e.pointerId)}catch{}let p=local(e);touches.set(e.pointerId,p);if(touches.size===2){gesture=multi();audio(false);cursor(p,false);return}previous=p;origin=p;moved=false;if(viewMode||finished)return;cursor(p,true);if(e.pointerType==='mouse'){shave(p.x,p.y);moved=true;}});
+canvas.addEventListener('pointermove',e=>{let p=local(e);if(!touches.has(e.pointerId)){if(e.pointerType==='mouse'&&started&&!finished&&!viewMode)cursor(p,true);return}touches.set(e.pointerId,p);if(touches.size>=2){let g=multi();if(gesture){yaw+=(g.x-gesture.x)*.008;pitch=clamp(pitch+(g.y-gesture.y)*.006,-.60,.60);zoom=clamp(zoom*g.d/Math.max(gesture.d,1),.65,2.1);camera()}gesture=g;return}if(gesture)return;if(!moved&&!viewMode&&!finished&&origin&&Math.hypot(p.x-origin.x,p.y-origin.y)<5)return;if(previous){moved=true;if(viewMode||finished){yaw+=(p.x-previous.x)*.009;pitch=clamp(pitch+(p.y-previous.y)*.006,-.60,.60);camera()}else{cursor(p,true);let n=Math.max(1,Math.ceil(Math.hypot(p.x-previous.x,p.y-previous.y)/14));for(let i=1;i<=n;i++)shave(previous.x+(p.x-previous.x)*i/n,previous.y+(p.y-previous.y)*i/n)}}previous=p});
+function release(e){touches.delete(e.pointerId);audio(false);if(!touches.size){gesture=null;previous=null;origin=null;moved=false;cursor({x:0,y:0},false);if(!finished)$('status').textContent='お好みの髪型に仕上げよう'}}canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);window.addEventListener('blur',()=>{touches.clear();gesture=null;previous=null;origin=null;audio(false);cursor({x:0,y:0},false);});canvas.addEventListener('pointerleave',()=>{if(!touches.size)cursor({x:0,y:0},false)});canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.65,2.1);camera()},{passive:false});
+$('left').onclick=()=>{yaw-=Math.PI/5;camera()};$('right').onclick=()=>{yaw+=Math.PI/5;camera()};function updateFocus(){ $('focus').textContent=focusHead?'全体':'顔';camera(); }updateFocus();$('focus').onclick=()=>{focusHead=!focusHead;zoom=1;updateFocus();};$('plus').onclick=()=>{zoom=clamp(zoom*1.22,.65,2.1);camera();};$('minus').onclick=()=>{zoom=clamp(zoom/1.22,.65,2.1);camera();};$('front').onclick=()=>{yaw=0;pitch=.02;zoom=1;camera()};document.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>{cut=+b.dataset.cut;viewMode=false;document.querySelectorAll('.tools button').forEach(x=>x.classList.remove('active'));b.classList.add('active')});$('view').onclick=()=>{viewMode=!viewMode;document.querySelectorAll('.tools button').forEach(x=>x.classList.remove('active'));(viewMode?$('view'):document.querySelector(`[data-cut="${cut}"]`)||document.querySelector('[data-cut]')).classList.add('active');$('status').textContent=viewMode?'ドラッグで視点回転':'お好みの髪型に仕上げよう'};
+function average(zone){let a=patches.filter(p=>zone.includes(p.zone));return a.reduce((v,p)=>v+p.len,0)/(a.length||1)}function scoreStyle(){let top=average(['top']),fringe=average(['fringe']),l=average(['left']),r=average(['right']),s=(l+r)/2,back=average(['back']);let eyeCoverage=[];for(const side of [-1,1]){let cells=new Set();for(const p of patches){if(p.zone!=='fringe'&&p.zone!=='top')continue;for(const c of p.children){let len=p.len*c.l;for(let i=1;i<=7;i++){let t=i/7,pt=add(add(c.root,mul(c.d,len*t)),add(mul(p.n,len*.34*Math.sin(t*Math.PI)),[0,-len*.19*t*t,0]));let x=pt[0]-side*.396,y=pt[1]-1.006;if(Math.abs(x)<.093&&Math.abs(y)<.093&&pt[2]>.39){cells.add(Math.floor((x+.093)/.031)+6*Math.floor((y+.093)/.031))}}}}eyeCoverage.push(cells.size/36)}let coverage=(eyeCoverage[0]+eyeCoverage[1])/2;let eyePts=Math.round(20*clamp(coverage/.18)*clamp((1-coverage)/.54));let two=Math.round(30*clamp((top-s-.025)/.15)*clamp((.18-s)/.10)*clamp(top/.18));let target=.26,roundness=clamp(1-Math.max(0,Math.abs(top-fringe-.11)-.045)/.22)*clamp(1-Math.max(0,Math.abs(top-target)-.04)/.21)*clamp(1-Math.max(0,Math.abs(back-s)-.035)/.24);let mushroom=Math.round(30*roundness*clamp((top-s)/.07));let balance=Math.round(10*clamp(1-Math.abs(l-r)/.12)*clamp(removed/80));let neck=average(['neck']);let clean=Math.round(10*clamp((.24-neck)/.16));return {total:eyePts+two+mushroom+balance+clean,rows:[['目隠れヘア',eyePts,20],['ツーブロック',two,30],['マッシュ',mushroom,30],['左右のバランス',balance,10],['首・体の仕上がり',clean,10]],coverage,top,s,fringe,back};}
+function result(){finished=true;audio(false);yaw=0;pitch=.02;zoom=1;cursor({x:0,y:0},false);let s=scoreStyle();$('rank').textContent=s.total>=85?'国宝級イケメン':s.total>=65?'モテ系アルパカ':s.total>=45?'雰囲気イケメン':s.total>=25?'個性派アルパカ':'伸びしろアルパカ';$('score').innerHTML=s.total+'<span> / 100</span>';$('detail').innerHTML=s.rows.map(([name,n,max])=>`<div><span>${name}</span><strong>${n} / ${max}</strong></div>`).join('');$('result').hidden=false;$('status').textContent='イケメン度 '+s.total+' 点';camera();prepareResult(s.total);}
+function reset(){clearResult();for(const p of patches)p.len=p.initial;particles=[];removed=0;dirty=true;finished=false;viewMode=false;started=true;yaw=0;pitch=.02;zoom=1;$('result').hidden=true;$('start').hidden=true;$('status').textContent='お好みの髪型に仕上げよう';document.querySelector('[data-cut="0.035"]').click();}
+$('play').onclick=()=>{started=true;$('start').hidden=true;};$('finish').onclick=result;$('reset').onclick=reset;$('again').onclick=reset;$('inspect').onclick=()=>{$('result').hidden=true;viewMode=true;$('status').textContent='ドラッグで完成した髪型を確認'};$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'×♪':'♪';audio(false)};$('about').onclick=()=>{$('notice').hidden=false};$('closeNotice').onclick=()=>{$('notice').hidden=true};
+
+const gameUrl = 'https://game-center-o.pages.dev/ikemen-alpaca/';
+const rankingUrl = 'https://hfxeeliebgszguzuuvxu.supabase.co/rest/v1/alpaca_scores';
+const rankingHeaders = {apikey: "sb_publishable_WvLJOzY6gaQuaG4PlwYm_A_3oWfLtHK"};
+let finalScore = null;
+let resultFile = null;
+let resultVersion = 0;
+let registered = false;
+let rankingVersion = 0;
+
+function clearResult() {
+    resultVersion++;
+    finalScore = null;
+    resultFile = null;
+    registered = false;
+    $('shareResult').disabled = true;
+    $('saveImage').hidden = true;
+    $('shareMessage').textContent = '';
+}
+
+function prepareResult(score) {
+    clearResult();
+    finalScore = score;
+    const version = resultVersion;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (version !== resultVersion) return;
+        const image = document.createElement('canvas');
+        image.width = 900;
+        image.height = 1000;
+        const pen = image.getContext('2d');
+        const background = pen.createLinearGradient(0, 0, 0, 1000);
+        background.addColorStop(0, '#faf4e7');
+        background.addColorStop(1, '#d6c7af');
+        pen.fillStyle = background;
+        pen.fillRect(0, 0, 900, 1000);
+        const scale = Math.min(850 / canvas.width, 730 / canvas.height);
+        const w = canvas.width * scale;
+        const h = canvas.height * scale;
+        pen.drawImage(canvas, (900 - w) / 2, 92 + (730 - h) / 2, w, h);
+        pen.fillStyle = '#302b26';
+        pen.textAlign = 'center';
+        pen.font = 'bold 40px sans-serif';
+        pen.fillText('イケメンアルパカ', 450, 61);
+        pen.font = 'bold 46px sans-serif';
+        pen.fillText($('rank').textContent, 450, 866);
+        pen.font = 'bold 70px sans-serif';
+        pen.fillText(score + ' / 100', 450, 946);
+        image.toBlob(blob => {
+            if (version !== resultVersion || !blob) return;
+            resultFile = new File([blob], 'alpaca-result.png', {type:'image/png'});
+            $('shareResult').disabled = false;
+            $('saveImage').hidden = false;
+        }, 'image/png');
+    }));
+}
+
+function saveResultImage() {
+    if (!resultFile) return;
+    const url = URL.createObjectURL(resultFile);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = resultFile.name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+$('saveImage').onclick = saveResultImage;
+$('shareResult').onclick = async () => {
+    if (!resultFile || finalScore === null) return;
+    const message = 'イケメン度 ' + finalScore + '点！ ' + $('rank').textContent + '\n#イケメンアルパカ\n' + gameUrl;
+    const data = {files:[resultFile], text:message};
+    if (navigator.share && navigator.canShare && navigator.canShare(data)) {
+        try {
+            await navigator.share(data);
+            return;
+        } catch (error) {
+            if (error.name === 'AbortError') return;
+            $('shareMessage').textContent = '共有できませんでした。画像を保存してXに添付してください。';
+            return;
+        }
+    }
+    saveResultImage();
+    $('shareMessage').textContent = '保存した画像をXの投稿画面に添付してください。';
+    window.open('https://x.com/intent/tweet?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+};
+
+async function loadRanking(message = '') {
+    const version = ++rankingVersion;
+    const list = $('scoreList');
+    list.replaceChildren();
+    $('rankingMessage').textContent = '読み込み中…';
+    try {
+        const response = await fetch(rankingUrl + '?select=name,score&order=score.desc,created_at.asc,id.asc&limit=50', {headers:rankingHeaders, cache:'no-store'});
+        if (!response.ok) throw Error('ranking request failed');
+        const entries = await response.json();
+        if (version !== rankingVersion) return;
+        for (const entry of entries) {
+            const row = document.createElement('li');
+            const points = document.createElement('strong');
+            points.textContent = entry.score + '点';
+            row.append(points, document.createTextNode(entry.name));
+            list.append(row);
+        }
+        $('rankingMessage').textContent = message || (entries.length ? '上位50名' : 'まだ記録がありません');
+    } catch {
+        if (version === rankingVersion) $('rankingMessage').textContent = 'ランキングを取得できませんでした。更新してください。';
+    }
+}
+
+function openRanking(fromResult) {
+    $('leaderboard').hidden = false;
+    $('scoreEntry').hidden = !fromResult || finalScore === null || registered;
+    loadRanking();
+}
+
+$('startRanking').onclick = () => openRanking(false);
+$('resultRanking').onclick = () => openRanking(true);
+$('reloadRanking').onclick = () => loadRanking();
+$('closeRanking').onclick = () => {
+    rankingVersion++;
+    $('leaderboard').hidden = true;
+};
+
+$('scoreEntry').onsubmit = async event => {
+    event.preventDefault();
+    if (finalScore === null || registered) return;
+    const name = $('playerName').value.trim();
+    if (!name || Array.from(name).length > 20) {
+        $('rankingMessage').textContent = '名前は1〜20文字で入力してください。';
+        return;
+    }
+    const button = $('registerScore');
+    button.disabled = true;
+    try {
+        const response = await fetch(rankingUrl, {
+            method:'POST',
+            headers:{...rankingHeaders, 'Content-Type':'application/json', Prefer:'return=minimal'},
+            body:JSON.stringify({name, score:finalScore})
+        });
+        if (response.status === 409) {
+            $('rankingMessage').textContent = '同じ名前・得点は登録済みです。';
+            return;
+        }
+        if (!response.ok) throw Error('registration failed');
+        registered = true;
+        $('scoreEntry').hidden = true;
+        await loadRanking('登録しました。');
+    } catch {
+        $('rankingMessage').textContent = '登録できませんでした。もう一度お試しください。';
+    } finally {
+        button.disabled = false;
+    }
+};
+</script>
+</body>
+</html>
