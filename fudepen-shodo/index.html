@@ -252,7 +252,14 @@ $('registration').onsubmit=async e=>{
  $('submitScore').disabled=true;$('notice').textContent='登録中…';
  try{
   const response=await fetch(scoresApi,{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id:entry.id,name,score:entry.score})});
-  if(!response.ok&&response.status!==409)throw Error('save');
+  if(response.status===409){
+   const error=await response.json().catch(()=>null);
+   if(error?.code==='23505'){
+    if(resultEntry===entry){$('notice').textContent='同じ名前・得点の記録は登録済みです。';}
+    return;
+   }
+  }
+  if(!response.ok)throw Error('save');
   rememberName(name);
   if(resultEntry===entry)$('notice').textContent='登録しました。';
  }catch{if(resultEntry===entry){$('notice').textContent='登録できませんでした。';$('submitScore').disabled=false;}}
