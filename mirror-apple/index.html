@@ -18,11 +18,398 @@ header{padding:10px 16px}#hud{padding:10px 16px max(10px,env(safe-area-inset-bot
 dialog{width:min(92vw,420px);max-height:80dvh;overflow:auto;touch-action:pan-y;background:#292d26;color:#f5f1e7;border:1px solid #777;border-radius:8px;padding:20px}
 dialog::backdrop{background:#000a}dialog h2{margin-top:0;font-size:20px}dialog p{font-size:14px;line-height:1.7}
 #scores{padding-left:30px}#scores li{padding:6px 0;overflow-wrap:anywhere}#scores strong{float:right;margin-left:8px}
+
+html,body{touch-action:auto}
+#titleScreen .panel,#result .panel{border-radius:6px;box-shadow:none}
+#result{backdrop-filter:none}
+#titleScreen h2{letter-spacing:0;font-size:clamp(25px,6vw,36px)}
+button{border-radius:5px}
+.language{display:block;margin-top:12px}
+.language select{width:100%;max-width:180px;color:inherit;background:#292d26;border:1px solid #777;border-radius:4px;padding:8px;font:inherit;font-size:13px;touch-action:manipulation}
+#stats{gap:12px}
+.meterlabel{gap:5px;align-items:flex-end}
+#controls button{min-height:40px}
 </style></head><body><main id="app"><header><div><h1>鏡面リンゴ</h1></div><div><small>残り時間</small><div id="time">45.0</div></div></header><div id="stage"><canvas id="gl"></canvas><div id="hint">リンゴをなぞって磨く · 背景をスライドして回転</div><div id="brush"></div><div id="error">WebGL 2 が利用できません。<br>Chrome / Safari などで開いてください。</div></div><section id="hud"><div id="stats"><div id="scorebox"><small>得点</small><div id="score">0</div><small id="damageScore" style="color:#e9ab91;display:none"></small></div><div class="meter"><div class="meterlabel"><span>鏡面度</span><span id="gloss">0%</span></div><div class="track"><div id="glossbar" class="fill"></div></div></div><div class="meter"><div class="meterlabel"><span>磨いた面積</span><span id="area">0%</span></div><div class="track"><div id="areabar" class="fill"></div></div></div></div><div id="controls"><button id="finish" class="on">採点</button><button id="reset" aria-label="リセット">↻</button></div></section><div id="result"><div class="panel"><h2>仕上がり</h2><strong id="finalscore">0</strong><small> / 10,000</small><p id="details"></p><form id="registration"><input id="nickname" maxlength="20" required placeholder="名前" autocomplete="nickname"><button type="submit">登録</button></form><p id="rankStatus" role="status"></p><button id="share">Xにポスト</button><button id="saveImage">結果画像を保存</button><button id="resultRank">ランキング</button><button id="review">リンゴを見る</button><button id="retry" class="on">もう一度</button></div></div>
-<div id="titleScreen"><div class="panel"><h2>鏡面リンゴ</h2><p>45秒でリンゴを磨こう。<br>背景をなぞると回転。磨きすぎると皮が破れます。</p><button id="play" class="on">スタート</button><button id="titleRank">ランキング</button><button id="policy" class="policy">配信・動画投稿について</button></div></div>
+<div id="titleScreen"><div class="panel"><h2>鏡面リンゴ</h2><p>45秒でリンゴを磨こう。<br>背景をなぞると回転。磨きすぎると皮が破れます。</p><button id="play" class="on">スタート</button><button id="titleRank">ランキング</button><button id="policy" class="policy">配信・動画投稿について</button><label class="language"><select id="language" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="ko">한국어</option><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option><option value="es">Español</option><option value="pt">Português</option></select></label></div></div>
 <dialog id="ranking"><h2>世界ランキング</h2><p id="boardStatus" role="status"></p><ol id="scores"></ol><button data-close="ranking">閉じる</button></dialog>
 <dialog id="streamPolicy"><h2>配信・動画投稿について</h2><p>実況配信やプレイ動画の投稿は、収益化の有無を問わず自由です。連絡や許可はいりません。</p><p>ゲーム本体をコピーして別のサイトで公開したり、再配布・販売したりするのはご遠慮ください。</p><p>気軽に遊んで、配信してもらえたらうれしいです。</p><button data-close="streamPolicy">閉じる</button></dialog>
 </main>
+<script>
+const locale = (() => {
+    const keys = ["title","time","score","gloss","area","finish","reset","result","name","register","share","save","rank","review","retry","intro","play","policy","world","close","policy1","policy2","policy3","error","hint","caution","inspect","damage","uniform","skin","loading","top","empty","rankError","sending","duplicate","saved","saveError","points","post","attachment"];
+    const messages = {
+ "ja": [
+  "鏡面リンゴ",
+  "残り時間",
+  "得点",
+  "鏡面度",
+  "磨いた面積",
+  "採点",
+  "リセット",
+  "仕上がり",
+  "名前",
+  "登録",
+  "Xにポスト",
+  "結果画像を保存",
+  "ランキング",
+  "リンゴを見る",
+  "もう一度",
+  "45秒でリンゴを磨こう。背景をなぞると回転。磨きすぎると皮が破れます。",
+  "スタート",
+  "配信・動画投稿について",
+  "世界ランキング",
+  "閉じる",
+  "実況配信やプレイ動画の投稿は、収益化の有無を問わず自由です。連絡や許可はいりません。",
+  "ゲーム本体をコピーして別のサイトで公開したり、再配布・販売したりするのはご遠慮ください。",
+  "気軽に遊んで、配信してもらえたらうれしいです。",
+  "WebGL 2 が利用できません。対応ブラウザで開いてください。",
+  "リンゴをなぞって磨く · 背景をなぞって回転",
+  "背景をなぞって回転 · 磨きすぎに注意",
+  "回転して仕上がりを確認できます",
+  "破れ",
+  "均一性",
+  "皮の破れ",
+  "読み込み中…",
+  "上位50件",
+  "まだ記録がありません。",
+  "ランキングを取得できませんでした。",
+  "登録中…",
+  "同じ名前・得点は登録済みです。",
+  "登録しました。",
+  "登録できませんでした。もう一度お試しください。",
+  "{n}点",
+  "鏡面リンゴで {n} 点！ #鏡面リンゴ",
+  "画像は「結果画像を保存」から添付できます。"
+ ],
+ "en": [
+  "Mirror Apple",
+  "Time left",
+  "Score",
+  "Shine",
+  "Polished area",
+  "Finish",
+  "Reset",
+  "Result",
+  "Name",
+  "Submit",
+  "Post to X",
+  "Save result image",
+  "Ranking",
+  "View apple",
+  "Play again",
+  "Polish the apple in 45 seconds. Swipe the background to rotate it. Rubbing too much tears the skin.",
+  "Start",
+  "Streaming & videos",
+  "World ranking",
+  "Close",
+  "Feel free to stream or post gameplay videos, monetized or not. No permission or notice is required.",
+  "Please do not copy the game to another site, redistribute it, or sell it.",
+  "Have fun playing and sharing!",
+  "WebGL 2 is unavailable. Please use a supported browser.",
+  "Rub the apple · Swipe the background to rotate",
+  "Swipe the background to rotate · Don't overpolish",
+  "Rotate the apple to see the result",
+  "Damage",
+  "Evenness",
+  "Skin damage",
+  "Loading…",
+  "Top 50",
+  "No scores yet.",
+  "Could not load rankings.",
+  "Submitting…",
+  "This name and score are already registered.",
+  "Score submitted.",
+  "Could not submit. Please try again.",
+  "{n} pts",
+  "I scored {n} in Mirror Apple! #MirrorApple",
+  "Use Save result image to attach the image."
+ ],
+ "ko": [
+  "거울 사과",
+  "남은 시간",
+  "점수",
+  "광택",
+  "닦은 면적",
+  "채점",
+  "초기화",
+  "결과",
+  "이름",
+  "등록",
+  "X에 게시",
+  "결과 이미지 저장",
+  "순위",
+  "사과 보기",
+  "다시 하기",
+  "45초 동안 사과를 닦으세요. 배경을 밀면 회전합니다. 너무 많이 닦으면 껍질이 찢어집니다.",
+  "시작",
+  "방송 및 영상 게시",
+  "세계 순위",
+  "닫기",
+  "수익 창출 여부와 관계없이 게임 방송과 플레이 영상 게시가 자유롭습니다. 연락이나 허가는 필요 없습니다.",
+  "게임을 복사해 다른 사이트에 게시하거나 재배포 및 판매하지 말아 주세요.",
+  "즐겁게 플레이하고 공유해 주세요!",
+  "WebGL 2를 사용할 수 없습니다. 지원되는 브라우저로 열어 주세요.",
+  "사과를 문질러 닦기 · 배경을 밀어 회전",
+  "배경을 밀어 회전 · 너무 많이 닦지 마세요",
+  "사과를 돌려 결과를 확인하세요",
+  "손상",
+  "균일도",
+  "껍질 손상",
+  "불러오는 중…",
+  "상위 50명",
+  "아직 기록이 없습니다.",
+  "순위를 불러오지 못했습니다.",
+  "등록 중…",
+  "같은 이름과 점수가 이미 등록되었습니다.",
+  "등록되었습니다.",
+  "등록하지 못했습니다. 다시 시도해 주세요.",
+  "{n}점",
+  "거울 사과에서 {n}점! #거울사과",
+  "결과 이미지를 저장하여 첨부할 수 있습니다."
+ ],
+ "zh-Hans": [
+  "镜面苹果",
+  "剩余时间",
+  "得分",
+  "光泽度",
+  "抛光面积",
+  "结算",
+  "重置",
+  "结果",
+  "名字",
+  "提交",
+  "发布到 X",
+  "保存结果图片",
+  "排行榜",
+  "查看苹果",
+  "再玩一次",
+  "在45秒内擦亮苹果。滑动背景可旋转苹果。过度擦拭会磨破果皮。",
+  "开始",
+  "直播与视频发布",
+  "全球排行榜",
+  "关闭",
+  "无论是否盈利，均可自由直播或发布游戏视频，无需联系或取得许可。",
+  "请勿复制游戏并发布到其他网站，也请勿转载游戏本体或出售。",
+  "欢迎游玩并分享！",
+  "无法使用 WebGL 2。请使用支持的浏览器。",
+  "擦拭苹果 · 滑动背景旋转",
+  "滑动背景旋转 · 避免过度擦拭",
+  "旋转苹果查看效果",
+  "损伤",
+  "均匀度",
+  "果皮损伤",
+  "加载中…",
+  "前50名",
+  "暂无记录。",
+  "无法加载排行榜。",
+  "提交中…",
+  "相同名字与分数已登记。",
+  "提交成功。",
+  "提交失败，请重试。",
+  "{n}分",
+  "我在镜面苹果中获得了 {n} 分！ #镜面苹果",
+  "可保存结果图片后添加到帖子。"
+ ],
+ "zh-Hant": [
+  "鏡面蘋果",
+  "剩餘時間",
+  "得分",
+  "光澤度",
+  "拋光面積",
+  "結算",
+  "重設",
+  "結果",
+  "名字",
+  "提交",
+  "發佈至 X",
+  "儲存結果圖片",
+  "排行榜",
+  "查看蘋果",
+  "再玩一次",
+  "在45秒內擦亮蘋果。滑動背景可旋轉蘋果。過度擦拭會磨破果皮。",
+  "開始",
+  "直播與影片發佈",
+  "全球排行榜",
+  "關閉",
+  "無論是否營利，皆可自由直播或發佈遊戲影片，無需聯絡或取得許可。",
+  "請勿複製遊戲並發佈至其他網站，也請勿重新散佈或販售遊戲本體。",
+  "歡迎遊玩並分享！",
+  "無法使用 WebGL 2。請使用支援的瀏覽器。",
+  "擦拭蘋果 · 滑動背景旋轉",
+  "滑動背景旋轉 · 避免過度擦拭",
+  "旋轉蘋果查看效果",
+  "損傷",
+  "均勻度",
+  "果皮損傷",
+  "載入中…",
+  "前50名",
+  "尚無紀錄。",
+  "無法載入排行榜。",
+  "提交中…",
+  "相同名字與分數已登記。",
+  "提交成功。",
+  "提交失敗，請重試。",
+  "{n}分",
+  "我在鏡面蘋果中獲得了 {n} 分！ #鏡面蘋果",
+  "可儲存結果圖片後附加至貼文。"
+ ],
+ "es": [
+  "Manzana espejo",
+  "Tiempo restante",
+  "Puntos",
+  "Brillo",
+  "Área pulida",
+  "Terminar",
+  "Reiniciar",
+  "Resultado",
+  "Nombre",
+  "Registrar",
+  "Publicar en X",
+  "Guardar imagen",
+  "Clasificación",
+  "Ver manzana",
+  "Jugar de nuevo",
+  "Pule la manzana en 45 segundos. Desliza el fondo para girarla. Si frotas demasiado, romperás la piel.",
+  "Empezar",
+  "Directos y vídeos",
+  "Clasificación mundial",
+  "Cerrar",
+  "Puedes emitir en directo y publicar vídeos del juego, con o sin monetización. No necesitas avisar ni pedir permiso.",
+  "No copies el juego en otros sitios ni lo redistribuyas o vendas.",
+  "¡Disfruta jugando y compartiendo!",
+  "WebGL 2 no está disponible. Usa un navegador compatible.",
+  "Frota la manzana · Desliza el fondo para girar",
+  "Desliza el fondo para girar · No frotes demasiado",
+  "Gira la manzana para ver el resultado",
+  "Daño",
+  "Uniformidad",
+  "Daño de la piel",
+  "Cargando…",
+  "Primeros 50",
+  "Aún no hay registros.",
+  "No se pudo cargar la clasificación.",
+  "Registrando…",
+  "Este nombre y puntuación ya están registrados.",
+  "Puntuación registrada.",
+  "No se pudo registrar. Inténtalo de nuevo.",
+  "{n} pts",
+  "¡He conseguido {n} puntos en Manzana espejo! #MirrorApple",
+  "Guarda la imagen del resultado para adjuntarla."
+ ],
+ "pt": [
+  "Maçã espelhada",
+  "Tempo restante",
+  "Pontos",
+  "Brilho",
+  "Área polida",
+  "Finalizar",
+  "Reiniciar",
+  "Resultado",
+  "Nome",
+  "Registrar",
+  "Publicar no X",
+  "Salvar imagem",
+  "Ranking",
+  "Ver maçã",
+  "Jogar novamente",
+  "Lustre a maçã em 45 segundos. Deslize o fundo para girá-la. Esfregar demais rasga a casca.",
+  "Começar",
+  "Lives e vídeos",
+  "Ranking mundial",
+  "Fechar",
+  "Você pode transmitir e publicar vídeos do jogo, com ou sem monetização. Não é necessário avisar ou pedir autorização.",
+  "Não copie o jogo para outros sites, nem o redistribua ou venda.",
+  "Divirta-se jogando e compartilhando!",
+  "WebGL 2 indisponível. Use um navegador compatível.",
+  "Esfregue a maçã · Deslize o fundo para girar",
+  "Deslize o fundo para girar · Não esfregue demais",
+  "Gire a maçã para ver o resultado",
+  "Dano",
+  "Uniformidade",
+  "Dano na casca",
+  "Carregando…",
+  "50 melhores",
+  "Nenhum recorde ainda.",
+  "Não foi possível carregar o ranking.",
+  "Registrando…",
+  "Esse nome e pontuação já estão registrados.",
+  "Pontuação registrada.",
+  "Não foi possível registrar. Tente novamente.",
+  "{n} pts",
+  "Fiz {n} pontos em Maçã espelhada! #MirrorApple",
+  "Salve a imagem do resultado para anexá-la."
+ ]
+};
+    const selectors = {
+ "header h1": "title",
+ "header small": "time",
+ "#scorebox > small:first-child": "score",
+ ".meter:nth-child(2) .meterlabel span:first-child": "gloss",
+ ".meter:nth-child(3) .meterlabel span:first-child": "area",
+ "#finish": "finish",
+ "#result h2": "result",
+ "#registration button": "register",
+ "#share": "share",
+ "#saveImage": "save",
+ "#resultRank": "rank",
+ "#review": "review",
+ "#retry": "retry",
+ "#titleScreen h2": "title",
+ "#titleScreen p": "intro",
+ "#play": "play",
+ "#titleRank": "rank",
+ "#policy": "policy",
+ "#ranking h2": "world",
+ "#ranking [data-close]": "close",
+ "#streamPolicy h2": "policy",
+ "#streamPolicy p:nth-of-type(1)": "policy1",
+ "#streamPolicy p:nth-of-type(2)": "policy2",
+ "#streamPolicy p:nth-of-type(3)": "policy3",
+ "#streamPolicy [data-close]": "close",
+ "#error": "error",
+ "#hint": "hint"
+};
+
+    function resolve(value) {
+        const tag = String(value || '').toLowerCase();
+        if (tag.startsWith('zh')) {
+            return /hant|tw|hk|mo/.test(tag) ? 'zh-Hant' : 'zh-Hans';
+        }
+        const code = tag.split('-')[0];
+        return Object.hasOwn(messages, code) ? code : 'en';
+    }
+
+    let language = resolve(navigator.language);
+    try {
+        const saved = localStorage.getItem('mirror-apple-language');
+        if (saved) language = resolve(saved);
+    } catch (_) {}
+
+    function t(key, number) {
+        const value = messages[language][keys.indexOf(key)];
+        if (typeof number === 'undefined') return value;
+        return value.replace('{n}', new Intl.NumberFormat(language).format(number));
+    }
+
+    function apply() {
+        document.documentElement.lang = language;
+        document.title = t('title');
+        for (const [selector, key] of Object.entries(selectors)) {
+            document.querySelector(selector).textContent = t(key);
+        }
+        document.getElementById('nickname').placeholder = t('name');
+        document.getElementById('reset').setAttribute('aria-label', t('reset'));
+        document.getElementById('language').value = language;
+    }
+    apply();
+    document.getElementById('language').addEventListener('change', event => {
+        language = resolve(event.target.value);
+        try { localStorage.setItem('mirror-apple-language', language); } catch (_) {}
+        apply();
+    });
+    return { t, number: value => new Intl.NumberFormat(language).format(value) };
+})();
+</script>
 <script>
 (()=>{
     'use strict';
@@ -290,9 +677,9 @@ float nl=max(dot(normal,L),0.),nl2=max(dot(normal,L2),0.);float nv=max(dot(norma
         penalty=damaged?Math.max(1,Math.round(20000*harm)):0;
         uniform=Math.max(0,mean-(Math.sqrt(Math.max(0,sq/totalWeight-mean*mean))*.65));
         score=Math.max(0,Math.round(5000*mean+3000*coverage+2000*uniform-penalty));
-        $('score').textContent=score.toLocaleString('ja-JP');
+        $('score').textContent=locale.number(score);
         $('damageScore').style.display=penalty?'block':'none';
-        $('damageScore').textContent='破れ −'+penalty+'点';
+        $('damageScore').textContent=locale.t('damage') + ' −' + locale.t('points', penalty);
         $('gloss').textContent=Math.round(mean*100)+'%';
         $('area').textContent=Math.round(coverage*100)+'%';
         $('glossbar').style.width=mean*100+'%';
@@ -304,10 +691,10 @@ float nl=max(dot(normal,L),0.),nl2=max(dot(normal,L2),0.);float nv=max(dot(norma
             return;
         }ended=true;
         stats();
-        $('finalscore').textContent=score.toLocaleString('ja-JP');
-        $('details').innerHTML=`鏡面度 ${Math.round(mean*100)}%　磨いた面積 ${Math.round(coverage*100)}%<br>均一性 ${Math.round(uniform*100)}%　皮の破れ −${penalty} 点`;
+        $('finalscore').textContent=locale.number(score);
+        $('details').innerHTML=`${locale.t('gloss')} ${Math.round(mean*100)}% · ${locale.t('area')} ${Math.round(coverage*100)}%<br>${locale.t('uniform')} ${Math.round(uniform*100)}% · ${locale.t('skin')} −${locale.t('points', penalty)}`;
         $('result').classList.add('show');
-        $('hint').textContent='回転して仕上がりを確認できます';
+        $('hint').textContent=locale.t('inspect');
         document.dispatchEvent(new CustomEvent('apple-finished',{
             detail:{
                 score,mean,coverage,uniform,penalty
@@ -328,7 +715,7 @@ float nl=max(dot(normal,L),0.),nl2=max(dot(normal,L2),0.);float nv=max(dot(norma
         stats();
         $('time').textContent='45.0';
         $('result').classList.remove('show');
-        $('hint').textContent='リンゴをなぞって磨く · 背景をスライドして回転';
+        $('hint').textContent=locale.t('hint');
     }
     $('finish').onclick=finish;
     $('reset').onclick=reset;
@@ -383,7 +770,7 @@ float nl=max(dot(normal,L),0.),nl2=max(dot(normal,L2),0.);float nv=max(dot(norma
             if(uv){
                 if(!start){
                     start=performance.now();
-                    $('hint').textContent='背景をスライドして回転 · 同じ場所の磨きすぎに注意';
+                    $('hint').textContent=locale.t('caution');
                 }stamp(uv,Math.min(28,dist/steps*2.8));
                 any=true;
             }
@@ -460,13 +847,13 @@ float nl=max(dot(normal,L),0.),nl2=max(dot(normal,L2),0.);float nv=max(dot(norma
         const list = get('scores');
         const note = get('boardStatus');
         list.replaceChildren();
-        note.textContent = '読み込み中…';
+        note.textContent = locale.t('loading');
         if (!dialog.open) dialog.showModal();
         try {
             const response = await fetch(endpoint + '?select=name,score&order=score.desc,created_at.asc&limit=50', { headers, cache: 'no-store' });
             if (!response.ok) throw Error(response.status);
             const entries = await response.json();
-            note.textContent = entries.length ? '上位50件' : 'まだ記録がありません。';
+            note.textContent = entries.length ? locale.t('top') : locale.t('empty');
             let previous, place;
             entries.forEach((entry, index) => {
                 if (entry.score !== previous) place = index + 1;
@@ -475,12 +862,12 @@ float nl=max(dot(normal,L),0.),nl2=max(dot(normal,L2),0.);float nv=max(dot(norma
                 li.value = place;
                 li.textContent = entry.name;
                 const score = document.createElement('strong');
-                score.textContent = Number(entry.score).toLocaleString() + ' 点';
+                score.textContent = locale.t('points', Number(entry.score));
                 li.append(score);
                 list.append(li);
             });
         } catch (_) {
-            note.textContent = 'ランキングを取得できませんでした。';
+            note.textContent = locale.t('rankError');
         }
     }
     get('titleRank').onclick = showRanking;
@@ -492,7 +879,7 @@ float nl=max(dot(normal,L),0.),nl2=max(dot(normal,L2),0.);float nv=max(dot(norma
         if (!result || !nickname) return;
         const currentRound = round;
         submit.disabled = true;
-        status.textContent = '登録中…';
+        status.textContent = locale.t('sending');
         try {
             const response = await fetch(endpoint, {
                 method: 'POST',
@@ -501,11 +888,11 @@ float nl=max(dot(normal,L),0.),nl2=max(dot(normal,L2),0.);float nv=max(dot(norma
             });
             if (!response.ok && response.status !== 409) throw Error(response.status);
             try { localStorage.setItem('mirror-apple-name', nickname); } catch (_) {}
-            if (round === currentRound) status.textContent = response.status === 409 ? '同じ名前・得点は登録済みです。' : '登録しました。';
+            if (round === currentRound) status.textContent = response.status === 409 ? locale.t('duplicate') : locale.t('saved');
         } catch (_) {
             if (round === currentRound) {
                 submit.disabled = false;
-                status.textContent = '登録できませんでした。もう一度お試しください。';
+                status.textContent = locale.t('saveError');
             }
         }
     };
@@ -528,15 +915,15 @@ float nl=max(dot(normal,L),0.),nl2=max(dot(normal,L2),0.);float nv=max(dot(norma
         ctx.fillStyle = '#fff8e9';
         ctx.textAlign = 'center';
         ctx.font = 'bold 56px sans-serif';
-        ctx.fillText('鏡面リンゴ', 540, 82);
+        ctx.fillText(locale.t('title'), 540, 82, 980);
         ctx.font = 'bold 78px sans-serif';
-        ctx.fillText(result.score.toLocaleString() + ' 点', 540, 970);
+        ctx.fillText(locale.t('points', result.score), 540, 970, 980);
         ctx.font = '28px sans-serif';
-        ctx.fillText('鏡面度 ' + Math.round(result.mean * 100) + '%', 540, 1025);
+        ctx.fillText(locale.t('gloss') + ' ' + Math.round(result.mean * 100) + '%', 540, 1025);
         return image;
     }
     function postText() {
-        return '鏡面リンゴで ' + result.score.toLocaleString() + ' 点！ #鏡面リンゴ';
+        return locale.t('post', result.score);
     }
     get('saveImage').onclick = () => {
         if (!result) return;
@@ -560,7 +947,7 @@ float nl=max(dot(normal,L),0.),nl2=max(dot(normal,L2),0.);float nv=max(dot(norma
             }
         } else {
             window.open(intent, '_blank', 'noopener,noreferrer');
-            status.textContent = '画像は「結果画像を保存」から添付できます。';
+            status.textContent = locale.t('attachment');
         }
     };
 })();
