@@ -42,9 +42,9 @@ function resetSurface(){for(let j=0;j<TEX;j++)for(let i=0;i<TEX;i++){let x=X0+i*
 function flushSnow(){if(!textureDirty)return;gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,TEX,TEX,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,surface);textureDirty=false;dirty.clear();}
 function mark(j){}
 // Smooth signed distance to the swept blade, independent of the scoring grid.
-function cutSurface(ax,az,bx,bz,fx,fz,rx,rz){let mx=(ax+bx)*.5,mz=(az+bz)*.5,halfLength=Math.hypot(bx-ax,bz-az)*.5+.19,r=.055;let pad=1.0;
+function cutSurface(ax,az,bx,bz,fx,fz,rx,rz){let vx=bx-ax,vz=bz-az,ss=Math.max(1e-10,vx*vx+vz*vz),r=.055;let pad=1.0;
  let i0=Math.max(0,Math.floor((Math.min(ax,bx)-pad-X0)/TS)),i1=Math.min(TEX-1,Math.ceil((Math.max(ax,bx)+pad-X0)/TS)),j0=Math.max(0,Math.floor((Math.min(az,bz)-pad-Z0)/TS)),j1=Math.min(TEX-1,Math.ceil((Math.max(az,bz)+pad-Z0)/TS));
- for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){let x=X0+i*TS,z=Z0+j*TS,dx=x-mx,dz=z-mz,k=i+j*TEX;let u=Math.abs(dx*rx+dz*rz)-(.53-r),v=Math.abs(dx*fx+dz*fz)-(halfLength-r);let d=Math.hypot(Math.max(0,u),Math.max(0,v))+Math.min(Math.max(u,v),0)-r;
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){let x=X0+i*TS,z=Z0+j*TS,k=i+j*TEX;let dx=x-ax,dz=z-az,t=Math.max(0,Math.min(1,(dx*vx+dz*vz)/ss));dx-=t*vx;dz-=t*vz;let u=Math.abs(dx*rx+dz*rz)-(.53-r),v=Math.abs(dx*fx+dz*fz)-(.19-r);let d=Math.hypot(Math.max(0,u),Math.max(0,v))+Math.min(Math.max(u,v),0)-r;
  // Broad rounded foot, no vertical faces, no jagged cell boundary. A small low-frequency variation keeps the snow organic.
  d+=.012*Math.sin(x*15.1+z*11.2)*Math.sin(z*13.9-x*8.3);let f=smooth01((d+.025)/.22);if(f>=distanceMask[k])continue;distanceMask[k]=f;surface[k]=Math.min(255,Math.round(baseSurface[k]*f/.60*255));textureDirty=true;}
 }
@@ -52,11 +52,20 @@ function cutSurface(ax,az,bx,bz,fx,fz,rx,rz){let mx=(ax+bx)*.5,mz=(az+bz)*.5,hal
 const RES=193;for(let j=0;j<RES-1;j++)for(let i=0;i<RES-1;i++){let x=X0+i*9/(RES-1),z=Z0+j*9/(RES-1),step=9/(RES-1),a=[x,0,z],b=[x,0,z+step],c=[x+step,0,z+step],d=[x+step,0,z];tri(a,b,c,snow,6);tri(a,c,d,snow,6);}patches.push(mesh());resetSurface();
 initSnow();flushSnow();
 // Sweep the actual leading blade along the direction of travel, including horizontal and diagonal tracks.
+// Keep the cutting edge inside the playable yard, even when pushing against a fence.
+function bladePosition(px,pz,angle){
+ let fx=Math.sin(angle),fz=-Math.cos(angle);
+ return [Math.max(X0,Math.min(X0+9,px+fx*.42)),Math.max(Z0,Math.min(Z0+9,pz+fz*.42))];
+}
+function limitScoop(px,pz,angle){
+ const [bx,bz]=bladePosition(px,pz,angle);
+ return [bx-Math.sin(angle)*.42,bz+Math.cos(angle)*.42];
+}
 function cutSnow(oldX,oldZ,newX,newZ,angle){
  let fx=Math.sin(angle),fz=-Math.cos(angle),rx=Math.cos(angle),rz=Math.sin(angle);
  let length=Math.hypot(newX-oldX,newZ-oldZ);
  // Segment between old and new cutting edges. Handles boundary-clipped travel as well.
- let ax=oldX+fx*.42,az=oldZ+fz*.42,bx=newX+fx*.42,bz=newZ+fz*.42;
+ let [ax,az]=bladePosition(oldX,oldZ,angle),[bx,bz]=bladePosition(newX,newZ,angle);
  cutSurface(ax,az,bx,bz,fx,fz,rx,rz);
  let vx=bx-ax,vz=bz-az,ss=Math.max(1e-10,vx*vx+vz*vz),removed=0;
  let imin=Math.max(0,Math.floor((Math.min(ax,bx)-.8-X0)/DX)),imax=Math.min(NX-1,Math.ceil((Math.max(ax,bx)+.8-X0)/DX));
@@ -206,12 +215,13 @@ if(gameReady&&!finished){
   heading=Math.atan2(dx,-dz);
   let oldX=x,oldZ=z;
   const speed=9;
-  x=clamp(x+dx*dt*speed,-4.93,4.93);z=clamp(z+dz*dt*speed,-4.93,4.93);
-  if(Math.hypot(x-oldX,z-oldZ)>.00001){
-   walkCycle+=Math.hypot(x-oldX,z-oldZ)*8;
-   let v=cutSnow(oldX,oldZ,x,z,heading);removed+=v;load=Math.min(CAP,load+v*2.4);if(v>.001){spray(v);snowCutting=true}
-  }
-  walking=amount;
+  [x,z]=limitScoop(x+dx*dt*speed,z+dz*dt*speed,heading);
+  const travelled=Math.hypot(x-oldX,z-oldZ);
+  walkCycle+=travelled*8;
+  // Input, not movement distance, determines whether the blade is cutting.
+  // At a wall the stationary blade can still remove snow in its footprint.
+  let v=cutSnow(oldX,oldZ,x,z,heading);removed+=v;load=Math.min(CAP,load+v*2.4);if(v>.001){spray(v);snowCutting=true}
+  walking=travelled>.00001?amount:0;
  }else walking=0;
 }else walking=0;
 
