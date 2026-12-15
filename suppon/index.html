@@ -106,12 +106,24 @@ function captureRecord(){
 }
 function postMessage(){return 'すっぽん抜きで '+elapsed.toFixed(2)+' 秒！\n'+publicUrl;}
 $('guide').onclick=()=>$('policy').showModal();
-$('post').onclick=()=>{
+function showShareFallback(){
  const text=postMessage();$('postText').value=text;$('shareStatus').textContent='';$('recordImage').hidden=!recordData;if(recordData)$('recordImage').src=recordData;
  $('openX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text);
  $('saveImage').hidden=!recordBlob;$('copyImage').hidden=!(recordBlob&&navigator.clipboard&&window.ClipboardItem);
  $('nativeShare').hidden=true;try{$('nativeShare').hidden=!(recordFile&&navigator.share&&navigator.canShare&&navigator.canShare({files:[recordFile],text}));}catch{}
  $('share').showModal();
+}
+$('post').onclick=()=>{
+ const text=postMessage();
+ if(!recordFile){captureRecord();}
+ const data=recordFile?{files:[recordFile],text}:null;
+ let supported=false;
+ try{supported=!!(data&&navigator.share&&(!navigator.canShare||navigator.canShare(data)));}catch{}
+ if(supported){
+   try{navigator.share(data).catch(e=>{if(e.name!=='AbortError')showShareFallback();});}catch{showShareFallback();}
+   return;
+ }
+ showShareFallback();
 };
 $('saveImage').onclick=()=>{if(!recordBlob)return;const url=URL.createObjectURL(recordBlob),a=document.createElement('a');a.href=url;a.download='suppon-result.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('copyImage').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':recordBlob})]);$('shareStatus').textContent='画像をコピーしました。';}catch{$('shareStatus').textContent='画像を保存してください。';}};
