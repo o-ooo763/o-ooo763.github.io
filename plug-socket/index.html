@@ -28,7 +28,19 @@
  canvas#c{width:0;height:100%;min-width:0}
  footer{width:min(44vw,320px);max-height:100%;overflow:auto}
 }
-</style><canvas id="c"></canvas><footer><div id="desktopHelp">ドラッグ：位置調整　／　右ドラッグ：角度調整<br>ホイール：ひねり<br><br></div><div id="mobileControls"><div id="modes" role="group" aria-label="操作切り替え"><button data-mode="move" aria-pressed="true">位置</button><button data-mode="tilt" aria-pressed="false">傾き</button><button data-mode="roll" aria-pressed="false">ひねり</button></div><p id="mobileHint">画面を指でドラッグして移動</p></div><div id="primaryActions"><button id="insert">差し込む</button><button id="reset">リセット</button></div><div id="status" aria-live="polite"></div><div id="resultActions" hidden><button id="shareX" disabled>Xにポスト</button><button id="registerRank">ランキング登録</button></div><div id="links"><button id="openRank">世界ランキング</button><button id="openGuide">配信・動画投稿について</button></div></footer>
+
+/* Reserved banner area, independent of ad delivery. */
+body{min-height:100dvh;display:flex;flex-direction:column}
+canvas#c{flex:1 1 0;min-height:0;height:auto}
+footer{flex:0 0 auto}
+#bannerSpace{flex:0 0 50px;height:50px;min-height:50px;width:100%;background:#151515}
+@media (orientation:landscape) and (max-height:540px){
+ body{display:grid;grid-template-columns:minmax(0,1fr) min(44vw,320px);grid-template-rows:minmax(0,1fr) 50px;height:100dvh;overflow:hidden}
+ canvas#c{width:100%;height:100%;min-height:0}
+ footer{width:100%;min-height:0;max-height:100%;overflow:auto}
+ #bannerSpace{grid-column:1/-1;grid-row:2}
+}
+</style><canvas id="c"></canvas><footer><div id="desktopHelp">ドラッグ：位置調整　／　右ドラッグ：角度調整<br>ホイール：ひねり<br><br></div><div id="mobileControls"><div id="modes" role="group" aria-label="操作切り替え"><button data-mode="move" aria-pressed="true">位置</button><button data-mode="tilt" aria-pressed="false">傾き</button><button data-mode="roll" aria-pressed="false">ひねり</button></div><p id="mobileHint">画面を指でドラッグして移動</p></div><div id="primaryActions"><button id="insert">差し込む</button><button id="reset">リセット</button></div><div id="status" aria-live="polite"></div><div id="resultActions" hidden><button id="shareX" disabled>Xにポスト</button><button id="registerRank">ランキング登録</button></div><div id="links"><button id="openRank">世界ランキング</button><button id="openGuide">配信・動画投稿について</button></div></footer><div id="bannerSpace"></div>
 <dialog id="rankDialog"><h2>世界ランキング</h2><div id="rankEntry" hidden><input id="player" maxlength="12" placeholder="名前" aria-label="名前"><button id="saveRank">登録</button></div><p id="rankStatus" role="status"></p><ol id="rankList"></ol><button id="closeRank">閉じる</button></dialog>
 <dialog id="guideDialog"><h2>配信・動画投稿について</h2><p>実況配信やプレイ動画の投稿は、収益化の有無を問わず自由です。連絡や許可はいりません。</p><p>ゲーム本体をコピーして別のサイトで公開したり、再配布・販売したりするのはご遠慮ください。</p><p>概要欄などにゲーム名「コンセント」と「GAME CENTER-O」を添えていただけるとうれしいです。</p><button id="closeGuide">閉じる</button></dialog><script>
 const c=document.querySelector('canvas'),g=c.getContext('2d');let W,H;function resize(){let d=Math.min(devicePixelRatio,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}resize();function randomPose(){const r=(a,b)=>a+Math.random()*(b-a);return [r(-30,30)*Math.min(W,H)/240,r(-18,38)*Math.min(W,H)/240,r(-.45,.45),r(-.45,.45),r(-.65,.65),r(-8,8)];}let target=randomPose(),pose=target.slice(),from=pose.slice(),to=pose.slice(),tick=0,lastPaint=-100;const pts=new Map();
