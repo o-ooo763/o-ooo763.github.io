@@ -147,10 +147,16 @@ for(let j=0;j<6;j++){g.fillStyle=['#dba27d','#b68875','#826d69','#54585a','#293d
 for(let i=0;i<=W;i+=2){let a=i/H+j*29;g.lineTo(i,H*(.29+j*.053+.064*Math.sin(a*8)+.021*Math.sin(a*22)+.009*Math.cos(77*a)+.004*Math.sin(a*211)))}g.lineTo(W,H);g.fill()}}
 function resize(){D=Math.min(devicePixelRatio,1.65);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;g.setTransform(D,0,0,D,0,0);gl.setPixelRatio(D);gl.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();sky()}
 onresize=resize;resize()
+let gratePending=false;
 function audio(){if(!sound||mode!==1||document.hidden){grate.pause();return}
-try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();gain=ac.createGain();ac.createMediaElementSource(grate).connect(gain).connect(ac.destination)}ac.resume()}catch{}
-grate.play().catch(()=>{})}
-document.onvisibilitychange=audio
+grate.loop=true;grate.volume=.85;
+if(!grate.paused||gratePending)return;
+gratePending=true;
+grate.play().catch(()=>{}).finally(()=>{gratePending=false;if(!sound||mode!==1||document.hidden)grate.pause()})}
+document.onvisibilitychange=audio;
+grate.addEventListener('ended',()=>{if(sound&&mode===1&&!document.hidden){grate.currentTime=0;audio()}});
+document.addEventListener('pointerdown',()=>{if(mode===1&&sound&&grate.paused)audio()});
+document.addEventListener('keydown',()=>{if(mode===1&&sound&&grate.paused)audio()});
 function start(){drag=false;shareFile=null;cleared=false;mode=1;t=0;x=target=0;left=320;grams=0;bits=[];keys={};panel.style.display='none';$('view').hidden=false;$('hud').style.display='flex';sky();audio()}
 $('start').onclick=start;$('sound').onclick=()=>{sound=!sound;audio();translateUI()}
 onkeydown=e=>keys[e.key]=true;onkeyup=e=>keys[e.key]=false;onblur=()=>{drag=false;keys={}}
@@ -166,7 +172,7 @@ if(keys.ArrowLeft||keys.a)target-=dt*2.6;if(keys.ArrowRight||keys.d)target+=dt*2
 target=Math.max(-1,Math.min(1,target));x+=(target-x)*(1-Math.exp(-dt*11))
 let k=level(Math.floor(t*2+1e-8),Math.round(x*3.8/3)+1)
 $('meter').innerHTML='<em style="color:'+['#4fe6ff','#ffd15a','#ff7951'][k]+'">'+tr(['細目','中目','粗目'][k])+'</em>'+[16.8,34.7,61.3][k]+' g/s'
-let vol=[.2,.57,1][k];if(gain)gain.gain.setTargetAtTime(vol,ac.currentTime,.014);else grate.volume=vol
+if(grate.paused&&!gratePending&&sound&&!document.hidden)audio()
 left=Math.max(0,left-dt*[6,12.4,21.9][k]);grams=(320-left)*2.8;t+=dt
 show(dt,k);$('score').textContent=Math.floor(grams*10)/10+' g';$('remain').textContent=(left>0&&left<.05?'<0.1':left.toFixed(1))+' mm';$('dist').textContent=Math.ceil((24-t)*16)+' m';$('remain').style.color=left<45?'#ffac66':'white';$('bar').style.width=t/24*100+'%'
 if(!left||t>=24)finish(left>0)
