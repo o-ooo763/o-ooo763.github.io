@@ -172,9 +172,9 @@ function buildCrop(geo){
  let tip=pt.clone().addScaledVector(dir,(.061+rnd()*.044)*(.93-.26*clamp((y-1.08)/.2)))
  let shortTip=pt.clone().addScaledVector(dir,.019+rnd()*.021)
  let offset=roots.length
- roots.push(...left.toArray(),...right.toArray(),...tip.toArray())
+ roots.push(...left.toArray(),...left.toArray(),...left.toArray())
  for(let k=0;k<3;k++)colors.push(.076*v,.043*v,.032*v)
- tips.push({j,offset,shortTip,v})
+ tips.push({j,offset,right,tip,shortTip,v})
  }}
  let g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(roots,3))
@@ -185,8 +185,8 @@ function buildCrop(geo){
 }
 function buzz(l){
  let {position,color}=fur.geometry.attributes
- for(let {offset,shortTip,v} of fur.sections[l.index]){
- let p=offset/3;position.setXYZ(p+2,shortTip.x,shortTip.y,shortTip.z)
+ for(let {offset,right,shortTip,v} of fur.sections[l.index]){
+ let p=offset/3;position.setXYZ(p+1,right.x,right.y,right.z);position.setXYZ(p+2,shortTip.x,shortTip.y,shortTip.z)
  for(let i=p;i<p+3;i++)color.setXYZ(i,.046*v,.054*v,.075*v)}
  position.needsUpdate=color.needsUpdate=true
  cutMap.image.data[l.index*4]=255;cutMap.needsUpdate=true
@@ -236,7 +236,7 @@ for(let p of [0,.12,.88,1])edge.addColorStop(p,p===0||p===1?'transparent':'black
 g.fillStyle=edge;g.fillRect(0,0,256,512)
 let m=new T.CanvasTexture(a);m.colorSpace=T.SRGBColorSpace;return m}
 function strand(l,time){
-l.o.visible=l.len>.55;let p=l.g.attributes.position,shake=l.hit?Math.sin((time-l.hit)*.028)*exp(-(time-l.hit)*.009)*.085:0
+l.o.visible=l.len>.55;if(!l.o.visible&&!l.buzzed&&!l.cropShown){const p=fur.geometry.attributes.position;for(const {offset,right,tip} of fur.sections[l.index]){const i=offset/3;p.setXYZ(i+1,right.x,right.y,right.z);p.setXYZ(i+2,tip.x,tip.y,tip.z)}p.needsUpdate=true;l.cropShown=true}let p=l.g.attributes.position,shake=l.hit?Math.sin((time-l.hit)*.028)*exp(-(time-l.hit)*.009)*.085:0
 l.line=[]
 for(let i=0;i<=N;i++){
 let v=i/N,d=v*l.len,h=Math.min(d,1.57),down=Math.max(0,d-1.57),wave=(l.curl*.108*sin(7*d+l.seed)+shake)*v,alpha=l.a+.064*sin(d*2+l.seed*.2)*v+l.sweep*v,rad=sin(h)*(1.01+l.lift+.008*sin(5*d+l.seed))+.028*down,yy=(1.382+.012*sin(l.a*4)*sin(h))*cos(h)-down+.024*sin(d*5+l.seed)*v*v*Math.min(1,d)
