@@ -54,10 +54,10 @@ if(noise){let b=ac.createBuffer(1,Math.floor(ac.sampleRate*t),ac.sampleRate);let
 else{s.frequency.value=h;s.frequency.exponentialRampToValueAtTime(end,n+t)}
 g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.0001,n+t);s.connect(g).connect(ac.destination);s.start();s.stop(n+t)}
 const T=THREE, V=(...a)=>new T.Vector3(...a),G=()=>new T.Group(),pi=Math.PI
-let r=new T.WebGLRenderer({canvas:view,antialias:true,alpha:true,preserveDrawingBuffer:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-5,5,7,-7,.1,100)
-r.setPixelRatio(Math.min(devicePixelRatio,2));r.localClippingEnabled=true;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
+let r,scene,cam
+scene=new T.Scene(),cam=new T.OrthographicCamera(-5,5,7,-7,.1,100)
 function size(){frame.done=false;let w=game.clientWidth,h=game.clientHeight,s=Math.max(5,6.95*w/h);r.setSize(w,h,false);Object.assign(cam,{left:-s,right:s,top:s*h/w,bottom:-s*h/w});cam.updateProjectionMatrix();cam.position.set(0,9,22);cam.lookAt(0,1.36,0)}
-onresize=size;size()
+
 let key=new T.DirectionalLight(0xfff3df,1.75);key.position.set(-4,9,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.012;Object.assign(key.shadow.camera,{left:-8,right:8,top:8,bottom:-8});scene.add(key,new T.HemisphereLight(0xfffaff,0xbc9782,.9))
 let env=document.createElement('canvas');env.width=1024;env.height=512;let ctx=env.getContext('2d')
 ctx.fillStyle='#383941';ctx.fillRect(0,0,1024,512)
@@ -358,5 +358,19 @@ receipt.querySelector('#submitRank').onclick=()=>board(true)
 receipt.querySelector('#rankList').onclick=()=>board()
 again.onclick=()=>{receipt.hidden=true;left=total=bonus=accuracy=stage=0;setup()}
 preparePost(a,msg)}
-setup();requestAnimationFrame(frame)
+try{r=new T.WebGLRenderer({canvas:view,antialias:true,alpha:true,preserveDrawingBuffer:true})}catch{}
+if(r){
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.localClippingEnabled=true;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
+onresize=size;size();setup();requestAnimationFrame(frame)
+}else{
+game.onpointerdown=onkeydown=null
+action.hidden=audioBtn.hidden=true
+lang.onchange=()=>{
+en=!!lang.selectedIndex
+stream.textContent=L('配信について','Streaming')
+boardBtn.textContent=L('ランキング','Ranking')
+hint.textContent=L('3D表示にはWebGLが必要です。ChromeやSafariなどの対応ブラウザで開いてください。','WebGL is required. Open in a browser with 3D acceleration enabled.')
+}
+lang.onchange()
+}
 </script></html>
