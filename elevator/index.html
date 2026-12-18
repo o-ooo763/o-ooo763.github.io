@@ -65,7 +65,37 @@ try{records=JSON.parse(localStorage.liftScores||'[]')}catch{}
 labels.forEach((l,i)=>$('lang').add(new Option(l[0],i)))
 function translate(){L=labels[$('lang').value];for(let [i,k] of Object.entries(['','title','push','rank','stream','','force','safe']))if(k)$(k).textContent=L[i];$('tip').textContent=L[16]}
 $('lang').onchange=translate;translate()
-const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),S=new T.Scene,C=new T.PerspectiveCamera(46,1,.05,60)
+function makeRenderer(){
+ try{return new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})}catch{}
+ const canvas=document.createElement('canvas'),g=canvas.getContext('2d')
+ return {domElement:canvas,setPixelRatio(){},setSize(w,h){canvas.width=w;canvas.height=h},render(){
+ const W=canvas.width,H=canvas.height,k=Math.min(W/360,H/560)
+ g.setTransform(k,0,0,k,W/2,H/2)
+ function box(color,x,y,w,h){g.fillStyle=color;g.fillRect(x,y,w,h)}
+ function circle(color,x,y,r){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+ function steel(x,w){
+ let grad=g.createLinearGradient(x,0,x+w,0)
+ ;['#393e44','#aaa9a3','#747878','#44484b'].forEach((c,i)=>grad.addColorStop(i/3,c))
+ box(grad,x,-190,w,380)
+ }
+ box('#343437',-W,-H,W*2,H*2);box('#535151',-W,190,W*2,H)
+ steel(-170,340);box('#19191c',-150,-180,300,370);box('#565253',-128,-162,256,300)
+ box('#fff6de',-116,-164,232,7);box('#202020',-35,-222,70,26)
+ g.fillStyle='#ffc139';g.font='bold 16px monospace';g.textAlign='center';g.fillText('▲ 01',0,-203)
+ function rider(a){
+ g.save();g.translate(a.x*115,160+a.z*66-a.y*90);g.rotate(a.ax||0)
+ box('#191e29',-18,-48,14,48);box('#191e29',4,-48,14,48)
+ box(['#52657a','#933d34','#d6b17e','#30354b','#61766a'][a.i%5],-24,-103,48,71)
+ box('#eee',-5,-103,10,20);circle('#f4bc92',0,-119,21);circle('#221f20',0,-130,20);box('#f4bc92',-17,-125,34,14)
+ for(let x of [-8,8])circle('#211e20',x,-116,2)
+ g.restore()
+ }
+ for(const a of people.slice(-45))if(!a.flying)rider(a)
+ steel(-149-gap*149,148);steel(1+gap*149,148)
+ for(const a of people)if(a.flying&&a.z<6)rider(a)
+ }}
+}
+const R=makeRenderer(),S=new T.Scene,C=new T.PerspectiveCamera(46,1,.05,60)
 app.prepend(R.domElement);R.setPixelRatio(Math.min(2,devicePixelRatio))
 function resize(){let w=app.clientWidth,h=app.clientHeight;C.aspect=w/h;C.position.set(0,2.1,Math.max(5.95,3.83/C.aspect));C.lookAt(0,1.16,0);C.updateProjectionMatrix();R.setSize(w,h)}
 new ResizeObserver(resize).observe(app);resize()
