@@ -432,8 +432,9 @@ $('popup').onclick=e=>{if(e.target===$('popup')){
 $('help').onclick=()=>dialog(6,T[7]);$('policy').onclick=()=>dialog(5,T[24]);
 const endpoint='https://hfxeeliebgszguzuuvxu.supabase.co/rest/v1/rpc/hanabi_rank',apikey='sb_publishable_WvLJOzY6gaQuaG4PlwYm_A_3oWfLtHK';
 function ranking(){
- dialog(4);let can=mode==='result'&&released>=1;
- $('body').innerHTML='<form class="row" id="entry"><input required maxlength="12" autocomplete="nickname"><button class="secondary">'+T[26]+'</button></form><p id="msg"></p><div id="board"></div>';
+ dialog(4);const can=mode==='result'&&Number.isFinite(released),score=Math.max(0,Math.floor(released));
+ const savedText=({ja:'登録しました（同じ名前は最高記録のみ）',en:'Submitted (best score per name)',ko:'등록되었습니다 (이름별 최고 기록)', 'zh-CN':'已提交（同名仅保留最高成绩）','zh-TW':'已提交（同名僅保留最高成績）',es:'Enviado (mejor puntuación por nombre)',pt:'Enviado (melhor pontuação por nome)',fr:'Enregistré (meilleur score par nom)',de:'Gespeichert (Bestwert pro Name)'})[lang];
+ $('body').innerHTML='<form class="row" id="entry"><input required maxlength="12" autocomplete="nickname"><button type="submit" class="secondary">'+T[26]+'</button></form><p id="msg" role="status"></p><div id="board"></div>';
  let form=$('entry'),input=form.elements[0],btn=form.elements[1],msg=$('msg'),board=$('board');
  form.hidden=!can;input.placeholder=T[25];try{input.value=localStorage.hanabiName||''}catch{}
  async function refresh(data){
@@ -442,14 +443,14 @@ function ranking(){
    timer=setTimeout(()=>controller.abort(),9000);
    const r=await fetch(endpoint,{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify(data),signal:controller.signal});
    if(!r.ok)throw Error();
-   const res=await r.json();board.replaceChildren();msg.textContent=res.length?T[35]:T[27];
+   const res=await r.json();if(!Array.isArray(res)||(data.n&&!res.length))throw Error('Invalid ranking response');board.replaceChildren();msg.textContent=data.n?savedText:(res.length?T[35]:T[27]);
    res.forEach(({player,score},j)=>{
     let row=document.createElement('div');for(let s of [j+1,player,fmt(score)+' mL']){let el=document.createElement('span');el.textContent=s;row.append(el)}
     if(player===input.value.trim())row.style.background='#ffffff1a';board.append(row)
    });if(data.n)form.hidden=true
   }catch{msg.textContent=T[28]}finally{clearTimeout(timer);btn.disabled=false}
  }
- form.onsubmit=e=>{e.preventDefault();let n=input.value.trim();if(!n)return;try{localStorage.hanabiName=n}catch{}refresh({n,s:Math.floor(released)})};
+ form.onsubmit=e=>{e.preventDefault();if(!can||btn.disabled)return;let n=input.value.trim();if(!n){input.focus();return}try{localStorage.hanabiName=n}catch{}refresh({n,s:score})};
  refresh({})
 }
 $('rank').onclick=$('register').onclick=ranking;
