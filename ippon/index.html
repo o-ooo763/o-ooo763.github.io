@@ -13093,7 +13093,7 @@ function panel(title,body){
 $('stream').onclick=()=>panel(L[4],'<p>'+L[5]+'</p>')
 $('rank').onclick=()=>board(false)
 function board(entry){
- const w=words[$('lang').value],points=score
+ const w=W,points=score
  panel(w[0],(entry?'<form id="submitScore"><input required maxlength="12" placeholder="'+w[2]+'"><button>'+w[3]+'</button></form>':'')+'<p role="status" id="message"></p><div id="scores"></div><button id="refresh">'+w[10]+'</button>')
  const list=$('scores'),msg=$('message'),form=$('submitScore'),refresh=$('refresh')
  async function loadScores(){
