@@ -4138,8 +4138,12 @@ three/build/three.module.js:
     scene = new T.Scene(),
     cam = new T.PerspectiveCamera(61, 0.6, 0.03, 80),
     surfaceCanvas = document.createElement("canvas");
-  const context = surfaceCanvas.getContext("webgl2", {antialias:true,alpha:true,preserveDrawingBuffer:true}) ||
-    surfaceCanvas.getContext("webgl2", {antialias:false,alpha:true});
+  const context =
+    surfaceCanvas.getContext("webgl2", {
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: true,
+    }) || surfaceCanvas.getContext("webgl2", { antialias: false, alpha: true });
   if (!context) {
     const help = [
       "3D画面を表示できません。WebGL 2 が使えるブラウザで開いてください。",
@@ -4150,17 +4154,25 @@ three/build/three.module.js:
       "Abre el juego en un navegador con WebGL 2 activado.",
       "Abra o jogo em um navegador com WebGL 2 ativado.",
       "Ouvrez le jeu dans un navigateur avec WebGL 2 activé.",
-      "Bitte in einem Browser mit aktiviertem WebGL 2 öffnen."
+      "Bitte in einem Browser mit aktiviertem WebGL 2 öffnen.",
     ];
     const notice = document.createElement("p");
-    notice.style.cssText = "position:absolute;top:40%;padding:0 10%;line-height:1.8";
+    notice.style.cssText =
+      "position:absolute;top:40%;padding:0 10%;line-height:1.8";
     cv.after(notice);
     $("#start").hidden = $("#hint").hidden = $("#sound").hidden = true;
-    lang.onchange = () => { labels(); notice.textContent = help[+lang.value] };
+    lang.onchange = () => {
+      labels();
+      notice.textContent = help[+lang.value];
+    };
     lang.onchange();
     return;
   }
-  const renderer = new T.WebGLRenderer({canvas:surfaceCanvas,context,alpha:true});
+  const renderer = new T.WebGLRenderer({
+    canvas: surfaceCanvas,
+    context,
+    alpha: true,
+  });
   renderer.setSize(600, 1000);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
@@ -4520,6 +4532,75 @@ three/build/three.module.js:
       0.94,
     );
   }
+  function patch(parent, material, cols, rows, point, reverse = false) {
+    const positions = [],
+      uv = [],
+      indices = [];
+    for (let j = 0; j <= rows; j++) {
+      for (let i = 0; i <= cols; i++) {
+        const u = i / cols,
+          v = j / rows;
+        positions.push(...point(u, v));
+        uv.push(u, v);
+        if (i === cols || j === rows) continue;
+        const a = j * (cols + 1) + i,
+          b = a + 1,
+          d = a + cols + 1,
+          e = d + 1;
+        indices.push(...(reverse ? [a, d, b, b, d, e] : [a, b, d, b, e, d]));
+      }
+    }
+    const mesh = new T.BufferGeometry();
+    mesh.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+    mesh.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    mesh.setIndex(indices);
+    mesh.computeVertexNormals();
+    return add(parent, mesh, material);
+  }
+  function swimShorts(parent, fabric) {
+    // 腰では左右をつなぎ、股下から裾までは脚の開きに沿わせる。
+    for (const side of [-1, 1])
+      for (const front of [-1, 1]) {
+        patch(
+          parent,
+          fabric,
+          40,
+          36,
+          (u, v) => {
+            const y = 0.606 + 0.367 * v;
+            const theta = u * pi;
+            const t = clamp((y - 0.766) / 0.15, 0, 1);
+            const join = t * t * (3 - 2 * t);
+            const legCenter = 0.108 + (0.87 - y) * 0.345;
+            const halfWidth = 0.116 + 0.009 * v;
+            const hipWidth = 0.176 + 0.043 * clamp((0.96 - y) / 0.104, 0, 1);
+            const legX = Math.max(0, legCenter - halfWidth * Math.cos(theta));
+            const x =
+              side *
+              (legX * (1 - join) + hipWidth * Math.sin(theta * 0.5) * join);
+            const folds =
+              0.003 * Math.sin(29 * u + 7 * v) +
+              0.002 * Math.sin(55 * u - 8 * v);
+            const depth =
+              (0.119 + folds) * Math.sin(theta) * (1 - join) +
+              (0.131 + folds) * Math.cos(theta * 0.5) * join;
+            const z = front * depth + 0.054 * (1 - v) ** 2;
+            return [x, y + 0.019 * Math.cos(theta) * (1 - v) ** 3, z];
+          },
+          side !== front,
+        );
+      }
+    surface(
+      parent,
+      fabric,
+      [
+        [0.946, 0.18],
+        [0.955, 0.181],
+        [0.978, 0.174],
+      ],
+      0.77,
+    );
+  }
   function person(parent, suit, hide, sk) {
     let p = group(parent),
       arms = [];
@@ -4527,7 +4608,6 @@ three/build/three.module.js:
       p,
       sk,
       [
-        [0.85, 0.135],
         [0.99, 0.154],
         [1.08, 0.14],
         [1.24, 0.17],
@@ -4538,26 +4618,7 @@ three/build/three.module.js:
       ],
       0.69,
     );
-    surface(
-      p,
-      suit,
-      [
-        [0.752, 0.198],
-        [0.88, 0.194],
-        [0.977, 0.157],
-        [1, 0.155],
-      ],
-      0.74,
-    );
-    surface(
-      p,
-      ivory,
-      [
-        [0.976, 0.16],
-        [0.993, 0.157],
-      ],
-      0.75,
-    );
+    swimShorts(p, suit);
     let head = surface(
       p,
       sk,
@@ -4640,19 +4701,19 @@ three/build/three.module.js:
         );
       }
       if (hide) {
-        let knot = V(0, 0.988, 0.121);
-        rod(p, ivory, knot, V(0.031 * s, 0.872, 0.152), 0.004);
+        let knot = V(0, 0.948, 0.142);
+        rod(p, ivory, knot, V(0.031 * s, 0.87, 0.145), 0.004);
       }
       let knee = V(0.251 * s, 0.455, 0.091),
         ank = V(0.342 * s, 0.08, -0.025);
       let thigh = tapered(p, sk, [
-        [0, 1.32],
-        [0.22, 1.3],
-        [0.62, 1.1],
+        [0, 1.13],
+        [0.22, 1.15],
+        [0.62, 1.02],
         [0.88, 0.92],
         [1, 0.83],
       ]);
-      connect(thigh, V(0.108 * s, 0.87, 0), knee, 0.08);
+      connect(thigh, V(0.165 * s, 0.705, 0.036), knee, 0.08);
       egg(p, sk, knee.x, 0.455, 0.073, 0.067, 0.079, 0.069);
       let calf = tapered(p, sk, [
         [0, 0.94],
@@ -4681,16 +4742,6 @@ three/build/three.module.js:
         egg(p, black, s * 0.082, 1.622, 0.115, 0.021, 0.003, 0.005);
         egg(p, lip, s * 0.003, 1.588, 0.141, 0.024, 0.004, 0.004);
       }
-      let shorts = add(
-        p,
-        new T.CylinderGeometry(0.108, 0.127, 0.302, 32),
-        suit,
-        s * 0.116,
-        0.78,
-        0,
-      );
-      shorts.rotation.z = s * 0.34;
-      shorts.scale.z = 1.16;
       const sleeve = hide ? rash : sk;
       egg(p, sleeve, s * 0.216, 1.398, 0, 0.082, 0.086, 0.089);
       let upper = tapered(p, sleeve, [
@@ -5191,10 +5242,10 @@ three/build/three.module.js:
   function serve() {
     let table = new T.Scene(),
       lens = new T.OrthographicCamera(-0.41, 0.41, 0.249, -0.249, 0.01, 5);
-    lens.position.set(0.22, 0.52, 1);
+    lens.position.set(0.04, 0.42, 1);
     lens.lookAt(0, 0.064, 0);
     let lamp = new T.DirectionalLight(0xfff5eb, 1.95);
-    lamp.position.set(-2, 3, 1);
+    lamp.position.set(-1.4, 2.4, 2.4);
     table.add(lamp, new T.HemisphereLight(0xffffef, 0xffceaa, 1.14));
     let dish = mat(0xc9d5de, { roughness: 0.17 }),
       rim = mat(0x175e90);
@@ -5211,80 +5262,104 @@ three/build/three.module.js:
       t.rotation.x = pi / 2;
       t.scale.y = 0.81;
     }
-    let pulp = mat(0xffffff, {
+    const radius = 0.155,
+      halfAngle = 0.676,
+      thickness = 0.066;
+    const flesh = mat(0xffffff, {
       map: tex(
-        layer(256, 256, () => {
-          rect(0, 0, 256, 256, "#f52835");
-          for (let i = 0; i < 20000; i++)
+        layer(240, 180, () => {
+          rect(0, 0, 240, 180, grad(0, 180, "#ff5143", "#f82632", "#ea1b29"));
+          for (let j = 0; j < 18000; j++)
             oval(
-              R() * 256,
-              R() * 256,
+              R() * 240,
+              R() * 180,
+              R() * 1.4,
               R() * 2,
-              R() * 3,
-              i % 2 ? "#fee1b72b" : "#99132726",
+              j % 2 ? "#ffd69d28" : "#93101624",
             );
         }),
-        8,
       ),
-      roughness: 0.32,
+      roughness: 0.34,
     });
-    for (let i = 0; i < 5; i++) {
-      let g = group(table);
-      g.position.set((i - 2) * 0.119, 0.199, Math.abs(i - 2) * 0.06 - 0.05);
-      g.rotation.y = (i - 2) * -0.23 + 0.24;
-      g.rotation.z = (i - 2) * -0.15;
-      for (let [r, m, d] of [
-        [0.188, green, 0.081],
-        [0.18, pale, 0.083],
-        [0.168, pulp, 0.085],
-      ]) {
-        let shape = new T.Shape();
-        shape.moveTo(0, 0);
-        for (let j = 0; j <= 32; j++) {
-          let q = -1.985 + (0.828 * j) / 32;
-          shape.lineTo(r * Math.cos(q), r * Math.sin(q));
-        }
-        shape.lineTo(0, 0);
-        let coords = [];
-        for (let k = 0; k < 32; k++) {
-          let a = -1.985 + (k * 0.828) / 32,
-            b = a + 0.828 / 32;
-          coords.push(
-            0,
-            0,
-            d / 2,
-            r * Math.cos(a),
-            r * Math.sin(a),
-            d / 2,
-            r * Math.cos(b),
-            r * Math.sin(b),
-            d / 2,
+    const whiteRind = mat(0xe1efa8),
+      skinEdge = mat(0x295321);
+    const layers = [
+      [0, 0.138, flesh],
+      [0.138, 0.15, whiteRind],
+      [0.15, radius, skinEdge],
+    ];
+    const arc = (u, r, z) => [
+      r * Math.sin((2 * u - 1) * halfAngle),
+      -r * Math.cos((2 * u - 1) * halfAngle),
+      z,
+    ];
+    for (let i = -1; i <= 1; i++) {
+      const slice = group(table);
+      slice.position.set(
+        i * 0.214,
+        0.17 - 0.005 * Math.abs(i),
+        0.05 * Math.abs(i) - 0.022,
+      );
+      slice.rotation.y = 0.46 - i * 0.16;
+      // 赤い果肉と皮の境界を共有し、切り口に重複した面を作らない。
+      for (const [inner, outer, material] of layers) {
+        for (const side of [-1, 1]) {
+          patch(
+            slice,
+            material,
+            48,
+            1,
+            (u, v) =>
+              arc(u, outer + (inner - outer) * v, (side * thickness) / 2),
+            side < 0,
+          );
+          patch(
+            slice,
+            material,
+            1,
+            1,
+            (u, v) =>
+              arc(
+                side > 0 ? 1 : 0,
+                inner + (outer - inner) * u,
+                (v - 0.5) * thickness,
+              ),
+            side > 0,
           );
         }
-        let face = new T.BufferGeometry();
-        face.setAttribute("position", new T.Float32BufferAttribute(coords, 3));
-        face.computeVertexNormals();
-        add(g, face, m);
-        add(
-          g,
-          new T.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false }),
-          m,
-          0,
-          0,
-          -d / 2 - 0.00015,
-        );
       }
-      for (let k = -2; k <= 2; k++)
+      patch(slice, green, 48, 6, (u, v) =>
+        arc(u, radius, (v - 0.5) * thickness),
+      );
+      for (let j = -3; j <= 3; j++) {
+        const angle = j * 0.161 + 0.018 * Math.sin(i + j);
+        const r = 0.092 + 0.013 * Math.cos(j * 2 + i);
         egg(
-          g,
+          slice,
           seed,
-          k * 0.021,
-          -0.126 + 0.004 * k * k + R() * 0.009,
-          0.042,
-          0.004,
-          0.009,
-          0.002,
-        ).rotation.z = k * 0.16;
+          r * Math.sin(angle),
+          -r * Math.cos(angle),
+          thickness / 2,
+          0.0033,
+          0.0068,
+          0.0012,
+        ).rotation.z = angle;
+      }
+      const shadow = mat(0x4a3d32, {
+        transparent: true,
+        opacity: 0.16,
+        depthWrite: false,
+      });
+      egg(
+        table,
+        shadow,
+        i * 0.214,
+        0.015 - 0.008 * Math.abs(i),
+        slice.position.z,
+        0.087,
+        0.002,
+        0.039,
+      );
     }
     renderer.setSize(872, 530);
     renderer.render(table, lens);
