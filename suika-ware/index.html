@@ -3851,7 +3851,7 @@ three/build/three.module.js:
     pop = $("#pop"),
     body = $("#bodytext");
   const words = [
-    "日本語|スイカ割られ|左右にスワイプで移動|逃げる|ランキング|配信について|実況も動画投稿もご自由にどうぞ。収益化していても、連絡は不要です。ゲーム本体の再配布・販売はお断りします。|右！もっと右！|左！もっと左！|そこだ！|最後の一玉|棒、人数分あるよ。|回避回数|最接近距離|生存スコア|よく冷えてます。|もう一玉|Xにポスト|名前|登録|通信エラー|この端末では画像を直接共有できません。保存した画像をポストに添付してください。|登録しました|この名前では、もっと高い記録が残っています。|まだ記録がありません",
+    "日本語|スイカ割られ|左右にスワイプして逃げろ|逃げる|ランキング|配信について|実況も動画投稿もご自由にどうぞ。収益化していても、連絡は不要です。ゲーム本体の再配布・販売はお断りします。|右！もっと右！|左！もっと左！|そこだ！|最後の一玉|じゃ、全員で。|回避回数|最接近距離|生存スコア|お待ちどうさま。|もう一玉|Xにポスト|名前|登録|通信エラー|この端末では画像を直接共有できません。保存した画像をポストに添付してください。|登録しました|前の記録のほうが上でした。|まだ記録がありません",
     "English|Melon Panic|Swipe left or right to dodge!|Play|Ranking|Streaming|Videos and streams welcome, monetized or not. No permission needed. No resale or redistribution of the game.|More right!|More left!|There!|Last melon|Bats for everyone!|Dodges|Closest|Score|Enjoy!|Retry|Post to X|Name|Submit|Network error|Image sharing unavailable. Attach the saved picture on X.|Saved|Best score kept|No entries",
     "한국어|수박의 위기|좌우로 밀어서 피하세요!|시작|랭킹|방송 안내|수익화와 관계없이 연락 없이 방송 및 영상 게시 가능. 게임 재배포 및 판매 금지.|더 오른쪽!|더 왼쪽!|거기!|마지막 수박|모두 몽둥이를 들어!|회피|최단 거리|생존 점수|맛있게 드세요!|다시 하기|X에 게시|이름|등록|통신 오류|이미지 공유 불가. 저장한 사진을 X에 첨부하세요.|등록 완료|최고점 유지|기록 없음",
     "简体中文|西瓜大逃亡|左右滑动躲开木棒！|开始|排行榜|直播说明|可自由直播和发布视频，无需联系，可获利。禁止转售或分发游戏。|再往右！|再往左！|就是那！|最后一个瓜|大家拿起木棒！|闪避次数|最近距离|生存得分|请享用！|再来一次|发布到X|名字|提交|网络错误|不支持图片分享，请在X附上已保存的图片。|已提交|保留最高分|暂无记录",
@@ -4046,6 +4046,10 @@ three/build/three.module.js:
     if (state != "result") {
       modal(w[5]);
       body.textContent = w[6];
+      const credit = document.createElement("p");
+      credit.textContent = "BGM　魔王魂 ／ アコースティック34・戦闘曲37";
+      credit.style.marginTop = "1em";
+      body.append(credit);
       return;
     }
     let text =
@@ -4069,8 +4073,8 @@ three/build/three.module.js:
                 (closestPass * 1000).toFixed(2) +
                 "mmで割れるところだった。"
               : "") +
-            "最後はきっちり割られた。"
-          : "一発目で割られた。") +
+            "結局、三切れになった。"
+          : "一発で三切れになった。") +
         "\n" +
         score.toLocaleString() +
         "点　#スイカ割られ\n" +
@@ -4103,14 +4107,94 @@ three/build/three.module.js:
     link.textContent = w[17];
     body.append(document.createElement("br"), link);
   };
+  const beach = { file: "beach.mp3", intro: 0.63 };
+  const lastMelon = { file: "last-melon.mp3", intro: 0.55 };
+  let track = beach,
+    playing,
+    musicBus,
+    pausedAt = 0;
+
+  function loadMusic(song) {
+    if (!song.buffer) {
+      song.buffer = fetch(song.file)
+        .then((response) => {
+          if (!response.ok) throw Error(song.file);
+          return response.arrayBuffer();
+        })
+        .then((bytes) => audioContext.decodeAudioData(bytes))
+        .catch((error) => {
+          song.buffer = null;
+          console.warn("BGM", error);
+        });
+    }
+    return song.buffer;
+  }
+
+  function pauseMusic() {
+    if (!playing) return;
+    const { node, started } = playing;
+    pausedAt =
+      (audioContext.currentTime - started) %
+      (node.buffer.duration - track.intro);
+    node.stop();
+    node.disconnect();
+    playing = null;
+  }
+
+  async function playMusic() {
+    if (muted || document.hidden || playing || state !== "play") return;
+    const song = track;
+    const buffer = await loadMusic(song);
+    if (
+      !buffer ||
+      track !== song ||
+      muted ||
+      document.hidden ||
+      playing ||
+      state !== "play"
+    )
+      return;
+    const node = audioContext.createBufferSource();
+    node.buffer = buffer;
+    node.loop = true;
+    node.loopStart = song.intro;
+    node.connect(musicBus);
+    const now = audioContext.currentTime;
+    node.start(now, song.intro + pausedAt);
+    playing = { node, started: now - pausedAt };
+  }
+
+  function changeMusic(song) {
+    pauseMusic();
+    track = song;
+    pausedAt = 0;
+    playMusic();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseMusic();
+    else playMusic();
+  });
+
   $("#sound").onclick = () => {
     muted = !muted;
     $("#sound").textContent = muted ? "♪ ×" : "♪ ON";
-    if (!muted) {
-      audioContext ??= new AudioContext();
-      audioContext.resume();
-      tone(550, 0.12);
-    } else window.speechSynthesis?.cancel();
+    if (muted) {
+      pauseMusic();
+      window.speechSynthesis?.cancel();
+      return;
+    }
+    if (!audioContext) {
+      audioContext = new AudioContext();
+      musicBus = audioContext.createGain();
+      musicBus.gain.value = 0.36;
+      musicBus.connect(audioContext.destination);
+    }
+    audioContext.resume();
+    loadMusic(beach);
+    loadMusic(lastMelon);
+    playMusic();
+    tone(550, 0.12);
   };
   function tone(f, d, end = f, type = "sine", vol = 0.15) {
     if (muted) return;
@@ -4973,8 +5057,9 @@ three/build/three.module.js:
       f = clamp(p.clone().sub(a).dot(d) / d.lengthSq(), 0, 1);
     return a.clone().addScaledVector(d, f).sub(p);
   }
-  function reset() {
-    state = "play";
+  function reset(mode = "play") {
+    state = mode;
+    changeMusic(beach);
     strikeScored = false;
     drag = null;
     x =
@@ -5005,10 +5090,9 @@ three/build/three.module.js:
     hero.geometry.attributes.position.array.set(orig);
     hero.geometry.attributes.position.needsUpdate = true;
   }
-  $("#start").onclick = reset;
+  $("#start").onclick = () => reset();
   $("#back").onclick = () => {
-    reset();
-    state = "title";
+    reset("title");
     menu.hidden = false;
     labels();
   };
@@ -5037,6 +5121,7 @@ three/build/three.module.js:
   };
   function lose(d) {
     state = "dent";
+    pauseMusic();
     age = 0;
     impact = d.normalize().applyQuaternion(hero.quaternion.clone().invert());
     tone(92, 0.14, 24, "triangle");
@@ -5140,6 +5225,7 @@ three/build/three.module.js:
       if (o) {
         o.visible = false;
         burst(o.position.x, o.position.z, false);
+        if (!others.some((melon) => melon.visible)) changeMusic(lastMelon);
       }
     }
     if (phase >= 1) {
@@ -5149,7 +5235,7 @@ three/build/three.module.js:
       phase = 0;
       duration = Math.max(0.65, 1.52 - 0.071 * dodgeCount);
       targets = [];
-      if (dodgeCount == 6) {
+      if (!crowdArmed && !others.some((melon) => melon.visible)) {
         crowdArmed = true;
         finale = 1.45;
         tone(220, 0.72, 60, "square", 0.06);
@@ -5389,7 +5475,7 @@ three/build/three.module.js:
     }
   }
   const calls = [
-    ["そこだ！", "今！", "そこそこ！", "振って！"],
+    ["そこだ！", "今！", "そこで止まって！", "振って！"],
     ["右！", "もうちょい右！", "右、右！"],
     ["左！", "もうちょい左！", "左、左！"],
   ];
