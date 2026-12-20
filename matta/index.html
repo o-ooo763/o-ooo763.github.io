@@ -1,0 +1,267 @@
+<!doctype html><html lang="ja"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>ちょっと待ったシミュレータ</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#180f20;color:#fff5d4;font:bold 15px system-ui;display:grid;justify-items:center;overflow:hidden}main{position:relative;width:min(100vw,calc((100dvh - 52px - env(safe-area-inset-bottom)) * .6));height:auto;aspect-ratio:3/5;container-type:inline-size;overflow:hidden;background:#392138}canvas{width:100%;height:100%;display:block}nav,footer,section{position:absolute;left:0;width:100%;display:flex;align-items:center;justify-content:center;gap:2cqw}nav{top:2%;justify-content:space-between;padding:0 3%}footer{bottom:1.7%}button,select,input,a{border:2px solid #291629;border-radius:6px;padding:1.6cqw 3cqw;font:bold 3.55cqw system-ui;background:#321e35;color:#fff2cb;box-shadow:inset 0 0 0 1px #ab7959,0 3px #180d1a;cursor:pointer;text-decoration:none}button:active{transform:translateY(2px)}#start,#again{background:#ffcb50;color:#401821;font-size:5.3cqw;padding:2% 10%;box-shadow:inset 0 3px #ffef92,0 4px #ab4b26,0 7px #261429}section{bottom:7.8%;flex-wrap:wrap}#result{bottom:10%;padding:0 3%}#sound{font-size:4cqw;min-width:12%}aside{height:52px}dialog{background:#fff2d2;color:#33182d;border:4px solid;border-radius:10px;width:min(90vw,390px);text-align:center;padding:18px;max-height:85dvh;overflow:auto}dialog * ,dialog{touch-action:pan-y}dialog::backdrop{background:#160e23bb}dialog button,dialog input,dialog a{font-size:15px;padding:9px;display:inline-block;margin:4px}input{user-select:text;width:50%}ol{padding-left:30px;text-align:left;max-height:38dvh;overflow:auto}li{padding:6px;border-bottom:1px solid #dac299}b{float:right}[hidden]{display:none!important}
+</style>
+<main><canvas width=1080 height=1800></canvas><nav><select aria-label="Language"></select><button id=sound>♫ ×</button></nav>
+<section id=intro><button id=start></button></section><section id=result hidden><button id=again></button><button id=post></button><button id=home>⌂</button></section>
+<footer><button id=how>？</button><button id=rank></button><button id=rules></button></footer></main><aside></aside>
+<dialog><h2></h2><div id=body></div><button id=closeBtn>OK</button></dialog>
+<script>
+const $=s=>document.querySelector(s),cv=$('canvas'),c=cv.getContext('2d'), menu=$('select'),dlg=$('dialog'),box=$('#body'),key='sb_publishable_WvLJOzY6gaQuaG4PlwYm_A_3oWfLtHK';
+let words=`
+日本語|ちょっと待った|シミュレータ|挙式開始|左右にドラッグして元カレを弾け！|ランキング|配信について|実況配信・動画投稿は収益化の有無を問わず自由です。連絡不要です。ゲーム本体の再配布・販売は禁止します。|ちょっと待った!!|結婚成立|挙式中断|阻止した元カレ|ご祝儀総額|もう一度|Xにポスト|名前|登録|通信エラー|画像共有に非対応です。画像を保存してXに添付してください。|画像を保存|まだ記録がありません|登録済み
+English|I OBJECT!|SIMULATOR|Start wedding|Drag left or right to block the exes!|Ranking|Streaming|Streaming and videos, including monetized ones, need no permission. No resale or redistribution.|I OBJECT!|Just married!|Interrupted!|Exes blocked|Wedding gifts|Retry|Post to X|Name|Submit|Connection error|Image sharing unavailable. Save and attach to X.|Save image|No scores yet|Submitted
+한국어|잠깐만!|시뮬레이터|결혼식 시작|좌우로 끌어 전 남친을 막으세요!|랭킹|방송 안내|수익화 여부와 관계없이 연락 없이 방송 및 영상 게시 가능. 게임 재배포 및 판매 금지.|잠깐만!!|결혼 성사|결혼식 중단|막은 전 남친|축의금|다시|X에 게시|이름|등록|연결 오류|이미지 공유 불가. 저장 후 X에 첨부하세요.|이미지 저장|기록 없음|등록 완료
+简体中文|等一下！|模拟器|开始婚礼|左右拖动挡住前男友！|排行榜|直播说明|直播及视频可自由发布并获利，无需联系。禁止再分发或出售游戏。|等一下！|结婚成功|婚礼中断|拦下的前男友|礼金总额|重试|发到X|姓名|提交|连接失败|不支持图片分享，请保存并附在X上。|保存图片|暂无记录|已提交
+繁體中文|等一下！|模擬器|開始婚禮|左右拖動擋住前男友！|排行榜|直播說明|直播及影片可自由發布並獲利，無需聯絡。禁止再散布或販售遊戲。|等一下！|結婚成功|婚禮中斷|攔下的前男友|禮金總額|重試|發到X|姓名|提交|連線失敗|不支援圖片分享，請儲存並附在X上。|儲存圖片|暫無紀錄|已提交
+Español|¡ME OPONGO!|SIMULADOR|Iniciar boda|Arrastra a los lados para frenar a los ex|Ranking|Emisiones|Vídeos y directos monetizados permitidos sin aviso. Prohibida la venta o redistribución.|¡Me opongo!|¡Casados!|Boda frustrada|Ex detenidos|Regalos|Reintentar|Publicar en X|Nombre|Enviar|Sin conexión|No se puede compartir la imagen. Guárdala y adjúntala en X.|Guardar imagen|Sin resultados|Enviado
+Português|EU ME OPONHO!|SIMULADOR|Iniciar casamento|Arraste para os lados e bloqueie os ex|Ranking|Transmissão|Vídeos e lives monetizados livres sem aviso. Revenda e redistribuição proibidas.|Eu me oponho!|Casados!|Interrompido|Ex bloqueados|Presentes|Repetir|Postar no X|Nome|Enviar|Erro de conexão|Partilha indisponível. Salve e anexe a imagem no X.|Salvar imagem|Sem resultados|Enviado
+Français|JE M’OPPOSE !|SIMULATEUR|Commencer|Glissez de côté pour bloquer les ex|Classement|Diffusion|Vidéos et directs monétisés autorisés sans préavis. Revente et redistribution interdites.|Je m’oppose !|Mariés !|Interruption|Ex bloqués|Cadeaux|Rejouer|Publier sur X|Nom|Envoyer|Erreur réseau|Partage indisponible. Enregistrez et joignez l’image sur X.|Enregistrer|Aucun score|Envoyé
+Deutsch|EINSPRUCH!|SIMULATOR|Trauung starten|Seitlich ziehen und die Exfreunde stoppen|Rangliste|Streaming|Streams und Videos auch monetarisiert ohne Anfrage erlaubt. Kein Verkauf oder Weitervertrieb.|Einspruch!|Verheiratet!|Abgebrochen|Ex gestoppt|Geschenke|Nochmal|Auf X posten|Name|Senden|Verbindungsfehler|Bildfreigabe fehlt. Bild speichern und auf X anhängen.|Bild speichern|Keine Einträge|Gesendet`.trim().split('\n').map(x=>x.split('|'));
+let w,lang=navigator.language.toLowerCase(),idx=lang.startsWith('zh')?(/tw|hk|hant/.test(lang)?4:3):Math.max(0,['ja','en','ko','','','es','pt','fr','de'].indexOf(lang.slice(0,2)));
+words.forEach((a,i)=>menu.add(new Option(a[0],i)));menu.value=idx;
+function translate(){w=words[menu.value];for(let [id,i] of Object.entries({start:3,rank:5,rules:6,again:13,post:14}))$('#'+id).textContent=w[i]}
+menu.onchange=translate;translate();
+
+c.scale(3,3);c.imageSmoothingEnabled=false;
+const ink='#27172d',gold='#ffca57',ivory='#fff4d1',skin='#ffbd86',red='#db3041',R=Math.random,S=Math.sin;
+function r(x,y,a,b,f){c.fillStyle=f;c.fillRect(Math.round(x),Math.round(y),a,b)}
+function poly(f,...a){c.fillStyle=f;c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.fill()}
+function label(str,x,y,h,color=ivory,max=335,b=3){c.textAlign='center';c.textBaseline='middle';c.font='1000 '+h+'px "Arial Black","Noto Sans CJK JP",sans-serif';c.lineJoin='round';c.strokeStyle=ink;c.lineWidth=b;if(b)c.strokeText(str,x,y,max);c.fillStyle=color;c.fillText(str,x,y,max)}
+function rose(x,y){for(let i=0;i<9;i++){let a=i*2.4,X=x+Math.cos(a)*9,Y=y+S(a)*6;r(X-4,Y,8,7,'#286251');r(X,Y-2,5,5,i%2?'#ff7892':ivory);r(X,Y,2,2,gold)}}
+function church(){
+r(0,0,360,600,'#6f4050');
+for(let i=0;i<24;i++)for(let j=-1;j<10;j++)r(j*40+i%2*20,i*13,39,12,['#b96f50','#c88257','#ce8a5e'][Math.abs(i*j%3)]);
+for(let X of [12,68,180,292,348]){
+c.save();c.translate(X,0);if(X==180)c.scale(1.9,1);
+for(let j=0;j<4;j++){let d=26-j*2;poly([ink,gold,'#703548','#282547'][j],-d,221,-d,76,0,28+j*4,d,76,d,221)}
+for(let i=-2;i<3;i++)for(let j=0;j<11;j++){let y=65+j*14;if(y<60+Math.abs(i)*10)continue;let x=i*8;poly(['#56bcc9','#ffc656','#e96064','#796bc0','#ffe6a2'][(i*i+j)%5],x-4,y,x,y-7,x+4,y,x,y+7)}
+r(-2,71,4,44,ivory);r(-11,84,22,4,ivory);c.restore()}
+for(let x of [37,110,250,323]){
+r(x-12,0,24,260,'#613448');r(x-10,0,18,252,'#f9c37a');r(x-7,0,4,250,ivory);r(x+4,0,5,250,'#c1774e');
+for(let y of [45,50,208,216,240]){r(x-15,y,30,7,'#733e39');r(x-14,y,28,4,gold)}}
+for(let j=0;j<5;j++){let d=57-j*3;poly([ink,'#ffda83','#924537',gold,'#fff4bf'][j],180-d,246,180-d,161,180,118+j*4,180+d,161,180+d,246)}
+r(0,246,360,354,'#d68d60');
+for(let j=0;j<10;j++){let y=246+j*j*4;r(0,y,360,2,'#955848');for(let i=-6;i<=6;i++)r(180+i*(22+j*5),y,2,8*j+4,'#ac694c')}
+for(let j=0;j<5;j++){let d=47-j*2;poly(['#722539',gold,'#94263b','#f29350','#c82f42'][j],180-d,246,180+d,246,180+d*5,600,180-d*5,600)}
+for(let side of [-1,1]){
+c.save();c.translate(180,0);c.scale(side,1);
+for(let i=0;i<6;i++){let y=243+i*24+i*i*5,x=66+(y-245)*.44;
+r(x,y,150,32,ink);r(x+2,y+2,150,21,'#864033');r(x+2,y+3,150,4,'#efa451');r(x+4,y+10,150,8,'#5a2a32');rose(x+4,y)}
+poly('#ffec9a28',0,60,32,110,210,413,175,470);poly('#fff7bd22',55,19,80,50,196,240,198,300);
+c.restore()}
+for(let i=0;i<115;i++){let y=250+R()*350;r(180+(R()-.5)*(80+(y-250)*.9),y,3,2,i%2?'#ff9d91':'#ea5f54')}
+}
+church();let bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;bg.getContext('2d').drawImage(cv,0,0);
+function actor(x,y,z,type=0,phase=0,angle=0,variant=0,role=0){
+c.save();c.translate(x,y);c.scale(z,z);c.rotate(angle);c.translate(0,-18);
+let priest=type==1,bride=type==3,groom=type==2,coat=priest?'#523478':bride?'#fff9e4':groom?'#344664':role?colors[role]:['#35324a','#465775','#674053','#32716b'][variant%4],hair=bride?'#793524':['#39202d','#77372b','#24182c'][variant%3],step=type?0:Math.round(S(phase)*4);
+if(bride){poly('#ddd9ee',-10,-14,8,-13,19,17,-14,17);r(-10,-17,18,9,ivory)}
+for(let d of [-1,1]){
+r(d*4-3,9,6,9+d*step,ink);r(d*4-2,10,4,5+d*step,coat);
+c.save();c.translate(d*6,0);c.rotate(priest?d*1.55:type?-d*.38:d*.48+S(phase)*.87);
+let len=priest?14:9;r(-4,-2,8,len+5,ink);r(-3,-1,6,len,coat);r(-3,len-2,6,3,priest?gold:ivory);r(-3,len+1,6,4,skin);c.restore()}
+r(-8,-2,16,14,ink);r(-7,-1,14,11,coat);
+if(priest||bride){poly(ink,-8,3,8,3,12,17,-12,17);poly(coat,-6,1,6,1,10,16,-10,16)}
+if(priest){r(-6,-2,12,16,ivory);r(-4,0,8,14,'#854491');r(-1,2,2,10,gold);r(-3,5,6,2,gold)}
+else if(!bride){poly(ivory,-5,-1,5,-1,0,8);r(-1,0,2,6,red);if(groom)r(-4,0,8,3,ink)}
+r(-10,-15,20,13,ink);r(-8,-18,16,18,ink);r(-9,-13,18,10,skin);r(-7,-16,14,14,skin);r(-7,-4,14,2,'#e5865d');
+if(!priest){r(-10,-16,20,6,hair);r(-7,-19,15,5,hair);r(-11,-13,4,6,hair);r(6,-14,4,5,hair);r(-6,-17,8,2,'#a65a3f');if(variant%2)r(2,-12,4,4,hair)}
+else{r(-6,-15,7,2,ivory);for(let i of [-10,7])r(i,-12,4,8,ivory);r(-7,-5,14,4,ivory);r(-4,-2,8,3,ivory)}
+if(bride){roseSmall(6,-14);rose(0,8)}
+if(bride||groom){let d=bride?-1:1;r(d*4-1,-9,3,4,ink);r(d*9-1,-5,3,2,red);r(d*4-2,-6,4,2,'#fa8566')}
+else{for(let i of [-5,3]){r(i,-9,2,3,ink);r(i-1,-10,4,1,ink)}r(-3,-5,6,priest?1:4,ink);if(!priest)r(-2,-3,4,2,red)}
+c.restore()}
+function roseSmall(x,y){r(x-3,y,7,3,ivory);r(x-1,y-2,3,7,ivory);r(x-1,y,3,3,gold)}
+
+
+let bonus=0,mode=0,t=0,clock=0,px=180,target=180,men=[],fx=[],total=0,score=0,win=false,next=0,wave=0,lane=0,ending=0,audio,on=false,sent=false,keys={},best=0;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),duration=18;
+function tone(f,d=.1,v=.055){if(!on||!audio)return;let o=audio.createOscillator(),g=audio.createGain(),a=audio.currentTime;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(a+d)}
+const music = new Audio('bgm.mp3');
+music.loop = true;
+music.preload = 'none';
+music.volume = .65;
+let bellBuffer, bellSource, resultNumber=0, rung=-1;
+const bellData = fetch('bell.mp3').then(response => {
+  if(!response.ok) throw Error('bell.mp3');
+  return response.arrayBuffer()
+});
+function stopBell(){
+  if(bellSource){bellSource.stop();bellSource=null}
+}
+async function updateMusic(){
+  if(!on || document.hidden){music.pause();stopBell();return}
+  if(mode!==2){
+    stopBell();
+    try{await music.play()}catch(e){if(e.name!=='AbortError')console.warn(e)}
+    return
+  }
+  music.pause();
+  const number=resultNumber;
+  const buffer=await bellBuffer;
+  if(!on || document.hidden || mode!==2 || number!==resultNumber || rung===number)return;
+  rung=number;
+  bellSource=audio.createBufferSource();
+  bellSource.buffer=buffer;
+  bellSource.connect(audio.destination);
+  bellSource.start()
+}
+document.addEventListener('visibilitychange',updateMusic);
+$('#sound').onclick=()=>{
+  audio??=new (window.AudioContext||window.webkitAudioContext)();
+  audio.resume();
+  bellBuffer??=bellData.then(data=>audio.decodeAudioData(data));
+  on=!on;
+  $('#sound').textContent=on?'♫ ✓':'♫ ×';
+  updateMusic()
+}
+function reset(m){speed=0;push=0;lastHit=0;build();mode=m;men=[];fx=[];px=target=180;bonus=t=total=score=best=wave=lane=ending=0;next=.45;win=sent=false;$('#intro').hidden=!!m;$('#how').hidden=!!m;$('#result').hidden=true;$('footer').hidden=!!m;menu.style.visibility=m?'hidden':'visible';if(!m||music.paused)updateMusic();if(m)tone(392,.6)}
+$('#start').onclick=$('#again').onclick=()=>reset(1);$('#home').onclick=()=>reset(0);
+function move(e){if(mode!=1)return;let rect=cv.getBoundingClientRect();target=clamp((e.clientX-rect.left)/rect.width*360,38,322)}
+document.onpointerdown=e=>{if(!e.target.closest('button,select,dialog'))move(e)};document.onpointermove=e=>{if(e.buttons||e.pointerType=='mouse')move(e)};
+onkeydown=e=>keys[e.key]=1;onkeyup=e=>keys[e.key]=0;onblur=()=>keys={};
+
+const colors=['#fff','#32ac70','#d25029','#00aad5','#ac62e4','#b47b38','#fa3981'];
+const tags=['','↔','◆','»','↻','Ⅱ','♥'];
+const names=['通常','サッカー部','ラグビー部','陸上部','体操部','元力士','初恋の人'];
+let speed=0,push=0,lastHit=0,queue=[],cursor=0;
+function build(){
+ queue=[];cursor=0;
+ const routes=[0,-.52,.26,.71,-.41,.05,-.78,.63,.1,-.74,.55,-.36,.72,-.69,.17,.84,-.61,-.16,.63,-.82,.46,.05,-.56,.73,-.69,.03,.84,-.63,-.16,.72,-.72,.48];
+ const roles=[0,0,0,1,0,3,0,4,2,0,1,5,3,0,4,2,1,0,5,3,0,4,1,0,2,3,0,4,1,0,3,6];
+ const mirror=R()<.5?-1:1;
+ for(let i=0;i<32;i++){
+ let p=i/31,arrival=1.86+15.92*(1.34*p-.34*p*p),lane=routes[i]*mirror;
+ let count=i==31?1:1+Math.floor(p**1.6*20)+(i>=14?1:0);
+ for(let j=0;j<count;j++){
+ let kind=j?0:roles[i],travel=kind==6?.44:1.33-.56*p;
+ let offset=j?((j%3)-1)*(14+15*p)+(R()-.5)*11:0;
+ let at=arrival+Math.floor((j+2)/3)*.022;
+ queue.push({start:at-travel,at,travel,lane:lane*133,offset,kind,id:queue.length,group:i,h:0,x:180,y:210,cut:0,move:j&&i>6?j%5:0})
+ }}
+ queue.sort((a,b)=>a.start-b.start)
+}
+function run(m){
+ let u=(t-m.start)/m.travel;
+ let z=m.kind==3?u<.62?u*.64:.3968+(u-.62)*1.5874:u;
+ let bend=0;
+ if(m.kind==1){
+ if(u>.46&&!m.cut)m.cut=clamp(m.lane+(px>=180+m.lane?-1:1)*(49+m.group*1.3),-135,135)-m.lane||-30;
+ bend=m.cut*clamp((u-.53)/.29,0,1);
+ }else if(m.kind==4)bend=54*S(5.3*u)*(1-u*.49);
+ m.x=180+(m.lane+m.offset)*(.22+.78*Math.min(1,z))+bend;
+ m.y=216+191*z;
+}
+function hit(m,k,dir){
+ if(m.kind==5&&!m.back){
+ m.back=true;m.start=t-.16;m.travel=.38;m.at=t+.22;m.lane=clamp(m.lane+dir*.1,-132,132);
+ tone(79,.17,.16);return}
+ m.h=k;m.life=0;m.dx=dir;m.dy=-(205+Math.abs(dir)*.23+Math.abs(speed)*.16);m.left=k==1?4:2;
+ let late=clamp((m.y-407)/42,0,1),mult=k==1?1+Math.floor(4.01*Math.min(1,Math.abs(speed)/710)):Math.min(k,8);
+ let value=k==1?(30000+Math.round(late**2*270)*1000)*mult:30000*mult;
+ total++;best=Math.max(best,k);score+=30000;bonus+=value-30000;
+ if(m.kind==2){push=(px>m.x?1:-1)*490;speed*=.3}
+ if(k==1||k>best-1){fx.push({x:m.x,y:m.y,k,age:0,value,mult});if(k==1||k%4==0)tone(160+30*k,.1,.065)}
+}
+function finish(ok){if(ok)bonus+=10000000;mode=2;win=ok;ending=clock;$('#result').hidden=false;$('footer').hidden=false;resultNumber++;updateMusic()}
+function tick(dt){
+clock+=dt;if(mode!=1)return;t+=dt;
+if(keys.ArrowLeft||keys.ArrowRight)target=clamp(target+dt*690*((keys.ArrowRight||0)-(keys.ArrowLeft||0)),38,322);
+let goal=clamp((target-px)*14,-730,730);
+speed+=clamp(goal-speed,-dt*5600,dt*5600);
+px=clamp(px+(speed+push)*dt,32,328);push*=Math.exp(-dt*9);
+if(px==32||px==328)speed*=.4;
+while(cursor<queue.length&&queue[cursor].start<=t){let m=queue[cursor++];men.push(m);if(m.kind||!m.id)tone(m.kind==6?960:285,.17)}
+for(let m of men){
+ if(m.h){m.life+=dt;m.x+=dt*m.dx;m.y+=dt*m.dy;m.dy+=dt*440;continue}
+ run(m);
+ let diff=m.x-px;
+ if(m.y>=407&&m.y<=451&&Math.abs(diff)<(m.kind==6?32:42)){
+ hit(m,1,diff*5.7+speed*.34)
+ }else if(m.y>451){lastHit=m.kind;finish(false);return}
+}
+for(let m of men)if(m.h&&m.life>.008&&m.life<.38&&m.y>245&&m.left>0){
+ for(let a of men){
+ if(a.h||a.kind==6||a.kind==5||a.y>m.y+6||Math.abs(a.x-m.x)>22||Math.abs(a.y-m.y)>19)continue;
+ hit(a,m.h+1,m.dx*.72+(a.x-m.x)*4);
+ if(!--m.left)break
+ }}
+men=men.filter(m=>!m.h||m.life<.52);fx=fx.filter(f=>(f.age+=dt)<.45);
+if(t>=duration&&total==queue.length)finish(true)
+}
+function couple(y,d,z){actor(180-d,y,z,2);actor(180+d,y,z,3);if(d<=14*z)label('♥',180,y-42*z,16,red)}
+function draw(){
+c.drawImage(bg,0,0,360,600);
+let p=Math.min(1,t/duration),q=(1-p)**2,open=mode?Math.min(1,t*2.3):1;
+for(let i=-1;i<=1;i+=2){c.save();c.translate(180,0);c.scale(i,1);let x=open*44;r(x,164,46,82,ink);r(x+2,166,42,78,'#863d32');for(let j of [169,208]){r(x+6,j,34,33,'#592336');r(x+9,j+3,28,26,'#ad573a')}r(x+3,201,5,5,gold);c.restore()}
+if(open>.85&&!(mode==2&&win))for(let i=0;i<72;i++)actor(180+(i%9-4)*(9+i*.085),190+Math.floor(i/9)*10+S(clock*10+i)*2,.44+i*.006,0,clock*13+i,0,i);
+if(mode==0){
+for(let i=0;i<16;i++)actor(180+S(i*2.5)*(65+i*2),265+i*7+S(i+clock*9)*3,1+i*.038,0,clock*12+i,0,i);
+actor(180,393+S(clock*4)*2,2.55,1);couple(466,49+S(clock*2)*4,1.7);
+c.save();c.translate(180,95);c.rotate(-.065);
+label(w[1],0,5,46,red,336,10);label(w[1],0,0,46,ivory,336,6);label(w[2],0,45,30,gold,265,6);label('H A R D',0,77,16,'#ff8177',130,5);c.restore();
+r(0,473,360,127,'#261429ee');label(w[4],180,485,14); 
+}else if(mode==1){
+
+let lead=men.filter(m=>!m.h).sort((a,b)=>a.at-b.at)[0];
+for(let m of men.slice().sort((a,b)=>a.y-b.y||a.kind-b.kind)){
+ if(m.y<207)continue;
+ let z=clamp((m.y-218)/205,0,1),a=m.h?m.life*14:m.kind==4?z*6.28:m.move==1?z*z*1.45:m.move==2?-z*z*1.22:0;
+ if(!m.h&&m.kind==6){for(let j=1;j<=5;j++)r(m.x-12+j*4,m.y-26-j*7,3,35,'#ff92bb')}
+ actor(m.x,m.y-(m.move==1?S(z*3.14)*24:0),(.72+z*.97)*(m.kind==5?1.25:1),0,clock*18+m.id,a,m.id,m.kind)
+}
+for(let m of men)if(!m.h&&m.kind)label(m.back?'Ⅰ':tags[m.kind],m.x,m.y-37,21,colors[m.kind],38,4)
+r(22,450,316,3,gold);
+r(px-41,447,82,4,'#fff1c4');actor(px,436,1.86,1,0,speed*.00023);
+couple(544,18+q*62,1.85);
+let visible=fx.slice(-2);for(let f of visible){c.globalAlpha=1-f.age/.45;label('✦',f.x,f.y,24,gold);label((f.k>1?'CHAIN '+f.k:'×'+f.mult)+'  +'+f.value.toLocaleString(),clamp(f.x,78,282),f.y-47-f.age*117-(visible.indexOf(f)?0:21),14,gold,150)}c.globalAlpha=1;
+r(0,0,360,55,'#24152efa');label(points().toLocaleString()+' pt',105,26,23,gold,195);label('×'+total,251,26,17);
+if(lead&&lead.kind){let k=lead.kind;label(tags[k]+' '+(menu.value==0?names[k]:guides[menu.value][k+2]),180,82,19,colors[k],220,5)}
+r(0,570,360,30,ink);r(8,579,206,10,'#744659');r(8,579,206*(1-q),10,red);label('♥ '+(100*q).toFixed(2)+' mm',286,584,15);
+if(t<1.9||t>14&&t<15.1)label(w[8],180,138,30,ivory,310,6);
+}else{
+for(let i=0;i<Math.min(95,total);i++)actor(24+(i*71)%309,215+i%16*9,1.2,0,i,1.45+S(i)*.4,i);
+if(win)couple(322,25,2.6);else{couple(322,85,2.3);actor(180,320,2.9,0,1,0,2)}
+if(win)for(let i=0;i<80;i++)r(i*53%360,(i*79+clock*64)%370,4,6,[gold,red,ivory][i%3]);
+label(w[1]+' '+w[2],180,78,15);label(w[win?9:10],180,128,40,win?gold:ivory,328,7);
+r(0,354,360,246,'#24152ef7');r(0,354,360,3,gold);
+label(w[11]+'  '+total+(menu.value==0?'人':'')+'   /   CHAIN ×'+best,180,375,15);label(w[12]+'  ¥'+score.toLocaleString(),180,402,16);label(win?'+10,000,000 pt':(menu.value==0?'突破した元カレ　'+names[lastHit]:'GAME OVER'),180,424,13,win?gold:ivory);
+label(points().toLocaleString()+" pt",180,452,27,gold);if(clock-ending<.22)r(0,0,360,600,'rgba(255,255,255,'+(1-(clock-ending)/.22)+')')
+}}
+let prev=performance.now();function frame(now){let d=Math.min(.15,(now-prev)/1000);prev=now;while(d>0){tick(Math.min(d,.008));d-=.008}draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+
+
+const guides=[
+'遊び方|左右にドラッグ。急に切り返すと神父が滑ります。1人でも通すと終了。|中央で弾くと正面へ、端で弾くと斜めへ。走りながら当てると遠くまで飛びます。|サッカー部のフェイント|ラグビー部の押し返し|陸上部の急加速|体操部の側転|元力士は2回阻止|初恋の人は直接阻止|遅いほど3万〜30万点。移動速度で最大5倍、連鎖は1人3万点×最大8倍。結婚成立で1,000万点。ご祝儀は1人3万円。',
+'How to play|Drag sideways. Allow for braking. One miss ends the wedding.|Center hits launch straight, edge hits at an angle. Speed adds distance.|Football feint|Rugby shove|Sprint|Cartwheel|Block twice|First love: direct hit only|Late hits 30–300k, speed ×5 max. Chains 30k ×8 max. Wedding +10M.',
+'방법|좌우 드래그. 관성 주의! 한 명만 놓쳐도 종료.|중앙은 직선, 끝은 대각선. 빠를수록 멀리 날아갑니다.|페인트|밀치기|가속|옆돌기|두 번 막기|첫사랑은 직접 막기|늦게 막으면 3만~30만, 속도 최대 5배. 연쇄 최대 8배. 결혼 +1000만.',
+'玩法|左右拖动，注意惯性。漏一人就结束。|中间直弹，两侧斜弹。速度越快弹得越远。|假动作|推开|加速|侧翻|挡两次|初恋需直接挡住|越晚挡分越高，3万至30万，速度最高5倍，连锁最高8倍，结婚加1000万。',
+'玩法|左右拖動，注意慣性。漏一人就結束。|中間直彈，兩側斜彈。速度越快彈得越遠。|假動作|推開|加速|側翻|擋兩次|初戀需直接擋住|越晚擋分越高，3萬至30萬，速度最高5倍，連鎖最高8倍，結婚加1000萬。',
+'Cómo jugar|Arrastra y frena con tiempo. Un fallo acaba la boda.|Centro recto, borde diagonal. Más velocidad, más alcance.|Finta|Empujón|Aceleración|Voltereta|Bloquea dos veces|Primer amor: bloqueo directo|Al límite 30–300 mil, velocidad hasta ×5, cadena hasta ×8. Boda +10 M.',
+'Como jogar|Arraste e freie cedo. Um erro encerra a festa.|Centro reto, borda diagonal. Mais velocidade, maior alcance.|Finta|Empurrão|Aceleração|Estrela|Bloqueie duas vezes|Primeiro amor: bloqueio direto|No limite 30–300 mil, velocidade até ×5, corrente até ×8. Casamento +10 M.',
+'Règles|Glissez et anticipez le freinage. Un échec suffit.|Centre droit, bord oblique. La vitesse augmente la portée.|Feinte|Poussée|Sprint|Roue|Bloquez deux fois|Premier amour : blocage direct|Au dernier instant 30–300 k, vitesse ×5 max, chaîne ×8 max. Mariage +10 M.',
+'Spielregeln|Seitlich ziehen und früh bremsen. Ein Fehler beendet das Spiel.|Mitte gerade, Rand schräg. Tempo erhöht die Reichweite.|Finte|Schubser|Sprint|Radschlag|Zweimal stoppen|Erste Liebe direkt stoppen|Spät abwehren 30–300 Tsd., Tempo bis ×5, Kette bis ×8. Hochzeit +10 Mio.'
+].map(x=>x.split('|'));
+$('#how').onclick=()=>{let g=guides[menu.value];popup(g[0]);item('p',g[1]);item('p',g[2]);for(let i=1;i<=6;i++)item('div',tags[i]+'  '+g[i+2]);item('p',g[9]);dlg.scrollTop=0}
+function popup(title){$('h2').textContent=title;box.replaceChildren();dlg.showModal()}
+function item(tag,str){let a=document.createElement(tag);a.textContent=str;box.append(a);return a}
+$('#closeBtn').onclick=()=>dlg.close();$('#rules').onclick=()=>{popup(w[6]);item('p',w[7])}
+let serial=0;
+$('#rank').onclick=()=>{
+popup(w[5]);let id=++serial,status,btn,input,list;
+if(mode==2){item('p',points().toLocaleString()+' pt');input=item('input','');input.placeholder=w[15];input.maxLength=12;btn=item('button',sent?w[21]:w[16]);btn.onclick=()=>{if(input.value.trim())fetchRank({n:input.value.trim(),s:points()});else input.focus()}}
+status=item('p','');list=item('ol','');
+async function fetchRank(data){
+if(btn)btn.disabled=true;status.textContent='…';
+try{let res=await fetch('https://hfxeeliebgszguzuuvxu.supabase.co/rest/v1/rpc/matta_rank',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(data)});if(!res.ok)throw Error();let rows=await res.json();if(id!=serial)return;
+if(data.n){sent=true;btn.textContent=w[21]}status.textContent=rows.length?'':w[20];list.replaceChildren();for(let a of rows){let li=document.createElement('li'),b=document.createElement('b');b.textContent=a.score.toLocaleString();li.append(b,document.createTextNode(a.player));list.append(li)}
+}catch{status.textContent=w[17]}finally{if(btn)btn.disabled=sent}}
+fetchRank({})}
+function points(){return score+bonus}
+$('#post').onclick=async()=>{
+ending=clock-1;draw();let photo=document.createElement('canvas');photo.width=1080;photo.height=1434;photo.getContext('2d').drawImage(cv,0,0);
+let blob=await new Promise(resolve=>photo.toBlob(resolve)),file=new File([blob],'matta.png',{type:'image/png'}),text=w[1]+w[2]+' HARD '+w[win?9:10]+' / '+w[11]+' '+total+' / '+points().toLocaleString()+' pt'+(location.protocol=='https:'?' '+location.href:'');
+try{if(navigator.canShare?.({files:[file] })){await navigator.share({files:[file],text});return}}catch(e){if(e.name=='AbortError')return}
+popup(w[14]);item('p',w[18]);let a=item('a',w[19]);a.href=URL.createObjectURL(blob);a.download=file.name;let x=item('a',w[14]);x.href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text);x.target='_blank';x.rel='noopener'}
+</script></html>
