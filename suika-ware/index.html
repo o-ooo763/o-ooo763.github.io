@@ -4137,11 +4137,30 @@ three/build/three.module.js:
     Y = V(0, 1, 0),
     scene = new T.Scene(),
     cam = new T.PerspectiveCamera(61, 0.6, 0.03, 80),
-    renderer = new T.WebGLRenderer({
-      antialias: true,
-      preserveDrawingBuffer: true,
-      alpha: true,
-    });
+    surfaceCanvas = document.createElement("canvas");
+  const context = surfaceCanvas.getContext("webgl2", {antialias:true,alpha:true,preserveDrawingBuffer:true}) ||
+    surfaceCanvas.getContext("webgl2", {antialias:false,alpha:true});
+  if (!context) {
+    const help = [
+      "3D画面を表示できません。WebGL 2 が使えるブラウザで開いてください。",
+      "3D unavailable. Open this game in a browser with WebGL 2 enabled.",
+      "WebGL 2를 지원하는 브라우저에서 열어 주세요.",
+      "请使用支持 WebGL 2 的浏览器打开游戏。",
+      "請使用支援 WebGL 2 的瀏覽器開啟遊戲。",
+      "Abre el juego en un navegador con WebGL 2 activado.",
+      "Abra o jogo em um navegador com WebGL 2 ativado.",
+      "Ouvrez le jeu dans un navigateur avec WebGL 2 activé.",
+      "Bitte in einem Browser mit aktiviertem WebGL 2 öffnen."
+    ];
+    const notice = document.createElement("p");
+    notice.style.cssText = "position:absolute;top:40%;padding:0 10%;line-height:1.8";
+    cv.after(notice);
+    $("#start").hidden = $("#hint").hidden = $("#sound").hidden = true;
+    lang.onchange = () => { labels(); notice.textContent = help[+lang.value] };
+    lang.onchange();
+    return;
+  }
+  const renderer = new T.WebGLRenderer({canvas:surfaceCanvas,context,alpha:true});
   renderer.setSize(600, 1000);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
