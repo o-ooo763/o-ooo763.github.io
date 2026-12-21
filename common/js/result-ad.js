@@ -1,0 +1,21 @@
+(() => {
+  const site=window.GameCenter;
+  const mount=document.getElementById('ad');
+  if(!mount||mount.dataset.ready)return;
+  mount.dataset.ready='true';
+  const {client,slot}=site.ads;
+  if(!/^ca-pub-\d+$/.test(client)||!/^\d+$/.test(slot)||location.protocol!=='https:')return;
+  const w=mount.clientWidth>=728&&mount.clientHeight>=90?728:320;
+  const h=w===728?90:50;
+  if(mount.clientWidth<w||mount.clientHeight<h)return;
+  const ad=document.createElement('ins');
+  ad.className='adsbygoogle';
+  ad.style.cssText='display:block;margin:auto;width:'+w+'px;height:'+h+'px';
+  ad.dataset.adClient=client;ad.dataset.adSlot=slot;
+  mount.removeAttribute('aria-hidden');mount.append(ad);
+  const sdk=document.createElement('script');
+  sdk.async=true;sdk.crossOrigin='anonymous';
+  sdk.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+client;
+  document.head.append(sdk);
+  (window.adsbygoogle=window.adsbygoogle||[]).push({});
+})();
