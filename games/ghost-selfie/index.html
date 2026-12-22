@@ -4,7 +4,7 @@
 [hidden]{display:none!important}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:7px}header,footer,section{position:absolute;left:5%;width:90%}header{top:max(2%,env(safe-area-inset-top));font:12px monospace;letter-spacing:1px;z-index:3}header b{color:#ff483c;font-size:15px}button,select,input{color:inherit;font:inherit;background:#101514bd;border:1px solid #ffffff42;border-radius:5px;padding:9px;cursor:pointer;touch-action:manipulation}button:active{background:#722926}select{font-size:12px;max-width:28cqw}#sound{font:bold 12px monospace}h1{font:900 6.8cqw/1.32 'Yu Mincho','Hiragino Mincho ProN','Noto Serif CJK JP',serif;letter-spacing:.045em;text-shadow:0 2px 8px #000;margin:.32em auto;white-space:pre-line}small{font:11px monospace;letter-spacing:.24em;color:#f69f8c}#intro{top:10%;pointer-events:none}#home{bottom:2.2%}p{white-space:pre-line;line-height:1.65;white-space:pre-line;margin:8px auto}#hint{font-size:clamp(12px,3.55cqw,17px);text-shadow:0 1px 4px black}#go,#retry{background:#f0eee3;color:#171816;font-weight:bold;width:100%;padding:1.7cqh;border:0;font-size:16px;letter-spacing:.07em;margin:1cqh auto}#home .row button{flex:1;background:none;border:none;font-size:13px;color:#deded7}
 #hit{cursor:crosshair;z-index:2}#hud{top:10%;pointer-events:none}#price,#total{font:bold 8cqw/1.33 monospace;letter-spacing:-.045em;text-shadow:0 2px 10px black}#range{font:16px monospace}#shoot{bottom:4%;pointer-events:none;font-size:13px}#shoot:after{content:"";display:block;background:white;border:4px solid #131815;outline:3px solid white;width:8cqh;height:8cqh;border-radius:50%;margin:12px auto}
 #result{bottom:2%;font-size:13px}#result .row button{flex:1;padding:11px 3px}#caption{font: bold 5.1cqw serif;color:#ff9c83}#details{font:14px monospace}#back{background:transparent;border:none;text-decoration:underline}#flash{pointer-events:none;z-index:5;opacity:0}dialog{color:white;background:#101615;border:1px solid #767975;padding:20px;width:min(90%,390px);white-space:pre-line;line-height:1.7}dialog::backdrop{background:#000b}input{width:60%;font-size:16px}ol{text-align:left;max-height:32vh;overflow:auto}li{padding:5px;border-bottom:1px solid #ffffff25}#preview{width:100%;max-height:62dvh;object-fit:contain;user-select:auto}
-</style>
+#hud{top:auto;bottom:19%;text-shadow:0 1px 6px black}#price{font-size:7cqw}#shoot{bottom:2%}#intro{top:9%}#intro small{display:none}#intro h1{font-size:6.3cqw!important;text-shadow:0 0 8px black,0 1px 15px black}#home{background:linear-gradient(transparent,#0009)} </style>
 <main><canvas id=view></canvas><img id=photo hidden><div class=shade></div>
 <header><div><b>●</b> 02:13 <span id=rec>CAM 01</span></div><div class=row><button id=sound>♪ ×</button><select id=lang aria-label="Language"></select></div></header>
 <section id=intro><small>GHOST SELFIE　/　01</small><h1 id=title></h1></section>
@@ -91,6 +91,181 @@ function alignFingers(mm){
  }
  if(min<800)rig.touch.mesh.position.y-=(min-mm*1.62)*(-rig.touch.mesh.position.z)/F
 }
+const V=T.Vector3,PI=Math.PI,smooth=x=>(x=clamp(x),x*x*(3-2*x))
+const den=new T.Group,limbs=[],fibres=[]
+const roof=815,vanish=.119
+function world(v){return new V(v.x,v.y-vanish*v.z,v.z)}
+function skinMap(name,w,h,draw){
+ const a=document.createElement('canvas');a.width=w;a.height=h
+ draw(a.getContext('2d'),w,h)
+ let m=new T.CanvasTexture(a);m.colorSpace=T.SRGBColorSpace;assets[name]=m
+}
+function part(geo,material,order=1){
+ let m=new T.Mesh(geo,material);den.add(m);m.renderOrder=order;m.frustumCulled=false;return m
+}
+function material(map,lit=true){
+ const opt={map:assets[map],transparent:true,side:T.DoubleSide,alphaTest:.19}
+ return lit?new T.MeshStandardMaterial({...opt,roughness:.9}):new T.MeshBasicMaterial(opt)
+}
+function bone(r0,r1,tex,cloth){
+ const geom=new T.CylinderGeometry(r1,r0,1,26,32,false),p=geom.attributes.position
+ for(let i=0;i<p.count;i++){
+  let h=p.getY(i)+.5,a=Math.atan2(p.getX(i),p.getZ(i))
+  let q=cloth?1+.017*sin(9*a+2*h)+.024*sin(h*26+3*sin(a*2))+.046*cos(h*14+sin(a*4))+.07*sin(PI*h):1+.08*sin(PI*h*1.5)
+  p.setX(i,p.getX(i)*q);p.setZ(i,p.getZ(i)*q)
+ }
+ geom.computeVertexNormals()
+ return part(geom,material(tex))
+}
+const Y=new V(0,1,0)
+function span(m,a,b){
+ let v=b.clone().sub(a)
+ m.position.copy(world(a)).lerp(world(b),.5)
+ m.quaternion.setFromUnitVectors(Y,world(b).sub(world(a)).normalize())
+ m.scale.y=world(a).distanceTo(world(b))+8
+}
+function round(tex,x,y,z){
+ let m=part(new T.SphereGeometry(1,24,18),material(tex))
+ m.scale.set(x,y,z);return m
+}
+function setupCrawl(){
+ S.add(den)
+ for(let key of ['man','woman','peace'])rig[key].mesh.material.depthTest=false
+ const source=assets.ghost.image
+ skinMap('head',source.width,source.height,(c,w,h)=>{
+  c.drawImage(source,0,0)
+  let img=c.getImageData(0,0,w,h),a=img.data
+  for(let i=0;i<w*h;i++){
+   const x=i%w/w,y=Math.floor(i/w)/h
+   const mask=clamp((.39-y)*48)+clamp((x-.218)*60)*clamp((.75-x)*65)*clamp((.57-y-.065*Math.abs(x-.54))*80)+clamp((90-a[i*4+1])/45)*(1-clamp((y-.38)*16)*clamp((.57-y)*33)*clamp((x-.36)*20)*clamp((.704-x)*43))*clamp((x-.2)*50)*clamp((.75-x)*50)*clamp((.97-y-.074*sin(x*180))*23)
+   a[i*4+3]*=clamp(mask)
+  }c.putImageData(img,0,0)
+ })
+ skinMap('linen',384,384,(c,w,h)=>{c.drawImage(source,924,740,94,588,0,0,w,h);for(let i=0;i<7600;i++){c.fillStyle=i%2?"#231f1726":"#cbc7bc28";c.fillRect(rnd()*w,rnd()*h,rnd()*5,rnd()*7)}})
+ skinMap('pale',256,256,(c,w,h)=>c.drawImage(assets.reach.image,292,478,120,255,0,0,w,h))
+ skinMap('shade',128,128,(c,w,h)=>{let g=c.createRadialGradient(64,64,1,64,64,64);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h)})
+ skinMap('palm',650,1211,(c,w,h)=>{c.drawImage(assets.reach.image,0,0);c.clearRect(0,0,w,440);c.clearRect(0,0,207,560);c.clearRect(412,0,238,545)
+  c.globalCompositeOperation='destination-in'
+  const fade=c.createLinearGradient(0,435,0,593)
+  fade.addColorStop(0,'transparent');fade.addColorStop(1,'black')
+  c.fillStyle=fade;c.fillRect(0,0,w,h)})
+ shape('face','head',900,1125,.5,.31,1860,'ghost')
+ let face=rig.face.mesh;den.add(face);face.material.depthTest=false
+ den.collar=round('linen',163,108,130)
+ den.chest=round('linen',188,132,366)
+ den.neck=bone(87,76,'pale',false)
+ den.lamp=new T.PointLight(0xbfefff,1180000,7000)
+ den.add(den.lamp)
+ den.ambient=new T.HemisphereLight(0xc4dfdc,0x657579,.83);den.add(den.ambient)
+ for(let s of [-1,1])for(let leg of [false,true]){
+  let palm=part(new T.PlaneGeometry(218,406,104,134).translate(-8.7,-68.5,0),material('palm',false),1.6)
+  let shadow=part(new T.PlaneGeometry(275,385),new T.MeshBasicMaterial({map:assets.shade,transparent:true,depthWrite:false,side:T.DoubleSide}),.5)
+  shadow.rotation.x=-PI/2
+  let l={s,leg,shadow,palm,upper:bone(leg?74:63,leg?56:49,'linen',true),lower:bone(leg?55:45,leg?33:29,'pale',false),joint:round('linen',leg?60:51,leg?60:51,leg?60:51),root:round('linen',70,73,83)}
+  if(leg){palm.visible=false;l.foot=round('pale',39,28,99)}
+  limbs.push(l)
+  if(!leg&&s===1){rig.paw={mesh:palm};outline("paw","reach",0,1,.70,.997,true)}
+ }
+ for(let i=0;i<91;i++){
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.BufferAttribute(new Float32Array(12*3),3))
+  const line=new T.Line(geo,new T.LineBasicMaterial({color:i%5?0x080b0b:0x242627,transparent:true,opacity:.89}))
+  line.frustumCulled=false;line.renderOrder=2.3;den.add(line);fibres.push(line)
+ }
+}
+function crawlCeiling(t,d,intro){
+ const mm=intro?995:d
+ const grab=smooth(1-mm/570),z=1700+Math.max(0,mm-570)*.82
+ const stride=740,cycle=(1700-z)/stride+.489+.011*smooth((680-mm)/110),phase=2*PI*cycle
+ const sway=sin(phase)*46,heave=cos(phase*2)*25
+ const x=56+sway+grab*122
+ const shoulder=new V(x,roof-332+heave-137*grab,-z)
+ const hip=new V(46-sway*.45,roof-179-heave*.46,-z-553)
+ den.chest.position.copy(world(shoulder)).lerp(world(hip),.5)
+ den.chest.lookAt(world(shoulder))
+ const neck=shoulder.clone().add(new V(29+39*grab,-81-34*grab+8*sin(t*3),205+145*grab))
+ den.collar.position.copy(world(shoulder)).add(new V(0,-52,68))
+ span(den.neck,shoulder,neck)
+ let face=rig.face.mesh
+ face.position.copy(world(neck));face.rotation.set(.024*cos(t*3),.075*sin(phase),.13*sin(phase)+.05*sin(t*2))
+ face.scale.setScalar(.65+.19*grab);face.renderOrder=2.1
+ face.material.color.setRGB(.81,.94,.95).multiplyScalar(.26+.75*clamp(1900/z))
+ den.lamp.position.set(-230,372,-z+940)
+ const handsFree=mm<=5
+ for(let l of limbs){
+  const {s,leg}=l,side=leg?-s:s
+  const root=(leg?hip:shoulder).clone().add(new V(s*(leg?113:149),s*19*sin(phase),0))
+  const offset=side<0?.5:0,u=cycle+offset,progress=u-Math.floor(u)
+  const lift=clamp((progress-.56)/.44),arc=sin(PI*lift)
+  const track=1700-stride*(Math.floor(u)-offset+.287-.489+smooth(lift))
+  let end=new V(s*(leg?295:332)+55,roof-(leg?29:22)-121*arc,-track+(leg?-778:118))
+  const release=!leg&&(s>0?grab:handsFree?1:0)
+  l.shadow.position.copy(world(new V(end.x,roof,end.z+(leg?-50:104))))
+  l.shadow.material.opacity=(1-.91*arc)*(1-release)
+  if(leg){
+   l.foot.position.copy(world(end)).add(new V(0,0,-52));l.foot.rotation.y=.25*s
+  }else{
+   let palm=l.palm
+   if(s===1){
+  
+    end.lerp(new V(442,-132,-1340),grab)
+    palm.rotation.set(-PI/2*(1-grab),0,-.42*grab,'ZXY')
+    palm.scale.setScalar(1+.41*grab)
+    palm.position.copy(world(end))
+    if(mm<255){
+     const influence=smooth((255-mm)/112)
+     const tipX=rig.man.mesh.position.x*F/-rig.man.mesh.position.z+540+375
+     const tipY=rig.man.mesh.position.y*F/rig.man.mesh.position.z+960+310
+     place('touch',tipX,tipY,1,.49,0,0,4,.93)
+     alignFingers(mm)
+     let touch=rig.touch.mesh
+     touch.updateMatrixWorld()
+     const wrist=new V(0,403,0).applyMatrix4(touch.matrixWorld)
+     const initial=palm.position.clone();palm.position.copy(wrist)
+     palm.rotation.z-=.07*influence
+     palm.scale.setScalar(1.41-.06*influence)
+     const alt=rig.touch
+     rig.touch=rig.paw
+     alignFingers(mm)
+     const corrected=palm.position.clone()
+     rig.touch=alt
+     palm.position.copy(initial).lerp(corrected,influence)
+     end.copy(palm.position);end.y+=vanish*end.z
+    }
+    palm.renderOrder=grab>.55?4:1.6;palm.material.depthTest=grab<.55
+   }else{
+    palm.rotation.set(-PI/2,0,0);palm.position.copy(world(end))
+    if(handsFree)end.set(-185,259,-1340)
+   }
+   if(s>0&&grab>0){
+    end.x-=grab*26;end.y-=grab*55
+   }
+   palm.visible=!(s<0&&handsFree)
+   palm.material.color.setRGB(.76,.86,.88)
+  }
+  const axis=end.clone().sub(root),len=axis.length()
+  axis.normalize()
+  const bend=new V(s*.89,-.47,leg?.58:-.16)
+  bend.addScaledVector(axis,-axis.dot(bend)).normalize()
+  if(!leg&&s>0&&grab>.42){
+    let normal=new V(.21,.1,-1)
+    normal.addScaledVector(axis,-axis.dot(normal)).normalize()
+    bend.lerp(normal,smooth((grab-.42)/.58)).normalize()
+  }
+  const joint=root.clone().lerp(end,.5).addScaledVector(bend,Math.sqrt(Math.max(35**2,(leg?402:396)**2-len**2/4)))
+  span(l.upper,root,joint);span(l.lower,joint,end)
+  l.root.position.copy(world(root));l.joint.position.copy(world(joint))
+ }
+ rig.touch.mesh.visible=false
+ place('peace',300,555,.72,-.29,.02,0,2,.89,handsFree?1:0)
+ for(let i=0;i<fibres.length;i++){
+  let p=fibres[i].geometry.attributes.position,s=i%2?1:-1
+  for(let j=0;j<12;j++){
+   let u=j/11
+   p.setXYZ(j,face.position.x+s*(118+26*sin(i*7)+u*29)+u*u*27*sin(t*3-u*2+i*.08),face.position.y+45-u*(365+112*cos(i)),face.position.z+34*cos(i*3)+26*u)
+  }p.needsUpdate=true
+ }
+}
 function buildRoom(){
  shape('hall','hall',1215,2160,.5,.5,3000,'hall')
  shape('man','man',1160,1450,.56,.32,1450,'man')
@@ -104,6 +279,7 @@ function render(t,d,intro=false,swap=false){
  C.position.set(5*sin(1.93*t)+flinch*1.3,4*cos(2.13*t),2*sin(t*3))
  C.rotation.z=.005*sin(1.7*t)+flinch*.0018
  place('hall',540,960,1,0,0,0,0,.81-.48*flicker)
+ den.visible=!swap;rig.woman.mesh.visible=swap;
  if(swap){
   place('man',285,306,.38,Math.PI-.25,.08,0,1,.51)
   place('woman',577,959,1.46,.09,.015,0,2,.99)
@@ -113,15 +289,7 @@ function render(t,d,intro=false,swap=false){
   const breath=sin(t*3.1),tremor=stress*sin(t*19)
   const mx=471+breath*4+tremor,my=1036+4*cos(2.4*t)
   place('man',mx,my,.90,.007*breath,.017*sin(t*2.3),.009*cos(t*1.57),3,.90-.09*flicker)
-  const k=intro?.87:1/(1+d/1020),bob=sin(5.4*t)
-  let size=k*(1+.065*stress)
-  let gx=694+147*k+sin(t*2.14)*(120*(1-k)+9),gy=632-55*k+18*bob*(1-stress)+10*sin(2*t)
-  place('woman',gx,gy,size,-.055+.09*sin(t*1.95),.07*cos(t*2.44),.032*sin(t*4),1,.31+.68*k-.07*flicker)
-  const reach=intro?.855:clamp(1-d/525)
-  const tipX=mx+375+Math.max(0,1-reach-.26)*480,tipY=my+319-(1-reach)*850
-  place('touch',tipX,tipY,.79+.21*reach,.49+.17*(1-reach),0,0,4,.89,clamp(reach*4))
-  if(!intro&&d<=135)alignFingers(d);
-  place('peace',294,655,.72,-.29,.02,0,2,.89,d<=5&&!intro?1:0)
+  crawlCeiling(t,d,intro)
  }
  R.render(S,C)
 }
@@ -131,7 +299,7 @@ async function prepare(){
   const tex=await loader.loadAsync(name+'.webp')
   tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=2;assets[name]=tex
  }))
- buildRoom();outline('man','man',.823,.997,.51,.74,false);outline('touch','reach',0,1,.70,.997,true);render(1,0,true);$('go').disabled=false;requestAnimationFrame(frame)
+ buildRoom();setupCrawl();outline('man','man',.823,.997,.51,.74,false);outline('touch','reach',0,1,.70,.997,true);render(1,0,true);$('go').disabled=false;requestAnimationFrame(frame)
 }
 const words={
 ja:'日本語|もう少し寄ってください。|近いほど、写真は高く売れる。\n肩に触れられる前に、タップで撮影。|カメラを構える|ランキング|配信について|実況・動画投稿は収益化を問わず自由です。連絡は不要です。ゲーム本体の再配布・販売は禁止します。|買取査定額|画面をタップして撮影|撮影者が交代しました。|心霊写真 買取成立|もう一枚|Xにポスト|画像保存|タイトルへ|この端末の記録|名前|登録|画像を保存して、Xで添付してください。|二人でピース。|もう来る。|まだ記録がありません。',
