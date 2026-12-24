@@ -50,7 +50,7 @@ function render(){
   const [id,cat,words,guide]=game,name=words[index],url=id==='holy-nights'?'/games/holy-nights/':id==='night-mart'?'/games/night-mart/':id==='shinsou'?'/games/shinsou/':id==='ideal-lover'?'/games/ideal-lover/':id==='ghost-selfie'?'/games/ghost-selfie/':id==='potato'?'/potato.html':'/'+id+'/';
   return `<article class="game"><a class="thumb" href="${url}" target="_blank" rel="noopener" aria-label="${t[7]} · ${name.replaceAll('"','&quot;')}">${art(id)}${games.indexOf(game)<3?'<span class="tag new">'+t[25]+'</span>':''}</a>
   <div class="game-body"><h3>${id==='night-mart'&&index===0?name.replace('バイト','<span style="color:#d32825">バイト</span>'):name}</h3><p class="desc">${words[index+1]}</p>
-  ${guide?'<a class="guide-link" href="/game-guide.html#'+id+'">'+t[18]+(index?' (日本語)':'')+'</a>':''}
+  ${id?'<a class="guide-link" href="/guides/'+id+'.html">'+t[18]+(index?' (日本語)':'')+'</a>':''}
   <div class="game-meta"><span class="kind">${t[13+categories.indexOf(cat)]}</span>${plays(id)}</div>
   <div class="game-bottom"><a class="play" href="${url}" target="_blank" rel="noopener">${t[7]} <span>↗</span></a></div></div></article>`;
  }).join('')||'<p class="empty">'+t[19]+'</p>';
