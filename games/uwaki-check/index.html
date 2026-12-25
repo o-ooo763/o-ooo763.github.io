@@ -59,13 +59,15 @@ h1,h2,h3,p{margin:0;text-wrap:balance}h1{font-size:72px;font-weight:850;line-hei
 body:lang(ja) .prompt{line-break:strict}
 body:lang(ja) .introtext{font-size:35px}
 #weight{position:absolute;inset:0;background:radial-gradient(ellipse 47% 17% at 9% 79%,#000e,transparent);pointer-events:none;opacity:0}
+#catalog{position:absolute;left:54%;transform:translateX(-50%);height:85px;font-size:29px;color:#ffabc0;white-space:nowrap;padding:0 12px}
+#catalog:before{content:'';width:11px;height:11px;background:currentColor;box-shadow:15px 0,0 15px,15px 15px;margin:0 28px 15px 0}
 </style><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5427367819792800" crossorigin="anonymous"></script></head>
 <body><div id="view"><div id="bg"></div><div id="world">
 <div id="room"></div><div id="weight"></div>
 <div id="grip"><div id="photo"></div>
 <div id="glass">
 <div id="scene"></div><div id="shade"></div><div id="presence" aria-hidden="true"></div><div id="shine"></div>
-<div id="app"><header><label id="loc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/><path d="M2 12H22"/></svg><span id="lname"></span><select id="lang" aria-label="Language"></select></label>
+<div id="app"><header><label id="loc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/><path d="M2 12H22"/></svg><span id="lname"></span><select id="lang" aria-label="Language"></select></label><a id="catalog" href="/games/" hidden></a>
 <button id="home" hidden><svg viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg></button><button id="sound"></button></header>
 <main id="page" aria-live="polite"></main></div><div id="snap"></div><div id="word"></div>
 <section id="sheet" role="dialog" aria-modal="true" hidden></section>
@@ -239,6 +241,9 @@ function content(html){
  page.innerHTML=html
  page.getAnimations().forEach(a=>a.cancel());page.style.animation='none';void page.offsetHeight;page.style.animation=''
  document.title=t[0][0];document.documentElement.lang=code
+ const catalog=$('#catalog')
+ catalog.hidden=mode==='play'
+ catalog.textContent=['ゲーム一覧','Games','게임 목록','游戏列表','遊戲列表','Juegos','Jogos','Jeux','Spiele'][locales.indexOf(code)]
  loc.hidden=mode==='play';home.hidden=!loc.hidden;home.setAttribute('aria-label',t[0][6])
  $('#lname').textContent=names[locales.indexOf(code)]
  drawSound()
