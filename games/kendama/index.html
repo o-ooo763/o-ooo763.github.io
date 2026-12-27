@@ -9,7 +9,13 @@
  <meta name="description" content="スマホのひと振りで遊ぶ、3Dけん玉。けん先や三つの皿を狙って技をつなごう。">
  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23ed482b'/%3E%3Cpath d='M8 13L20 17 32 13V21L23 20 25 32H15L17 20 8 21ZM18 14L20 5 22 14' fill='%23ffefcd'/%3E%3C/svg%3E">
  <link rel="stylesheet" href="style.css?v=5">
-</head>
+<style>
+.navRow{display:flex;align-items:center;justify-content:space-evenly;gap:6px;margin-top:10px;flex-wrap:wrap}
+.navRow .best,.navRow #back{margin:0}
+.gameList{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid #f8efd691;border-radius:12px;background:#072320cc;color:var(--ivory);font-size:14px;text-decoration:none}
+.gameList:hover{color:var(--gold);border-color:currentColor}
+@media(max-height:500px){.navRow{margin-top:2px}}
+</style></head>
 <body>
 <main id="app" data-view="home">
  <div id="sky"></div>
@@ -39,7 +45,7 @@
      </div>
      <p id="modeNote" aria-live="polite">玉の動きに合わせて自動ズーム</p>
      <button id="start" class="primary" disabled>スタート</button>
-     <div class="best"><svg viewBox="0 0 24 24"><path d="M6 4h12v5c0 5-4 7-6 7s-6-2-6-7ZM6 6H3q0 6 4 6M18 6h3q0 6-4 6M12 16v4M8 20h8"/></svg>自己ベスト <b id="record">0</b> 点</div>
+     <div class="navRow"><div class="best"><svg viewBox="0 0 24 24"><path d="M6 4h12v5c0 5-4 7-6 7s-6-2-6-7ZM6 6H3q0 6 4 6M18 6h3q0 6-4 6M12 16v4M8 20h8"/></svg>自己ベスト <b id="record">0</b> 点</div><a class="gameList" href="https://game-center-o.pages.dev/games/">ゲーム一覧</a></div>
     </div>
   </div>
  </section>
@@ -96,7 +102,7 @@
   <p id="stats"></p>
   <p id="last"></p>
   <button id="retry" class="primary">もう一度</button>
-  <button id="back">タイトルへ</button>
+  <div class="navRow"><button id="back">タイトルへ</button><a class="gameList" href="https://game-center-o.pages.dev/games/">ゲーム一覧</a></div>
  </div>
 </dialog>
 <script src="three.min.js"></script>
