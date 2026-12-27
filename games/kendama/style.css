@@ -24,7 +24,7 @@ header,#hud{position:absolute;top:calc(var(--top) + clamp(12px,3.2vh,40px));left
 .intro{position:absolute;left:29%;top:51%;width:min(33vw,392px);transform:translate(-50%,-50%);text-align:center}
 .title{display:inline-flex;position:relative;align-items:center;justify-content:center;flex-direction:column;margin-bottom:clamp(35px,7vh,95px);text-shadow:0 3px 22px #04161761}
 h1,h2,#callout,.title i{font-family:Ink,"Yu Mincho",serif;font-weight:400}
-h1{line-height:1.19;letter-spacing:.02em;font-size:min(10vw,15.6vh,158px);white-space:nowrap}
+h1{line-height:1.19;letter-spacing:.02em;font-size:min(7vw,11vh,112px);white-space:nowrap}
 .title i{display:grid;place-items:center;font-size:clamp(14px,1.45vw,26px);position:absolute;left:101%;bottom:30%;line-height:1.12;writing-mode:vertical-rl;background:#c43d27;color:var(--ivory);padding:5px 2px;box-shadow:0 0 0 2px #c43d27,inset 0 0 0 1px #ffd7b4c7;border-radius:3px;transform:rotate(5deg);font-style:normal}
 .roman{font:500 clamp(12px,1vw,16px) Georgia,serif;color:var(--gold);letter-spacing:.55em;padding-left:.55em;margin-top:12px;display:flex;gap:17px;align-items:center}
 .roman:after,.roman:before{content:'';width:35px;height:1px;background:#eacea080}
@@ -45,7 +45,7 @@ h1{line-height:1.19;letter-spacing:.02em;font-size:min(10vw,15.6vh,158px);white-
  .intro{inset:0;transform:none;width:100%;pointer-events:none}
  .setup{position:absolute;bottom:calc(var(--btm) + clamp(12px,3.1dvh,36px));left:50%;transform:translateX(-50%);width:min(84%,392px);pointer-events:auto}
  .title{position:absolute;left:22%;top:calc(38% + var(--top)*.5 - 6px);transform:translate(-50%,-50%);margin:0}
- h1{writing-mode:vertical-rl;line-height:1.13;font-size:min(17.8vw,10.8dvh);letter-spacing:.075em}
+ h1{writing-mode:vertical-rl;line-height:1.13;font-size:min(14vw,7dvh);letter-spacing:.075em}
  .title i{left:auto;right:-10%;bottom:-11%;font-size:clamp(14px,3vw,19px)}
  .roman{position:absolute;left:-14px;top:5%;writing-mode:vertical-rl;font-size:12px;letter-spacing:.41em;gap:10px;margin:0;padding:0}
  .roman:before,.roman:after{width:1px;height:18px}
@@ -55,7 +55,7 @@ h1{line-height:1.19;letter-spacing:.02em;font-size:min(10vw,15.6vh,158px);white-
  .title{top:34%}.best{margin-top:8px}#modeNote{margin:7px 0 11px}.primary{height:49px}.setup{bottom:calc(10px + var(--btm))}.modes{padding:2px}
 }
 @media(max-height:530px) and (orientation:landscape){
- .intro{width:min(43vw,300px);top:55%}.title{margin-bottom:13px}h1{font-size:13vh}.roman,.best{display:none}.primary{height:45px}#modeNote{margin:6px 0 10px}.modes{padding:2px}header{top:5px}
+ .intro{width:min(43vw,300px);top:55%}.title{margin-bottom:13px}h1{font-size:9vh}.roman,.best{display:none}.primary{height:45px}#modeNote{margin:6px 0 10px}.modes{padding:2px}header{top:5px}
 }
 #hud{text-shadow:0 1px 8px #051515;align-items:flex-start}
 #hud small{display:block;font-size:13px;line-height:1.4;color:var(--gold);letter-spacing:.12em}
