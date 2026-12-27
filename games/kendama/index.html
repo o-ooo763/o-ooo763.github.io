@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#071c21">
+ <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5427367819792800" crossorigin="anonymous"></script>
+ <title>けん玉 ｜ KENDAMA</title>
+ <meta name="description" content="スマホのひと振りで遊ぶ、3Dけん玉。けん先や三つの皿を狙って技をつなごう。">
+ <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23ed482b'/%3E%3Cpath d='M8 13L20 17 32 13V21L23 20 25 32H15L17 20 8 21ZM18 14L20 5 22 14' fill='%23ffefcd'/%3E%3C/svg%3E">
+ <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app" data-view="home">
+ <div id="sky"></div>
+ <canvas id="world" aria-label="木製のけんと朱塗りの玉"></canvas>
+ <canvas id="fx" aria-hidden="true"></canvas>
+ <section id="home">
+  <header>
+   <button class="textIcon" id="book" aria-label="技の記録">
+    <svg viewBox="0 0 24 24"><path d="M4 4h6l2 2 2-2h6v15h-6l-2 1.5-2-1.5H4ZM12 6v14M7 8v6M17 8v6"/></svg>技帳 <small id="found">0 / 15</small>
+   </button>
+   <div class="tools">
+    <button id="sound" class="icon" aria-label="効果音" aria-pressed="true">
+     <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M15.5 8q3.5 4 0 8M18.5 5q6 7 0 14"/><path id="muted" d="M16 9l6 6m-6 0 6-6"/></svg>
+    </button>
+    <button id="help" class="icon" aria-label="遊び方"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 1 1 4.5 2.28Q12 12.5 12 14M12 17h.01" stroke-width="1.9"/></svg></button>
+   </div>
+  </header>
+  <div class="intro">
+    <div class="title">
+     <h1>けん玉</h1><i>一心</i>
+     <span class="roman">KENDAMA</span>
+    </div>
+    <div class="setup">
+     <div class="modes" role="group" aria-label="モード">
+      <button id="normal" aria-pressed="true">ノーマル</button>
+      <button id="hard" aria-pressed="false">ハード</button>
+     </div>
+     <p id="modeNote" aria-live="polite">玉の動きに合わせて自動ズーム</p>
+     <button id="start" class="primary" disabled>スタート</button>
+     <div class="best"><svg viewBox="0 0 24 24"><path d="M6 4h12v5c0 5-4 7-6 7s-6-2-6-7ZM6 6H3q0 6 4 6M18 6h3q0 6-4 6M12 16v4M8 20h8"/></svg>自己ベスト <b id="record">0</b> 点</div>
+    </div>
+  </div>
+ </section>
+ <section id="play" hidden>
+   <div id="hud">
+    <div class="score"><small>スコア</small><b id="score">0</b></div>
+    <div class="combo"><small>連続</small><b id="combo">0</b></div>
+    <div class="lives"><small>残り</small><div id="lives" role="img" aria-label="残り3回"><i></i><i></i><i></i></div></div>
+   </div>
+   <div id="guide" role="status"></div>
+   <div id="feedback" aria-live="polite" hidden>
+     <div id="callout"></div><div id="earned"></div>
+   </div>
+   <div id="notice" role="status"></div>
+ </section>
+ <div id="unsupported" hidden>3D表示を開始できません。WebGLが使えるブラウザで開いてください。</div>
+</main>
+<dialog id="sheet">
+ <div class="sheetHead">
+  <h2 id="sheetTitle">遊び方</h2>
+  <button class="icon" id="close" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+ </div>
+ <div class="scroll">
+  <section id="how"><p><a style="color:inherit" href="/games/">ゲーム一覧に戻る</a></p>
+    <p>スマホを縦に持ち、スタート時にモーションの使用を許可します。端末をしっかり握り、軽く振り上げてください。</p>
+    <h3>傾けて狙う</h3>
+    <p>右に傾けて玉を右下に垂らし、そのまま軽く振り上げると左の大皿を狙えます。玉は棒や皿の裏を通り抜け、皿を越えて受け口に戻ると成功です。傾けるだけなら残り回数は減りません。</p>
+    <dl>
+     <dt>けん先</dt><dd>まっすぐ</dd>
+     <dt>左の大皿</dt><dd>右側を下げて振り上げる</dd>
+     <dt>右の小皿</dt><dd>左側を下げて振り上げる</dd>
+     <dt>中皿</dt><dd>スマホの上を奥へ約20度</dd>
+     <dt>回転技</dt><dd>縦軸で右にひねると正回転、左なら逆回転</dd>
+    </dl>
+    <h3>技をつなぐ</h3>
+    <p>着地したら次のひと振りへ。加点は100点×連続成功数。ミスで連続数はゼロに戻り、合計3ミスで終了です。途中で休むには画面を長押しします。</p>
+    <h3>センサーが使えないとき</h3>
+    <p>上下左右にフリックして、けん先・中皿・大皿・小皿を狙えます。斜め上にフリックすると回転します。パソコンは矢印キーでも操作できます。Z・X で回転、Shift と矢印キーの同時押しで強く振れます。</p>
+    <label class="sensitivity" for="gain">振りの感度 <output id="factor">1.0 倍</output></label>
+    <input type="range" id="gain" min="0.6" max="1.6" step=".1" value="1">
+  </section>
+  <section id="collection" hidden>
+   <p id="bookIntro"></p>
+   <ol id="entries"></ol>
+   <p class="credit"><a href="https://kendama.or.jp/tricks/123-2/" target="_blank" rel="noopener noreferrer">日本けん玉協会「けん玉の技1・２・３」</a>のうち、けんを固定して遊べる15技をゲーム用の判定にしています。</p>
+  </section>
+ </div>
+</dialog>
+<dialog id="summary">
+ <div class="finish">
+  <div id="summaryMode"></div>
+  <h2 id="finished">結果</h2>
+  <div class="total"><span id="total">0</span> 点</div>
+  <p id="stats"></p>
+  <p id="last"></p>
+  <button id="retry" class="primary">もう一度</button>
+  <button id="back">タイトルへ</button>
+ </div>
+</dialog>
+<script src="three.min.js"></script>
+<script src="craft.js?v=2"></script>
+<script src="physics.js?v=3"></script>
+<script src="motion.js?v=3"></script>
+<script src="tricks.js"></script>
+<script src="fx.js"></script>
+<script src="main.js?v=3"></script>
+</body>
+</html>
