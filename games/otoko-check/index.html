@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5427367819792800" crossorigin="anonymous"></script>
+<link rel="canonical" href="https://game-center-o.pages.dev/games/otoko-check/"><meta property="og:title" content="あなたの漢度チェッカー"><meta property="og:type" content="website"><meta property="og:url" content="https://game-center-o.pages.dev/games/otoko-check/"><meta property="og:description" content="満員のエレベーターで、好きな人が盛大に屁をこいた。あなたならどうする？ 全10問、100点満点。"><meta property="og:image" content="https://game-center-o.pages.dev/games/otoko-check/cover.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fffaf1"><title>あなたの漢度チェッカー｜GAME CENTER-O</title>
+<meta name="description" content="全10問、100点満点。思わず素が出る四択で、あなたの漢度が決まる。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23de120a'/%3E%3Ctext x='6' y='52' fill='white' font-size='51' font-weight='900'%3E漢%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--paper:#fffaf1;--ink:#151210;--red:#df100a;--s:clamp(16px,1.38vw,23px);--ad:calc(52px + env(safe-area-inset-bottom));--bar:clamp(64px,9svh,90px);--bold:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif;--serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+body{margin:0;background:var(--paper);font:700 16px/1.45 Arial,var(--bold);color:var(--ink);overflow-x:hidden}
+button,a,label,input,select{color:inherit;font:inherit;touch-action:manipulation}
+button,a,label{border:0;background:none;padding:0;cursor:pointer;display:inline-flex;gap:.5em;align-items:center;justify-content:center;text-decoration:none;user-select:none}
+button:focus-visible,a:focus-visible,label:focus-within,select:focus-visible{outline:4px solid #2d88ee;outline-offset:4px}
+button:active,a:active{scale:.97}
+button:disabled{cursor:default}
+svg{width:1.3em;height:1.3em;flex:none;vertical-align:middle}
+#stage{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100svh - var(--ad));display:flex;flex-direction:column}
+#paper,#effects,#scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#paper{z-index:-1;mix-blend-mode:multiply}
+#scene{z-index:-2;overflow:hidden;mix-blend-mode:multiply}
+#hero{position:absolute;height:100%;width:60%;right:0;object-fit:cover;object-position:50% 31%;mask-image:linear-gradient(92deg,transparent 0%,#0002 14%,#000 28%);-webkit-mask-image:linear-gradient(92deg,transparent 0%,#0002 14%,#000 28%)}
+#effects{z-index:6}
+#stage:not(.home) #scene{opacity:0}
+#stage.result #scene{opacity:.105;filter:grayscale(1)}
+#stage.result #hero{object-position:45% 30%;width:81%}
+#banner-slot{height:var(--ad);display:grid;place-items:center;background:#fffdfa}
+header{display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top) clamp(16px,3.4vw,72px) 0;height:calc(var(--bar) + env(safe-area-inset-top));position:relative;z-index:5}
+.brand{display:flex;gap:.35em;align-items:center;font:bold italic clamp(17px,1.65vw,32px)/1 Impact,"Arial Black",sans-serif;letter-spacing:-.045em;white-space:nowrap;filter:drop-shadow(0 0 4px var(--paper));-webkit-text-stroke:.04em}
+.brand svg{width:1.65em;height:1.35em}.brand b{color:var(--red)}
+nav{display:flex;align-items:center;gap:10px}
+.pill{height:42px;background:#fffdf7;font-size:15px;font-weight:900;border:2px solid;box-shadow:2px 2px var(--ink);border-radius:7px;padding:0 14px;position:relative}
+label.pill select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+label.pill .chev{width:13px}
+#sound{width:44px;padding:0}#sound svg{width:23px;height:23px}
+#sound.on{color:#fff;background:var(--red);border-color:var(--ink)}
+main{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+.home main{justify-content:start}
+.splash{width:53.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5svh 0 4svh 3%;position:relative;isolation:isolate}
+.title{margin:0;width:min(94%,69svh);position:relative;transform:rotate(-4deg);margin-bottom:2.9svh}
+.title img{display:block;width:100%;filter:url(#ink) drop-shadow(1px 1px 2px #fffaf1)}
+.title .intro{font:900 clamp(22px,min(2.7vw,4.4svh),48px)/1.18 var(--serif);letter-spacing:.095em;display:flex;gap:.42em;align-items:center;justify-content:center;transform:rotate(-3deg) skewX(-8deg);margin:0 0 .35em -16%;-webkit-text-stroke:.035em}
+.intro:before,.intro:after{content:"";width:1.46em;height:.14em;background:var(--red);clip-path:polygon(0 30%,98% 0,100% 78%,4% 100%)}
+.intro:before{transform:rotate(14deg)}.intro:after{transform:rotate(-14deg)}
+.title.alt{display:flex;flex-direction:column;align-items:center;margin:2svh auto 5svh;gap:2svh}
+.title.alt img{width:80%}
+.title.alt strong{font-weight:1000;font-size:clamp(22px,min(3.8vw,6svh),64px);line-height:1.1;letter-spacing:-.04em}
+.meta{display:flex;align-items:center;justify-content:center;gap:.9em;font-size:clamp(16px,min(1.7vw,2.65svh),30px);font-weight:900;letter-spacing:.06em}
+.meta b{font:italic 1000 1.38em/1 Arial,sans-serif;letter-spacing:-.06em;color:var(--red);padding:0 .095em 0 .025em;-webkit-text-stroke:.02em}
+.meta i{height:1em;width:2px;transform:skew(-24deg);background:#26211f}
+.bigwrap{width:min(74%,55svh);margin:2.9svh auto 0;position:relative;filter:drop-shadow(5px 6px #151210);transform:rotate(-2deg)}
+.start{width:100%;min-height:clamp(66px,10.3svh,120px);color:white;padding:12px 7%;position:relative;font-weight:1000;font-size:clamp(23px,min(3vw,4.4svh),52px);letter-spacing:.055em;line-height:1.2;isolation:isolate;gap:.42em;overflow:hidden;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);background:var(--ink);transition:filter .2s}
+.start:before,.start:after{content:"";position:absolute;inset:3px 4px;z-index:-2;clip-path:inherit;background:linear-gradient(110deg,#ff2c12,#e10c06 60%,#d00700)}
+.start:after{z-index:-1;transform:skew(-32deg);background:linear-gradient(90deg,transparent,#fff6,transparent);width:22%;inset:0 auto 0 -35%;animation:glint 4s ease-in-out 1.5s infinite}
+@keyframes glint{0%,67%{left:-34%}92%,100%{left:120%}}
+.start span{transform:skewX(-8deg);-webkit-text-stroke:.026em}
+.start svg{width:1.02em;height:1.12em}
+.links{margin-top:clamp(22px,3.4svh,45px);display:flex;align-items:center;justify-content:center;gap:1.16em;font-size:clamp(15px,min(1.46vw,2.32svh),24px)}
+.links i{height:1.22em;width:1px;background:#1c171483;transform:skew(-13deg)}
+.links button,.links a{min-height:40px;gap:.42em}
+.links svg{width:1.27em;height:1.27em}
+.small{font-size:14px}
+.quizBox{padding:1svh 0 2.5svh;width:min(1110px,86%);display:grid;grid-template-columns:1fr 1fr;gap:4%;align-items:center}
+.progress{display:flex;gap:16px;align-items:center;margin:0 0 20px}
+.count{font:1000 italic clamp(30px,4vw,56px)/1 Arial;color:var(--red);-webkit-text-stroke:.035em;white-space:nowrap;letter-spacing:-.045em}
+.count small{color:var(--ink);font-size:.56em;letter-spacing:0}.bars{display:flex;gap:4px;flex:1;transform:skew(-15deg)}
+.bars i{background:#221b1726;height:12px;flex:1}.bars .done{background:var(--red)}.bars .now{background:#18120f}
+.picture{aspect-ratio:2;overflow:hidden;position:relative;outline:4px solid;box-shadow:6px 7px var(--ink);transform:rotate(-1.4deg);background:var(--ink)}
+.picture img{width:201.8%;height:504.6%;display:block;position:absolute;left:0;top:0;max-width:none;transform:translate(calc(var(--x)*-50% - .25%),calc(var(--y)*-20% - .1%))}
+h2{margin:0;line-height:1.45;font-size:clamp(22px,2.2vw,36px);font-weight:900;letter-spacing:.012em;line-break:strict;overflow-wrap:anywhere}
+.question h2{margin:1.1em 0 0;text-wrap:pretty}
+.answers{display:grid;gap:clamp(14px,2.3svh,24px);position:relative}
+.opt,.solid,.outline,.choice{font-size:clamp(17px,1.47vw,24px);font-weight:900;line-height:1.4;background:#fffdfa;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:4px;padding:.6em .85em;min-height:clamp(64px,10svh,100px);text-align:left;overflow-wrap:anywhere}
+.opt{justify-content:start;gap:.8em}.opt b{font:1000 italic 1.15em Arial;color:white;background:var(--ink);width:1.74em;height:1.74em;display:grid;place-content:center;transform:skew(-7deg);flex:none}
+.opt.picked,.solid{background:var(--red);color:white}.opt.picked b{color:var(--red);background:white}
+.back{position:absolute;top:100%;left:0;padding:.9em 0;font-size:16px}
+.appear{animation:arrive .24s cubic-bezier(.2,.8,.38,1)}
+@keyframes arrive{from{opacity:0;translate:0 10px}}
+#stage.burst{color:var(--paper);background:#100e0d}
+.burst header{visibility:hidden}
+.burst main{position:absolute;inset:0;z-index:4}
+.reveal{position:absolute;inset:0;width:100%;color:white;overflow:hidden}
+.reveal div{position:absolute;inset:0;display:grid;place-items:center}
+.reveal b{font:1000 italic min(29vw,36svh)/1 var(--serif);color:white;z-index:2;display:block;transform:rotate(-8deg);-webkit-text-stroke:.03em}
+.reveal small{position:absolute;bottom:5%;font-size:15px}
+.reveal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45;filter:grayscale(1);transform:scale(1.6);object-position:50% 29%}
+.reveal div:before{content:"";position:absolute;width:85vmin;aspect-ratio:1;border-radius:47% 49% 48%;background:#d80000;mix-blend-mode:hard-light;transform:rotate(12deg)}
+.reveal .hit{animation:smack .31s cubic-bezier(.07,.79,.23,1)}
+@keyframes smack{0%{scale:2.65;opacity:0}40%{scale:.82;opacity:1}65%{scale:1.13}100%{scale:1}}
+.finish{display:flex;align-items:center;justify-content:center;gap:clamp(30px,5vw,85px);width:min(1160px,92%);padding:1.8svh 0 4svh}
+#poster{background:var(--paper);width:min(52vw,69svh,650px);height:auto;display:block;box-shadow:6px 7px var(--ink);transform:rotate(-1.6deg);animation:smack .34s ease-out}
+.actions{width:min(34vw,360px);display:grid;gap:17px;text-align:center}
+.solid,.outline,.choice{width:100%;text-align:center;min-height:56px;font-size:clamp(16px,1.35vw,22px);padding:.7em .65em;box-shadow:3px 4px var(--ink)}
+.dark{background:var(--ink);color:#fff;box-shadow:3px 4px var(--red)}
+.duo{display:flex;gap:12px;align-items:stretch}
+.actions .links{margin-top:0;font-size:16px;gap:.9em}.actions .links button,.actions .links a{min-height:36px}
+dialog{color:var(--ink);background:var(--paper);border:3px solid;box-shadow:7px 8px var(--ink);width:min(92%,500px);padding:0;max-height:88svh;overscroll-behavior:contain}
+dialog::backdrop{background:#0c0705a8;backdrop-filter:blur(4px)}
+dialog .hd{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:white;gap:10px;padding:10px 16px 12px 19px;position:sticky;top:0;z-index:2}
+.hd h2{font-size:21px}.close{width:36px;height:36px;flex:none}
+.inside{padding:22px;line-height:1.85;overflow-wrap:anywhere}
+.inside p{margin:6px 0 12px}.inside .solid,.inside .outline{font-size:16px;min-height:46px;padding:9px;margin:3px 0 9px}
+form{display:flex;gap:10px;align-items:stretch;margin-bottom:14px}
+input{width:0;flex:1;min-width:0;border:2px solid;padding:8px;background:white;font-size:16px;border-radius:0}
+.inside form .solid{margin:0;width:auto;min-width:22%}
+#board{margin-top:12px}
+.row{display:flex;align-items:center;gap:8px;border-top:1px solid #28201944;min-height:43px;line-height:1.3}
+.row em{font:1000 italic 20px Arial;width:40px}.row span{flex:1;min-width:0}
+.row b{color:var(--red);font-size:19px}.mine{background:#ffd8c3}
+.review{padding:13px 0;border-bottom:1px solid #b9ada4;line-height:1.5}.review:first-child{padding-top:0}
+.review small{font-size:14px;color:#bd0900}.review div{margin-top:6px;font-weight:500}
+.sharepic{display:block;width:min(64%,27svh);margin:0 auto 12px}
+#note{color:#ac0b00}.intro,.meta,.brand,.links{text-shadow:1px 1px var(--paper)}
+@media(hover:hover){.start:hover{filter:brightness(1.16)}.opt:not(:disabled):hover,.pill:hover,.outline:hover{color:#d10b04;border-color:var(--red)}.links button:hover,.links a:hover,.back:hover,.small:hover{color:var(--red)}.solid:hover{filter:brightness(1.12)}}
+@media (max-aspect-ratio:6/5) and (min-width:761px){
+#hero{width:65%;object-position:41% 50%;mask-image:linear-gradient(99deg,transparent 5%,#000 45%)}
+.splash{width:55%}.splash:before{content:"";position:absolute;inset:-15%;background:radial-gradient(ellipse,#fffaf1 30%,transparent 70%);z-index:-1}
+.quizBox{width:92%;gap:3%}.actions{width:37vw}.finish{gap:3vw}
+}
+@media (max-width:760px),(max-aspect-ratio: 4/5){
+:root{--bar:59px;--ad:calc(50px + env(safe-area-inset-bottom))}
+header{padding-inline:4%;gap:6px}
+nav{gap:7px}.pill{height:36px;font-size:14px;padding:0 9px;box-shadow:1px 2px var(--ink)}
+#sound,.rules{width:36px;padding:0}.rules span{display:none}.brand{font-size:clamp(15px,4.1vw,22px);letter-spacing:-.06em}
+#sound svg{width:21px;height:21px}
+#hero{top:0;right:0;height:auto;width:100%;object-fit:contain;mask-image:linear-gradient(173deg,#000 57%,#0009 68%,transparent 83%);-webkit-mask-image:linear-gradient(173deg,#000 57%,#0009 68%,transparent 83%)}
+.home #hero{width:min(108vw,60svh);top:calc(var(--bar) * .58);right:50%;transform:translateX(52%);mask-image:linear-gradient(173deg,transparent 0%,black 8%,black 66%,transparent 88%)}
+.home main{align-items:flex-end;justify-content:center}
+.splash{width:100%;padding:clamp(205px,min(73vw,41svh),540px) 0 1.5svh}
+.title{width:min(76%,37svh);margin-bottom:1.65svh;isolation:isolate}
+.title:before{content:"";position:absolute;inset:-8% -30% -10%;z-index:-1;background:var(--paper);clip-path:polygon(3% 14%,32% 8%,5% 6%,64% 4%,86% 8%,79% 10%,99% 12%,86% 19%,98% 20%,96% 57%,100% 100%,1% 100%,6% 61%,0 28%,8% 27%,0 21%);mask-image:linear-gradient(90deg,transparent 3%,#000 18%,#000 82%,transparent 97%)}
+.title .intro{font-size:clamp(17px,2.6svh,28px);margin:0 0 .26em -10%;transform:rotate(-4deg);text-shadow:none}
+.title.alt{gap:7px;margin:0 auto 1.7svh}.title.alt img{width:74%}
+.title.alt strong{font-size:clamp(20px,3.2svh,34px);line-height:1}
+.meta{font-size:clamp(15px,2.03svh,24px)}.bigwrap{width:min(79%,44svh);margin-top:1.95svh;filter:drop-shadow(3px 4px #151210)}
+.start{font-size:clamp(23px,3.3svh,40px);min-height:clamp(58px,7.8svh,91px);padding:9px 6%}
+.links{font-size:clamp(15px,2.04svh,22px);margin-top:1.8svh;gap:1em}
+.quizBox{width:min(90%,540px);display:flex;flex-direction:column;align-items:stretch;gap:2.4svh;padding:6px 0 48px}
+.progress{margin:0 0 1.6svh;gap:13px}.count{font-size:clamp(28px,4svh,42px)}.bars i{height:9px}
+.picture{width:min(100%,45svh);margin:auto;outline-width:3px;box-shadow:4px 5px #151210}
+.question h2{margin:.95em 0 0;font-size:clamp(19px,2.62svh,27px);line-height:1.4}
+.answers{gap:clamp(10px,1.5svh,16px)}.opt{font-size:clamp(16px,2.05svh,21px);min-height:clamp(54px,7.3svh,77px);padding:.5em .65em;box-shadow:3px 3px var(--ink);gap:.65em;border-width:2px}
+.opt b{font-size:1em}.back{font-size:14px}
+.finish{flex-direction:column;gap:2svh;padding:1svh 0 1.4svh}
+#poster{width:min(96%,49svh);box-shadow:4px 5px var(--ink)}
+.actions{width:min(96%,51svh);gap:1.3svh}
+.actions .links{font-size:15px}.actions .solid,.actions .outline{min-height:clamp(44px,6svh,68px);padding:7px;font-size:clamp(15px,2svh,20px)}
+.actions .small{font-size:14px;min-height:32px}
+.actions .links{gap:.9em}.inside{padding:16px}
+}
+@media (max-height:550px) and (orientation:landscape){
+:root{--bar:50px}.home #hero{top:0;right:0;height:100%;width:56%;object-fit:cover;transform:none;mask-image:linear-gradient(95deg,transparent,#000 35%)}.home main{justify-content:start;align-items:center}.splash{padding:0;width:52%}.title{width:51svh;margin:0 0 8px}.title:before{display:none}.title .intro{font-size:17px}.meta{font-size:14px}.bigwrap{width:54svh;margin-top:10px}.start{font-size:19px;min-height:42px;padding:7px}.links{margin-top:7px;font-size:14px}.quizBox{display:grid;width:93%;gap:4%;padding:10px 0 40px}.opt{min-height:46px;font-size:15px;padding:6px}.answers{gap:9px}.question h2{font-size:17px}.finish{flex-direction:row}.actions{width:43%;gap:9px}#poster{width:min(48%,70svh)}.actions .outline,.actions .solid{min-height:41px;padding:6px;font-size:15px}
+}
+@media(max-width:360px){.brand{font-size:14px}.pill{font-size:13px;padding-inline:6px}nav{gap:5px}.actions .links{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="width:0;height:0;position:absolute" aria-hidden="true"><filter id="ink" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 -1 0 1 0"/></filter></svg><div id="stage" class="home">
+<div id="scene"><img alt="" id="hero" src="./hero.webp"></div><canvas id="paper" aria-hidden="true"></canvas>
+<header><div class="brand"><svg viewBox="0 0 48 36" fill="none" aria-hidden="true"><path d="M11 4Q6 5 4 14L1 26Q0 33 6 34Q10 35 16 27H32Q39 36 44 33Q49 30 46 21L43 10Q41 4 35 4Z" fill="#141211"/><path d="M9 15H20M14.5 9.5V20.5" stroke="white" stroke-width="3.7"/><circle cx="31" cy="17" r="2.5" fill="#fff"/><circle cx="37" cy="12" r="2.5" fill="#ff2b1b"/></svg><span>GAME CENTER-<b>O</b></span></div><nav id="nav"></nav></header>
+<main id="main"></main><canvas id="effects" aria-hidden="true"></canvas></div>
+<div id="banner-slot" aria-hidden="true"></div>
+<dialog id="modal"></dialog>
+<img hidden alt="" id="logo" src="./logo.webp"><img hidden alt="" id="panels" src="./scenes.webp">
+<script>
+'use strict';
+const url="https://hfxeeliebgszguzuuvxu.supabase.co/rest/v1/rpc/gco_otoko_rank", key="sb_publishable_WvLJOzY6gaQuaG4PlwYm_A_3oWfLtHK", points=[[5,10,0,8],[10,3,7,0],[4,0,10,7],[0,6,3,10],[8,10,0,4],[7,0,10,3],[10,5,0,7],[0,8,4,10],[6,10,0,8],[7,3,10,0]];
+const db={"ja":{"l":["ja","あなたの","漢度チェッカー","全10問","100点満点","診断スタート","ランキング","ゲーム一覧","配信について","実況配信・動画投稿は収益化の有無を問わず自由です。連絡も不要です。ゲーム本体の再配布・販売は禁止です。","音声","戻る","タップでスキップ","あなたの漢度","度胸","義理","優しさ","器","覚悟","点","Xにポスト","画像を保存","もう一度","タイトル","世界ランキング","名前（14文字まで）","登録","同じ名前は最高点のみ。同じIPからは最新3件まで。","読み込み中…","まだ記録がありません。","通信できませんでした。もう一度お試しください。","閉じる","画像を共有","画像を保存して、Xの投稿に添付してください。","Xを開く","長押しでも保存できます。","登録しました"],"q":[["満員のエレベーターで、好きな人が盛大に屁をこいた。","何も聞こえなかった顔をする","「すみません、俺です」","一歩離れて犯人を明らかにする","もっとデカいのをかぶせる"],["深夜２時。失恋した親友から「今、会える？」","靴を履きながら「どこ？」","朝イチで電話すると約束する","「寝るまで電話しようぜ」","通知で読んで、そのまま寝る"],["カラオケで後輩が大熱唱。誰も聴いていない。","曲が終わったら拍手する","自分の曲を３曲入れる","最前列でペンライトを振る","サビだけ全力でハモる"],["自分のミスで後輩が怒られている。上司はまだ気づいていない。","気配を消す","後で上司に事情を説明する","後輩にそっと缶コーヒーを渡す","話を遮って「自分のミスです」"],["雨の坂道。大荷物のおばあちゃんが、傘まで落とした。","傘を拾って一緒に歩く","「荷物、上まで持ちましょうか？」","自分の傘も飛んだフリをする","傘を拾って立ち去る"],["一度も負けたことのない相手に、卓球で完敗。第一声は？","「もう１試合、頼む！」","「今日ラケット違うんだよね」","「参った。あのサーブ教えて」","「今の、練習だよね？」"],["冷蔵庫の特大プリンを完食。容器の底に、家族の名前が。","すぐ謝って、同じのを２個買いに走る","同じのをこっそり補充する","空の容器を冷蔵庫に戻す","家族会議を招集して自首する"],["初デートの映画館。開始５分で、もう泣きそうだ。","「つまんね」と強がる","ハンカチを出して普通に泣く","あくびを連発してごまかす","「ポップコーン持ってて」と号泣する"],["５歳の甥っ子が「本気で走って！」と勝負を挑んできた。","ゴール直前でわざと転ぶ","全力で走り、再戦にも全部付き合う","圧勝して５歳児に勝利宣言","甥っ子にハンデをあげて真剣勝負"],["膝の上で子猫が寝た。スマホの充電は１％。充電器は２ｍ先。","毛布にそっと移す","腕だけで２ｍをなんとかする","スマホの電源を切り、家具になる","起こして充電器を取りに行く"],["他人の屁はかぶるのに、プリンの罪はかぶらない。","５歳児には勝てても、子猫には勝てなかった。","午前２時に靴を履ける人、そうそういないぞ。","後輩の初ライブ、観客ひとりで満員御礼。","言い訳より先に頭を下げた。後輩は一生覚えてるぞ。","坂の上まで荷物を持つ。その背中に拍手。","負けたその日に、ライバルを師匠にした。","食べたのは１個。償いは２個。","予告編で泣けるなら、本編はもう水泳だ。","５歳児の「もう一回」に、何度でも本気で応えた。","電池は切れた。子猫の暖房は切れなかった。","誰よりも静かに、天井を見つめた。","好きな人のために、密室で全責任を背負った。","その一歩で、事件は解決してしまった。","屁をかぶせる度胸。次は窓のある場所で頼む。","全問満点。もうお前が次の問題を出してくれ。","ここまで逃げ切るには、逆に覚悟がいる。"]]},"en":{"l":["en","Your","Manliness Test","10 questions","100 points","Start quiz","Rankings","All games","Streaming","Streams and videos are welcome, monetized or not. No permission needed. Do not redistribute or sell the game.","Sound","Back","Tap to skip","Your manliness","Guts","Loyalty","Kindness","Grace","Resolve","pts","Post to X","Save image","Try again","Home","World rankings","Name (14 characters max)","Submit","Best per name, latest 3 per IP.","Loading…","No scores yet.","Connection failed. Try again.","Close","Share image","Save the image and attach it to your post on X.","Open X","You can also hold the image to save it.","Submitted"],"q":[["In a packed elevator, your crush lets out a thunderous fart.","Act like I heard nothing","“Sorry, that was me.”","Step away to expose the culprit","Drown it out with a louder one"],["2 AM. Your heartbroken best friend texts “Can we meet?”","“Where?” as I put my shoes on","Promise to call first thing","Stay on the phone till they sleep","Read the preview and go back to sleep"],["A shy coworker is belting out karaoke. Nobody’s listening.","Clap at the end","Queue three songs of my own","Wave a glow stick in the front row","Sing harmony for the chorus"],["The boss blames a junior for your mistake. Nobody knows.","Become invisible","Explain to the boss later","Slip them a can of coffee","Cut in and own the mistake"],["A woman hauling bags uphill in the rain drops her umbrella.","Pick it up and walk with her","Offer to carry her bags uphill","Pretend mine blew away too","Hand it back and leave"],["A rival you always beat crushes you at ping-pong. First words?","“One more round, please!”","“This isn’t my usual paddle.”","“You got me. Teach me that serve!”","“That was a warm-up, right?”"],["You finish a giant pudding. A family member’s name is on the bottom.","Apologize and rush out to buy two","Secretly replace it","Put the empty cup back","Call a family meeting to confess"],["Five minutes into a first date at the movies, you’re about to cry.","Act tough and call it boring","Get a tissue and let the tears flow","Hide it with a series of yawns","“Hold my popcorn.” Sob loudly"],["Your five-year-old nephew challenges you to a race. “Go all out!”","Trip just before the finish","Run flat out for every rematch","Crush him and brag about it","Give him a head start, then sprint"],["A kitten sleeps on your lap. Phone at 1%. Charger two meters away.","Move the kitten gently onto a blanket","Try to grow a two-meter arm","Turn off the phone. Become furniture","Wake the kitten and get the charger"],["You’ll take the blame for a fart, but not a pudding.","You beat a five-year-old. The kitten beat you.","Few friends put their shoes on at 2 AM.","One fan made it a sold-out show.","You took the blame. That junior won’t forget it.","A round of applause for carrying those bags uphill.","The day you lost, your rival became your coach.","One pudding down. Two for redemption.","If the trailer made you cry, bring a snorkel.","You gave every “one more race” your all.","The battery died. The kitten’s heater stayed on.","You studied that ceiling like a true pro.","You took the blame in a sealed elevator for love.","One small step and the case was closed.","A brave counterblast. Next time, find a window.","Perfect score. You write the next quiz.","It takes real commitment to dodge everything."]]},"ko":{"l":["ko","당신의","상남자 테스트","총 10문항","100점 만점","테스트 시작","순위","게임 목록","방송 안내","수익 창출 여부와 관계없이 방송 및 영상 게시가 자유로우며 연락은 필요 없습니다. 게임 자체의 재배포 및 판매는 금지됩니다.","소리","이전","탭하여 건너뛰기","당신의 상남자 지수","배짱","의리","다정함","도량","각오","점","X에 게시","이미지 저장","다시 하기","처음으로","세계 순위","이름 (최대 14자)","등록","동일 이름은 최고점만, 동일 IP는 최근 3건까지.","불러오는 중…","아직 기록이 없습니다.","연결 실패. 다시 시도하세요.","닫기","이미지 공유","이미지를 저장해 X 게시물에 첨부하세요.","X 열기","길게 눌러 저장할 수도 있습니다.","등록 완료"],"q":[["만원 엘리베이터에서 좋아하는 사람이 대차게 방귀를 뀌었다.","아무것도 못 들은 척한다","“죄송합니다. 접니다.”","한 발 물러나 범인을 밝힌다","더 큰 방귀로 덮어 준다"],["새벽 2시. 실연한 절친이 “지금 볼 수 있어?”라고 한다.","신발을 신으며 “어디야?”","아침에 바로 전화하겠다고 한다","잠들 때까지 통화한다","알림으로만 읽고 다시 잔다"],["노래방에서 후배가 열창 중인데 아무도 안 듣는다.","끝나면 박수 친다","내 노래를 세 곡 예약한다","맨 앞에서 응원봉을 흔든다","후렴구에 온 힘을 다해 화음을 넣는다"],["내 실수로 후배가 혼난다. 상사는 아직 모른다.","기척을 지운다","나중에 상사에게 설명한다","후배에게 슬쩍 캔커피를 준다","말을 끊고 “제 실수입니다”"],["비 오는 언덕길. 짐이 많은 할머니가 우산까지 놓쳤다.","주워 드리고 같이 걷는다","“짐을 위까지 들어 드릴까요?”","내 우산도 날아간 척한다","주워 드리고 갈 길 간다"],["늘 이기던 상대에게 탁구로 완패했다. 첫마디는?","“한 판 더 하자!”","“오늘은 라켓이 달라.”","“졌다. 그 서브 좀 알려 줘.”","“방금은 연습이지?”"],["대왕 푸딩을 다 먹고 보니 용기 바닥에 가족 이름이 있다.","사과하고 같은 걸 두 개 사 온다","몰래 채워 놓는다","빈 용기를 냉장고에 넣는다","가족 회의를 소집해 자수한다"],["첫 데이트 영화 시작 5분 만에 눈물이 난다.","“재미없네”라며 센 척한다","손수건을 꺼내 운다","하품을 연달아 한다","“팝콘 좀 들어 줘” 하고 오열한다"],["다섯 살 조카가 “진심으로 뛰어!”라며 달리기에 도전했다.","결승선 앞에서 일부러 넘어진다","매번 재대결에도 전력으로 뛴다","압승하고 조카 앞에서 자랑한다","먼저 출발시켜 주고 전력 질주한다"],["무릎 위에 아기 고양이가 잠들었다. 배터리 1%, 충전기까지 2m.","담요 위로 살짝 옮긴다","팔을 2m까지 뻗어 본다","폰을 끄고 가구가 된다","깨우고 충전기를 가지러 간다"],["방귀는 대신 뀌어도 푸딩 죄는 못 지네.","다섯 살은 이겼지만 고양이에겐 졌다.","새벽 2시에 신발을 신는 친구는 드물다.","관객 한 명으로 만석이 됐다.","그 사과를 후배는 평생 기억할 거다.","언덕을 오르는 그 뒷모습에 박수!","패배한 날 라이벌을 스승으로 삼았다.","하나 먹고 두 개로 속죄했다.","예고편에 울면 본편엔 수영해야겠다.","조카의 앙코르에 매번 최선을 다했다.","폰은 꺼졌지만 고양이 난방은 유지됐다.","그 누구보다 조용히 천장을 봤다.","사랑을 위해 밀실에서 모든 책임을 졌다.","한 발짝에 사건이 해결됐다.","용감한 맞방귀. 다음엔 창문 있는 곳에서.","만점! 다음 문제는 네가 내라.","다 피하는 것도 대단한 각오다."]]},"zh":{"l":["zh","你的","男子汉测试","共10题","满分100","开始测试","排行榜","游戏列表","直播说明","欢迎直播及发布视频，无论是否盈利，无需联系。禁止转售或重新分发游戏。","声音","返回","点按跳过","你的男子汉指数","胆量","义气","温柔","气度","决心","分","发到X","保存图片","再测一次","首页","世界排行榜","名字（最多14字）","提交","同名只留最高分，同一IP只保留最新3条。","读取中…","暂无记录。","连接失败，请重试。","关闭","分享图片","请保存图片并附在X帖子中。","打开X","也可长按保存。","已提交"],"q":[["挤满人的电梯里，喜欢的人放了个响屁。","装作没听见","“对不起，是我。”","退一步，让大家看清是谁","放个更响的盖过去"],["凌晨两点，失恋的好友发来消息：“能见一面吗？”","一边穿鞋一边问“在哪？”","答应明早就打电话","陪对方聊到睡着","只看通知，继续睡"],["唱卡拉OK时，新人唱得很卖力，却没人听。","唱完鼓掌","先点三首自己的歌","冲到前排挥荧光棒","副歌时全力和声"],["新人正因为你的失误挨骂，老板还没发现。","假装自己不存在","事后找老板说明","悄悄塞给新人一罐咖啡","打断老板：“是我的错。”"],["下雨天，提着大包小包爬坡的老奶奶把伞掉了。","捡起伞陪她走","“我帮您把东西提上去吧？”","假装自己的伞也飞了","捡起伞还给她就走"],["打乒乓球，竟惨败给从没赢过你的人。第一句话？","“请再来一局！”","“今天没用惯用的拍子。”","“我服了，教教我那招发球吧。”","“刚才算热身吧？”"],["吃光超大布丁，才看到盒底写着家人的名字。","马上道歉，跑去买两个一样的","偷偷补上一个","把空盒放回冰箱","召开家庭会议，自首"],["第一次约会看电影，开场五分钟眼泪就要掉下来。","嘴硬说“真无聊”","掏出手帕，想哭就哭","连打哈欠掩饰","“帮我拿下爆米花。”然后痛哭"],["五岁的小侄子找你赛跑，还说“一定要认真跑！”","快到终点时故意摔倒","每次再战都全力以赴","遥遥领先，还对着他炫耀","让他先跑几步再全力追"],["小猫在你腿上睡着了。手机剩1%电，充电器在两米外。","轻轻把它移到毯子上","想办法把胳膊伸到两米长","关机，变成家具","叫醒它去拿充电器"],["别人的屁你肯认，自己的布丁却不肯认。","赢了五岁小孩，输给了一只小猫。","凌晨两点肯穿鞋出门的人可不多。","一个观众也能让演唱会座无虚席。","你挺身而出的样子，新人会记一辈子。","为你提着重物爬坡的背影鼓掌。","输球当天，就拜对手为师了。","吃一个，赔两个。","预告片就哭成这样，正片得游泳了。","小侄子每次说再来，你都认真奉陪。","手机没电了，猫咪的暖气没断。","从没见谁如此安静地研究天花板。","为了爱情，在密室里扛下全部责任。","退后一步，案子就破了。","好有胆量的回击，下次请找个有窗的地方。","满分！下次换你出题。","能把一切都躲开，也是一种决心。"]]},"tw":{"l":["tw","你的","男子漢測試","共10題","滿分100","開始測試","排行榜","遊戲列表","直播說明","歡迎直播及發布影片，無論是否營利，無需聯絡。禁止轉售或重新散布遊戲。","聲音","返回","點按略過","你的男子漢指數","膽量","義氣","溫柔","氣度","決心","分","發到X","儲存圖片","再測一次","首頁","世界排行榜","名字（最多14字）","提交","同名只留最高分，同一IP只保留最新3筆。","讀取中…","暫無紀錄。","連線失敗，請重試。","關閉","分享圖片","請儲存圖片並附在X貼文中。","開啟X","也可長按儲存。","已提交"],"q":[["擠滿人的電梯裡，喜歡的人放了個響屁。","假裝沒聽見","「對不起，是我。」","退一步，讓大家看清是誰","放個更響的蓋過去"],["凌晨兩點，失戀的好友傳來訊息：「能見一面嗎？」","邊穿鞋邊問「在哪？」","答應明早就打電話","陪對方聊到睡著","只看通知，繼續睡"],["唱KTV時，新人唱得很賣力，卻沒人聽。","唱完鼓掌","先點三首自己的歌","衝到前排揮螢光棒","副歌時全力和聲"],["新人正因為你的失誤挨罵，老闆還沒發現。","假裝自己不存在","事後找老闆說明","偷偷塞給新人一罐咖啡","打斷老闆：「是我的錯。」"],["下雨天，提著大包小包爬坡的老奶奶把傘掉了。","撿起傘陪她走","「我幫您把東西提上去吧？」","假裝自己的傘也飛了","撿起傘還給她就走"],["打桌球，竟慘敗給從沒贏過你的人。第一句話？","「請再來一局！」","「今天沒用慣用的球拍。」","「我服了，教教我那招發球吧。」","「剛才算熱身吧？」"],["吃光超大布丁，才看到盒底寫著家人的名字。","馬上道歉，跑去買兩個一樣的","偷偷補上一個","把空盒放回冰箱","召開家庭會議，自首"],["第一次約會看電影，開場五分鐘眼淚就要掉下來。","嘴硬說「真無聊」","掏出手帕，想哭就哭","連打哈欠掩飾","「幫我拿一下爆米花。」然後痛哭"],["五歲的小姪子找你賽跑，還說「一定要認真跑！」","快到終點時故意跌倒","每次再戰都全力以赴","遙遙領先，還對著他炫耀","讓他先跑幾步再全力追"],["小貓在你腿上睡著了。手機剩1%電，充電器在兩公尺外。","輕輕把牠移到毯子上","想辦法把手臂伸到兩公尺長","關機，變成家具","叫醒牠去拿充電器"],["別人的屁你肯認，自己的布丁卻不肯認。","贏了五歲小孩，輸給了一隻小貓。","凌晨兩點肯穿鞋出門的人可不多。","一個觀眾也能讓演唱會座無虛席。","你挺身而出的樣子，新人會記一輩子。","為你提著重物爬坡的背影鼓掌。","輸球當天，就拜對手為師了。","吃一個，賠兩個。","預告片就哭成這樣，正片得游泳了。","小姪子每次說再來，你都認真奉陪。","手機沒電了，貓咪的暖氣沒斷。","從沒見誰如此安靜地研究天花板。","為了愛情，在密室裡扛下全部責任。","退後一步，案子就破了。","好有膽量的回擊，下次請找個有窗的地方。","滿分！下次換你出題。","能把一切都躲開，也是一種決心。"]]},"es":{"l":["es","Tu","Test de hombría","10 preguntas","100 puntos","Empezar","Clasificación","Juegos","Retransmisión","Puedes emitir y publicar vídeos con o sin monetización y sin avisar. Se prohíbe vender o redistribuir el juego.","Sonido","Atrás","Toca para saltar","Tu hombría","Agallas","Lealtad","Bondad","Nobleza","Tesón","pts","Publicar en X","Guardar imagen","Repetir","Inicio","Clasificación mundial","Nombre (máx. 14)","Enviar","La mejor marca por nombre, las 3 últimas por IP.","Cargando…","Sin registros.","Error de conexión. Inténtalo de nuevo.","Cerrar","Compartir imagen","Guarda la imagen y adjúntala a tu publicación en X.","Abrir X","También puedes mantener pulsada la imagen.","Enviado"],"q":[["En un ascensor lleno, tu amor platónico se tira un pedo monumental.","Hago como si nada","«Perdón, fui yo»","Me aparto para señalar al culpable","Lo tapo con uno más fuerte"],["Tu mejor amigo acaba de romper con su pareja. A las 2 te pide verte.","Me calzo y pregunto «¿Dónde?»","Prometo llamar por la mañana","Hablamos hasta que se duerma","Leo la notificación y sigo durmiendo"],["En el karaoke, el nuevo lo da todo. Nadie escucha.","Aplaudo al final","Elijo tres canciones para mí","Agito una luz en primera fila","Hago los coros con toda el alma"],["El jefe culpa al nuevo de tu error. Nadie lo sabe.","Me vuelvo invisible","Lo explico después","Le paso un café a escondidas","Interrumpo y asumo la culpa"],["Una señora cargada de bolsas pierde el paraguas subiendo una cuesta.","Lo recojo y camino con ella","Me ofrezco a subirle las bolsas","Finjo que el mío sale volando","Se lo devuelvo y me voy"],["En el ping-pong te aplasta alguien a quien siempre ganas. ¿Qué dices?","«¡Otra partida, por favor!»","«No es mi pala de siempre»","«Me ganaste. Enséñame ese saque»","«Era el calentamiento, ¿no?»"],["Te comes un flan enorme. En el fondo pone el nombre de tu hermano.","Me disculpo y corro a comprar dos","Lo repongo en secreto","Devuelvo el envase vacío a la nevera","Reúno a la familia y confieso"],["Primera cita en el cine. Tras cinco minutos ya casi lloras.","Digo que me aburro","Saco un pañuelo y lloro","Disimulo con bostezos","«Sujétame las palomitas». Sollozo"],["Tu sobrino de cinco años quiere una carrera. «¡Corre en serio!»","Tropiezo a propósito al final","Lo doy todo en cada revancha","Lo aplasto y presumo","Le doy ventaja y luego acelero"],["Un gatito duerme en tu regazo. Batería al 1%. El cargador está a 2 m.","Lo paso con cuidado a una manta","Intento alargar el brazo dos metros","Apago el móvil y me vuelvo mueble","Lo despierto y voy por el cargador"],["¿Asumes el pedo ajeno pero no el flan propio?","Le ganaste a un niño, pero te ganó un gato.","Pocos amigos se calzan a las dos de la mañana.","Un solo fan llenó el estadio.","El nuevo recordará que diste la cara.","Un aplauso por subir esas bolsas.","El día que perdiste, tu rival se convirtió en maestro.","Un flan devorado. Dos para redimirte.","Si lloras con el tráiler, lleva un flotador.","Diste todo en cada «otra vez».","Murió la batería. La calefacción del gato sigue viva.","Nadie estudia el techo con tanta discreción.","Asumiste la culpa por amor en un ascensor cerrado.","Un paso y caso resuelto.","Valiente respuesta. Busca una ventana la próxima vez.","Puntuación perfecta. Te toca hacer las preguntas.","Esquivar todo también exige determinación."]]},"pt":{"l":["pt","Seu","Teste de macheza","10 perguntas","100 pontos","Começar","Ranking","Jogos","Transmissão","Lives e vídeos são permitidos, com ou sem monetização. Não é preciso avisar. Proibido revender ou redistribuir o jogo.","Som","Voltar","Toque para pular","Sua macheza","Coragem","Lealdade","Bondade","Nobreza","Garra","pts","Postar no X","Salvar imagem","Repetir","Início","Ranking mundial","Nome (até 14)","Enviar","Melhor por nome, 3 últimos por IP.","Carregando…","Sem pontuações.","Falha de conexão. Tente de novo.","Fechar","Compartilhar imagem","Salve a imagem e anexe à sua publicação no X.","Abrir X","Também pode segurar a imagem para salvar.","Enviado"],"q":[["No elevador lotado, seu crush solta um pum estrondoso.","Finjo que não ouvi","“Desculpa, fui eu.”","Dou um passo para revelar quem foi","Solto um ainda mais alto"],["Às 2 da manhã, seu melhor amigo, de coração partido, quer te ver.","Calço os tênis e pergunto “Onde?”","Prometo ligar de manhã","Converso até ele dormir","Leio a notificação e volto a dormir"],["O novato dá tudo de si no karaokê. Ninguém escuta.","Aplaudo no fim","Escolho três músicas para mim","Agito uma luz na primeira fila","Faço a segunda voz no refrão"],["O chefe culpa o novato pelo seu erro. Ninguém sabe.","Fico invisível","Explico ao chefe depois","Levo um café para o novato","Interrompo e assumo o erro"],["Uma senhora cheia de sacolas deixa cair o guarda-chuva na subida.","Pego e caminho com ela","Ofereço ajuda para levar as sacolas","Finjo que o meu voou também","Devolvo e sigo em frente"],["Quem sempre perde de você no pingue-pongue te arrasou. O que diz?","“Mais uma partida, por favor!”","“Hoje troquei de raquete.”","“Você venceu. Me ensina esse saque?”","“Era só aquecimento, né?”"],["Você come todo o pudim. No fundo há o nome do seu irmão.","Peço desculpa e corro para comprar dois","Reponho em segredo","Guardo o pote vazio na geladeira","Reúno a família e confesso"],["Primeiro encontro no cinema. Em cinco minutos você já vai chorar.","Digo que o filme é chato","Pego um lenço e choro","Disfarço com bocejos","“Segura a pipoca.” Caio no choro"],["Seu sobrinho de cinco anos quer apostar corrida. “Corra pra valer!”","Tropeço de propósito no fim","Dou tudo em cada revanche","Ganho de lavada e me gabo","Dou vantagem e depois acelero"],["Um gatinho dorme no seu colo. Bateria em 1%. Carregador a 2 m.","Passo o gato para a manta com cuidado","Tento esticar o braço dois metros","Desligo o celular e viro um móvel","Acordo o gato e pego o carregador"],["Assume o pum dos outros, mas não o próprio pudim?","Venceu uma criança, mas perdeu para o gato.","Poucos amigos calçam os tênis às duas da manhã.","Um fã só já lotou o estádio.","O novato nunca vai esquecer esse gesto.","Palmas por levar aquelas sacolas ladeira acima.","No dia da derrota, o rival virou seu mestre.","Um pudim comido. Dois de penitência.","Se já chora no trailer, leve uma boia.","Deu tudo a cada pedido de revanche.","A bateria morreu. O aquecedor do gato, não.","Ninguém olha o teto com tanta discrição.","Assumiu a culpa por amor num elevador fechado.","Um passo e o caso foi resolvido.","Belo contra-ataque. Da próxima vez, abra a janela.","Nota máxima. Agora você faz as perguntas.","Desviar de tudo também exige determinação."]]},"fr":{"l":["fr","Ton","Test de virilité","10 questions","100 points","Commencer","Classement","Jeux","Diffusion","Vidéos et directs autorisés sans demande, avec ou sans monétisation. Vente et redistribution du jeu interdites.","Son","Retour","Toucher pour passer","Ta virilité","Cran","Loyauté","Bonté","Classe","Volonté","pts","Publier sur X","Enregistrer","Rejouer","Accueil","Classement mondial","Nom (14 caractères max.)","Envoyer","Meilleur score par nom, 3 derniers par IP.","Chargement…","Aucun score.","Connexion impossible. Réessaie.","Fermer","Partager l’image","Enregistre l’image et joins-la à ton post sur X.","Ouvrir X","Un appui long permet aussi de sauvegarder.","Envoyé"],"q":[["Dans un ascenseur bondé, ton crush lâche un pet tonitruant.","Je fais mine de ne rien entendre","« Pardon, c’était moi. »","Je m’écarte pour révéler le coupable","Je couvre le bruit avec un pet plus fort"],["À 2 h du matin, ton meilleur ami vient de se faire larguer. Il veut te voir.","Je me chausse et demande « Où ? »","Je promets d’appeler au réveil","Je lui parle jusqu’à ce qu’il s’endorme","Je lis la notification et me rendors"],["Au karaoké, le nouveau se donne à fond. Personne n’écoute.","J’applaudis à la fin","Je réserve trois chansons","J’agite un bâton lumineux au premier rang","Je fais les chœurs sur le refrain"],["Le chef accuse le nouveau de ton erreur. Personne ne sait.","Je deviens invisible","J’explique tout au chef plus tard","Je glisse un café au nouveau","J’interviens et j’avoue mon erreur"],["Sous la pluie, une dame chargée de sacs perd son parapluie dans la côte.","Je le ramasse et marche avec elle","Je propose de porter ses sacs en haut","Je fais semblant de perdre le mien","Je le lui rends et je repars"],["Au ping-pong, ton éternel perdant vient de t’écraser. Tu dis quoi ?","« Encore une partie, s’il te plaît ! »","« J’ai changé de raquette. »","« Bien joué. Apprends-moi ce service ! »","« C’était l’échauffement, non ? »"],["Tu finis un énorme flan. Au fond du pot, le nom de ton frère.","Je m’excuse et cours en acheter deux","Je le remplace en douce","Je remets le pot vide au frigo","Je réunis la famille et j’avoue"],["Premier rendez-vous au cinéma. Après cinq minutes, les larmes montent.","Je dis que le film est nul","Je sors un mouchoir et je pleure","Je multiplie les bâillements","« Tiens mon pop-corn. » Je fonds en larmes"],["Ton neveu de cinq ans te défie à la course. « Cours à fond ! »","Je trébuche exprès à l’arrivée","Je me donne à fond à chaque revanche","Je l’écrase et je m’en vante","Je lui laisse de l’avance puis je fonce"],["Un chaton dort sur tes genoux. Batterie à 1 %. Chargeur à deux mètres.","Je le pose doucement sur une couverture","J’étire mon bras sur deux mètres","J’éteins le portable et deviens un meuble","Je le réveille et vais chercher le chargeur"],["Tu assumes le pet des autres, mais pas ton flan ?","Tu as battu un enfant, le chaton t’a battu.","Rares sont les amis qui se chaussent à 2 h du matin.","Un seul fan et la salle était comble.","Le nouveau se souviendra de ton aveu.","Bravo pour les sacs en haut de la côte.","Le jour de ta défaite, ton rival est devenu ton maître.","Un flan avalé. Deux pour te racheter.","Si la bande-annonce te fait pleurer, prends une bouée.","Tu as tout donné à chaque « encore ».","Plus de batterie, mais le chaton reste au chaud.","Personne ne fixe le plafond aussi discrètement.","Par amour, tu as tout assumé dans un ascenseur fermé.","Un pas et l’affaire était résolue.","Belle riposte. La prochaine fois, ouvre une fenêtre.","Score parfait. À toi de poser les questions.","Tout esquiver demande une sacrée volonté."]]},"de":{"l":["de","Dein","Männlichkeitstest","10 Fragen","100 Punkte","Quiz starten","Rangliste","Spiele","Streaming","Streams und Videos sind auch mit Monetarisierung ohne Anfrage erlaubt. Weitergabe oder Verkauf des Spiels ist verboten.","Ton","Zurück","Tippen zum Überspringen","Deine Männlichkeit","Mut","Treue","Güte","Größe","Wille","Pkt.","Auf X posten","Bild sichern","Nochmal","Startseite","Weltrangliste","Name (max. 14 Zeichen)","Senden","Bestwert pro Name, letzte 3 pro IP.","Lädt…","Noch keine Punkte.","Keine Verbindung. Versuche es erneut.","Schließen","Bild teilen","Speichere das Bild und hänge es an deinen X-Beitrag an.","X öffnen","Halte das Bild zum Speichern gedrückt.","Gesendet"],"q":[["Im vollen Aufzug lässt dein Schwarm einen Donnerfurz los.","Ich tue, als hätte ich nichts gehört","„Sorry, das war ich.“","Ich trete weg und verrate die Person","Ich übertöne ihn mit einem lauteren"],["Um zwei Uhr nachts will dein bester Freund dich wegen Liebeskummer sehen.","Beim Schuheanziehen frage ich „Wo?“","Ich verspreche, morgens anzurufen","Wir reden, bis er einschläft","Ich lese die Vorschau und schlafe weiter"],["Beim Karaoke gibt der Neue alles. Niemand hört zu.","Ich klatsche am Ende","Ich wähle drei eigene Lieder","Ich schwenke vorne einen Leuchtstab","Im Refrain singe ich die zweite Stimme"],["Der Chef gibt dem Neuen die Schuld an deinem Fehler. Keiner weiß es.","Ich mache mich unsichtbar","Ich kläre es später mit dem Chef","Ich bringe dem Neuen einen Kaffee","Ich unterbreche und gebe den Fehler zu"],["Eine ältere Frau mit schweren Taschen verliert am Hang ihren Regenschirm.","Ich hebe ihn auf und gehe mit","Ich biete an, die Taschen hochzutragen","Ich tue, als flöge meiner auch weg","Ich gebe ihn zurück und gehe weiter"],["Beim Tischtennis verlierst du haushoch gegen jemanden, den du immer schlägst.","„Noch ein Spiel, bitte!“","„Heute habe ich einen anderen Schläger.“","„Respekt! Zeigst du mir den Aufschlag?“","„Das war doch nur zum Aufwärmen?“"],["Du löffelst einen Riesenpudding aus. Unten steht der Name deines Bruders.","Ich entschuldige mich und kaufe zwei","Ich ersetze ihn heimlich","Ich stelle den leeren Becher zurück","Ich berufe den Familienrat ein und gestehe"],["Erstes Date im Kino. Nach fünf Minuten kommen dir die Tränen.","Ich nenne den Film langweilig","Ich nehme ein Taschentuch und weine","Ich kaschiere es mit Gähnen","„Halt mein Popcorn.“ Ich heule los"],["Dein fünfjähriger Neffe will um die Wette laufen. „Gib alles!“","Ich stolpere kurz vor dem Ziel absichtlich","Ich renne bei jeder Revanche mit Vollgas","Ich gewinne haushoch und prahle damit","Ich gebe Vorsprung, dann sprinte ich"],["Ein Kätzchen schläft auf deinem Schoß. Akku bei 1 %. Ladekabel 2 m entfernt.","Ich lege es sanft auf eine Decke","Ich strecke den Arm auf zwei Meter","Ich schalte das Handy aus und werde Möbel","Ich wecke es und hole das Kabel"],["Du stehst für fremde Fürze ein, aber nicht für deinen Pudding?","Das Kind hast du besiegt. Die Katze besiegte dich.","Wenige Freunde ziehen nachts um zwei die Schuhe an.","Ein Fan und der Saal war ausverkauft.","Dein Geständnis wird der Neue nie vergessen.","Applaus für die Taschen auf dem Hügel!","Am Tag der Niederlage wurde dein Rivale dein Lehrer.","Ein Pudding gegessen. Zwei als Buße.","Tränen beim Trailer? Pack die Schwimmflügel ein.","Du hast bei jedem „Noch mal!“ alles gegeben.","Der Akku ist leer. Die Katzenheizung läuft weiter.","Niemand starrt so diskret an die Decke.","Aus Liebe hast du im Aufzug alles auf dich genommen.","Ein Schritt und der Fall war gelöst.","Starker Konter. Nächstes Mal bitte mit Fenster.","Volle Punktzahl. Jetzt stellst du die Fragen.","Allem auszuweichen verlangt auch Entschlossenheit."]]}};
+const $=id=>document.getElementById(id),stage=$('stage'),main=$('main'),nav=$('nav'),modal=$('modal'),hero=$('hero'),logo=$('logo'),panels=$('panels'),low=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const langs={ja:'日本語',en:'English',ko:'한국어',zh:'简体中文',tw:'繁體中文',es:'Español',pt:'Português',fr:'Français',de:'Deutsch'};
+const icons={
+ globe:'<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/>',
+ chev:'<path d="m4 8 8 8 8-8"/>',
+ mute:'<path d="M3 9v6h4l5 4V5L7 9H3Zm13 1 5 5m-5 0 5-5"/>',
+ vol:'<path d="M3 9v6h4l5 4V5L7 9H3Zm13-1q3 4 0 8m3-11q6 7 0 14"/>',
+ video:'<rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4Z"/>',
+ cup:'<path d="M6 3h12v5q0 7-6 7T6 8V3ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7M12 15v4m-5 2h10m-8-1h6"/>',
+ grid:'<path fill="currentColor" stroke="none" d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/>',
+ flame:'<path stroke="none" fill="currentColor" d="M11 0q2 5-4 10Q6 6 4 6c2 4-4 6-1 13q2 4 7 5-4-4 2-10 0 3 2 4 1-1 1-3 3 6-1 9 10-2 7-13-1 3-3 3Q20 6 11 0"/>',
+ x:'<path stroke="none" fill="currentColor" d="M2 2h6.1l5.3 7L19.5 2H22l-7.5 8.5L22.8 22h-6.1l-5.9-8L3.9 22H1.3l8.4-9.5zm3.3 1.7L17.6 20.3h1.9L7.3 3.7Z"/>',
+ down:'<path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/>',
+ close:'<path d="m5 5 14 14M5 19 19 5"/>',
+ redo:'<path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/>',
+ share:'<path d="M12 3v13m-5-8 5-5 5 5M4 11v10h16V11"/>'};
+const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k]+'</svg>';
+const read=(k)=>{try{return localStorage.getItem('oto-'+k)||''}catch{return ''}},keep=(k,v)=>{try{localStorage.setItem('oto-'+k,v)}catch{}};
+const detected=/^zh-(tw|hk|mo|hant)/i.test(navigator.language)?'tw':navigator.language.slice(0,2);
+let lang=read('lang')||detected;if(!langs[lang])lang='ja';
+let L,Q,picks=[],page='home',sound=false,ctx,lock=false,finishTimer,currentFile=null,gen=0;
+function sfx(mode,delay=0){
+ if(!sound)return;
+ try{
+  ctx??=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();
+  const t=ctx.currentTime+delay,hit=mode==='hit',heavy=mode==='boom',sweep=mode==='swish',dur=heavy?.94:hit?.26:sweep?.32:.13;
+  const osc=ctx.createOscillator(),g=ctx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(heavy?170:hit?320:780,t);osc.frequency.exponentialRampToValueAtTime(heavy?33:hit?52:240,t+dur*.35);
+  g.gain.setValueAtTime(sweep?.001:heavy?.46:hit?.32:.1,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);osc.connect(g);g.connect(ctx.destination);osc.start(t);osc.stop(t+dur);
+  const len=Math.floor(ctx.sampleRate*dur),buffer=ctx.createBuffer(1,len,ctx.sampleRate),wave=buffer.getChannelData(0);
+  for(let i=0;i<len;i++)wave[i]=(Math.random()*2-1)*(sweep?Math.sin(i/len*Math.PI)**2:(1-i/len)**5);
+  const n=ctx.createBufferSource(),f=ctx.createBiquadFilter(),v=ctx.createGain();n.buffer=buffer;f.type='lowpass';f.frequency.setValueAtTime(sweep?650:4100,t);f.frequency.exponentialRampToValueAtTime(sweep?3300:170,t+dur*.65);v.gain.value=heavy?.6:sweep?.17:.26;n.connect(f);f.connect(v);v.connect(ctx.destination);n.start(t)
+ }catch{}
+}
+const fx=$('effects'),paper=$('paper');
+function backdrop(){
+ const w=stage.clientWidth,h=stage.clientHeight;
+ if(w===paper.width&&h===paper.height)return;
+ paper.width=fx.width=w;paper.height=fx.height=h;
+ const c=paper.getContext('2d');let z=989;const rnd=()=>((z=z*16807%2147483647)/2147483647);
+ for(let n=0;n<w*h/42;n++){c.fillStyle='rgba(72,33,8,'+rnd()*.16+')';c.fillRect(rnd()*w,rnd()*h,rnd()*1.7,rnd()*1.8)}
+ for(let i=0;i<2;i++){
+ c.save();if(i){c.translate(w,h);c.rotate(Math.PI)}
+ const size=Math.min(w,h),wide=w/h>1;
+ c.translate(-.012*size,h);c.rotate(-.55);
+ for(let j=0;j<150;j++){const r=rnd(),x=(r-.18)*.34*size,y=(rnd()-.52)*.19*size;
+ c.fillStyle=rnd()>.28?'#18120f':'#cc0c04';c.globalAlpha=rnd()*.85;c.beginPath();c.ellipse(x,y,size*rnd()**3*.009+.2,size*rnd()**3*.005+.4,0,0,7);c.fill()}
+ for(let j=0;j<95;j++){c.fillStyle=j<40?'#e50602':'#161313';let b=(j<40?-.037:.008)*size+size*(rnd()-.5)*.045; c.beginPath();c.moveTo(-20,b);c.lineTo(size*(.09+rnd()**2*(wide?.32:.22)),b-rnd()*.02*size);c.lineTo(-10,b+size*rnd()*.011);c.fill()}c.restore()
+ }
+}
+new ResizeObserver(backdrop).observe(stage);backdrop();
+let fxid;
+function splash(x,y,big=false){
+ if(low)return;cancelAnimationFrame(fxid);let c=fx.getContext('2d'),start=performance.now(),power=big?Math.max(fx.width,fx.height)*.81:110;
+ const dots=Array.from({length:big?155:32},(_,i)=>[Math.random()*Math.PI*2,power*(.16+Math.random()),Math.random()*(big?12:5)+1,['#e31508','#171211','#ffd151','#fffcdd'][i%4]]);
+ const draw=now=>{
+ let q=Math.min(1,(now-start)/(big?870:330));c.clearRect(0,0,fx.width,fx.height);
+ for(const [a,d,r,color] of dots){
+ let s=(1-(1-q)**3)*d;
+ c.save();c.translate(x+s*Math.cos(a),y+s*Math.sin(a)+q*q*(big?150:25));c.rotate(a+q*.22);c.fillStyle=color;c.globalAlpha=(1-q*q);c.beginPath();c.ellipse(0,0,r*(1-q)*(big?5:2),r*(1-q)*.66,0,0,7);c.fill();c.restore()}
+ if(q<1)fxid=requestAnimationFrame(draw)
+ };fxid=requestAnimationFrame(draw)
+}
+function snip(){
+ return '<div class="links"><button id="rank">'+icon('cup')+L[6]+'</button><i></i><a href="https://game-center-o.pages.dev/games/" target="_blank" rel="noopener">'+icon('grid')+L[7]+'</a></div>'
+}
+function header(){
+ L=db[lang].l;Q=db[lang].q;
+ document.documentElement.lang=lang==='tw'?'zh-Hant':lang==='zh'?'zh-Hans':lang;
+ document.title=(lang==='ja'?L[1]:'')+L[2]+' | GAME CENTER-O';
+ nav.innerHTML='<button id="rules" class="pill rules" aria-label="'+L[8]+'">'+icon('video')+'<span>'+L[8]+'</span></button><label class="pill">'+icon('globe')+(lang==='ja'?langs[lang]:lang==='tw'||lang==='zh'?langs[lang]:lang.toUpperCase())+icon('chev')+'<select aria-label="Language" id="lang">'+Object.keys(langs).map(k=>'<option value="'+k+'" '+(lang===k?'selected':'')+'>'+langs[k]+'</option>').join('')+'</select></label><button class="pill" id="sound"></button>';
+ $('rules').onclick=()=>openBox(L[8],'<p>'+L[9]+'</p>');
+ $('lang').onchange=e=>{lang=e.target.value;keep('lang',lang);header();render()};
+ const mute=$('sound'),sync=()=>{mute.classList.toggle('on',sound);mute.innerHTML=icon(sound?'vol':'mute');mute.setAttribute('aria-pressed',sound);mute.title=L[10]+' '+(sound?'ON':'OFF');mute.setAttribute('aria-label',mute.title)};
+ mute.onclick=()=>{sound=!sound;if(!sound&&ctx){ctx.close();ctx=null}sync();sfx('hit')};sync()
+}
+function openBox(title,html){
+ modal.innerHTML='<div class="hd"><h2 id="dlgtitle">'+title+'</h2><button aria-label="'+L[31]+'" class="close">'+icon('close')+'</button></div><div class="inside">'+html+'</div>';
+ modal.setAttribute('aria-labelledby','dlgtitle');modal.querySelector('.close').onclick=()=>modal.close();modal.showModal();modal.scrollTop=0
+}
+modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
+function move(p){page=p;lock=false;render();window.scrollTo(0,0)}
+function render(){
+ stage.className=page;
+ if(page==='home'){
+ const ja=lang==='ja',meta=i=>L[i].replace(/\d+/g,x=>'<b>'+x+'</b>');
+ main.innerHTML='<section class="splash"><h1 class="title '+(ja?'':'alt')+'">'+(ja?'<span class="intro">あなたの</span>':'')+'<img alt="'+(ja?L[2]:'')+'">'+(ja?'':'<strong>'+L[2]+'</strong>')+'</h1><div class="meta"><span>'+meta(3)+'</span><i></i><span>'+meta(4)+'</span></div><div class="bigwrap"><button class="start" id="start">'+icon('flame')+'<span>'+L[5]+'</span></button></div>'+snip()+'</section>';
+ main.querySelector('img').src=logo.src;
+ $('start').onclick=start;$('rank').onclick=ranking
+ }else if(page==='quiz')question();else if(page==='result')result()
+}
+function start(){sfx('hit');picks=[];move('quiz')}
+function question(){
+ const n=picks.length,q=Q[n];
+ main.innerHTML='<section class="quizBox appear"><div class="question"><div class="progress"><span class="count">Q.'+String(n+1).padStart(2,'0')+'<small> / 10</small></span><div class="bars">'+Q.slice(0,10).map((_,i)=>'<i class="'+(i<n?'done':i===n?'now':'')+'"></i>').join('')+'</div></div><div class="picture"><img alt="" style="--x:'+(n%2)+';--y:'+Math.floor(n/2)+'"></div><h2 aria-live="polite">'+q[0]+'</h2></div><div class="answers">'+q.slice(1).map((a,i)=>'<button class="opt"><b>'+('ABCD'[i])+'</b><span>'+a+'</span></button>').join('')+'<button class="back" id="back">'+icon('redo')+(n?L[11]:L[23])+'</button></div></section>';
+ main.querySelector('img').src=panels.src;
+ document.querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>{
+ if(lock)return;lock=true;sfx('hit');b.classList.add('picked');
+ const pos=b.getBoundingClientRect(),off=stage.getBoundingClientRect();splash(pos.left-off.left+pos.width*.1,pos.top-off.top+pos.height*.5);
+ setTimeout(()=>{picks.push(i);if(picks.length===10)reveal();else move('quiz')},low?70:190)
+ });
+ $('back').onclick=back
+}
+function back(){if(lock)return;sfx('tap');if(picks.length){picks.pop();move('quiz')}else move('home')}
+const total=()=>picks.reduce((a,b,i)=>a+points[i][b],0);
+function quote(){
+ const a=picks,q=Q[10];
+ if(total()===100)return q[15];if(!total())return q[16];
+ if(a[0]===1&&a[6]===2)return q[0];if(a[8]===2&&a[9]===2)return q[1];
+ const pool=[11+a[0]];for(let n=1;n<10;n++)if(points[n][a[n]]===10)pool.push(n+1);
+ return q[pool[a.reduce((s,p,i)=>s+(p+1)*(i+3),0)%pool.length]]
+}
+let flash;
+function reveal(){
+ if(low){move('result');return}
+ page='burst';stage.className=page;
+ main.innerHTML='<button class="reveal"><img alt=""><div><b></b></div><small>'+L[12]+'</small></button>';
+ const el=main.querySelector('.reveal'),word=el.querySelector('b'),art=el.querySelector('img');art.src=hero.src;
+ let k=0;const beats=lang==='ja'?['漢','度','判','定','!!']:['3','2','1','…','!!'];
+ function step(){
+ if(page!=='burst')return;
+ word.textContent=beats[k];word.className='';void word.offsetWidth;word.className='hit';
+ art.style.transform='scale('+(1.15+k*.28)+')';art.style.opacity=k===3?.25:.48;
+ sfx(k===4?'swish':'hit');splash(fx.width*.5,fx.height*.5,true);
+ if(k++<4)flash=setTimeout(step,[290,280,265,470][k-1]);else finishTimer=setTimeout(done,320)
+ }
+ function done(){
+ if(page!=='burst')return;
+ clearTimeout(flash);clearTimeout(finishTimer);sfx('boom');move('result');splash(fx.width*.5,fx.height*.42,true)
+ if(!low)stage.animate([{transform:'translate(4px,2px)'},{transform:'translate(-5px,-3px)'},{transform:'translate(3px,3px)'},{transform:'none'}],{duration:155})
+ }
+ el.onclick=done;step()
+}
+document.addEventListener('keydown',e=>{
+ if(modal.open||e.target.tagName==='SELECT'||e.repeat)return;
+ if(page==='quiz'){
+ const i='1234'.indexOf(e.key);if(i>=0)document.querySelectorAll('.opt')[i].click();else if(e.key==='Escape')back()
+ }else if(page==='burst'&&(e.key===' '||e.key==='Enter')){e.preventDefault();main.querySelector('button').click()}
+});
+function paintPoster(cv,score,msg){
+ const c=cv.getContext('2d');const W=1080,H=996;
+ cv.width=W;cv.height=H;
+ const black='#15110e',red='#dc1009',paper='#fffaf1',jp='"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif';
+ function fill(color,x,y,w,h){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ function type(str,x,y,size,clr,width,fam=jp,align='center',italic=false){
+  c.save();c.translate(x,y);if(italic)c.transform(1,0,-.12,1,0,0);c.font='900 '+size+'px '+fam;c.textAlign=align;c.textBaseline='middle';c.fillStyle=c.strokeStyle=clr;c.lineWidth=size*.025;c.lineJoin='round';c.strokeText(str,0,0,width);c.fillText(str,0,0,width);c.restore()
+ }
+ function polygon(color,...coords){c.beginPath();for(let i=0;i<coords.length;i+=2)c.lineTo(coords[i],coords[i+1]);c.closePath();c.fillStyle=color;c.fill()}
+ fill(paper,0,0,W,H);c.save();c.globalCompositeOperation='multiply';c.drawImage(hero,335,0,815,815);c.restore();
+ polygon(paper,0,0,541,0,406,638,503,584,384,792,0,792);
+ c.save();c.globalCompositeOperation='multiply';c.drawImage(logo,48,39,282,188);c.restore();
+ c.save();c.translate(266,321);c.rotate(-.076);polygon(black,-210,-60,226,-56,204,58,-230,56);type(L[13],0,-2,57,'#fff',387,jp,'center',true);c.restore();
+ const num=String(score);c.save();c.translate(258,523);c.rotate(-.105);type(num,0,16,321,black,476,'Arial','center',true);type(num,0,2,321,red,476,'Arial','center',true);c.restore();
+ type('/ 100 '+L[19],265,704,61,black,375,'Arial,'+jp,'center',true);
+ polygon(red,0,793,W,717,W,990,0,990);polygon(black,0,819,W,736,W,996,0,996);
+ c.save();c.translate(540,859);c.rotate(-.048);
+ const words=['ja','zh','tw'].includes(lang)?Array.from(msg):msg.split(' '),sep=['ja','zh','tw'].includes(lang)?'':' ';
+ c.font='900 55px '+jp;let lines=[msg];
+ if(c.measureText(msg).width>946){
+ let best=1e6;
+ for(let i=1;i<words.length;i++){
+ let a=words.slice(0,i).join(sep),b=words.slice(i).join(sep);if(/^[。，、！？…」]/.test(b))continue;
+ const diff=Math.abs(c.measureText(a).width-c.measureText(b).width)-(a.match(/[、。！？，!?.,]$/)?210:0);
+ if(diff<best){best=diff;lines=[a,b]}
+ }}
+ lines.forEach((line,i)=>type(line,0,lines.length===1?0:i*66-32,54,'#fffdf3',964));
+ c.restore();type('GAME CENTER-O',874,950,29,'#ffda68',355,'Arial','center',true);
+ c.strokeStyle=black;c.lineWidth=20;c.strokeRect(0,0,W,H)
+}
+function result(){
+ const score=total(),msg=quote(),v=++gen;currentFile=null;
+ main.innerHTML='<section class="finish"><canvas id="poster" role="img"></canvas><div class="actions"><button class="solid dark" id="post">'+icon('x')+L[20]+'</button><div class="duo"><button id="save" class="outline">'+icon('down')+L[21]+'</button><button id="retry" class="solid">'+icon('redo')+L[22]+'</button></div>'+snip()+'<button class="small" id="home">'+L[23]+'</button></div></section>';
+ const canvas=$('poster');
+ canvas.setAttribute('aria-label',L[13]+' '+score+' / 100 '+L[19]+' '+msg);
+ const make=()=>{if(v!==gen||!canvas.isConnected)return;paintPoster(canvas,score,msg);canvas.toBlob(blob=>{if(v===gen&&blob&&typeof File==='function')currentFile=new File([blob],'otoko-'+score+'.png',{type:'image/png'})},'image/png')};
+ if(hero.naturalWidth&&logo.naturalWidth)make();else Promise.all([hero.decode(),logo.decode()]).then(make);
+ $('post').onclick=()=>post(canvas,score,msg);$('save').onclick=()=>save(canvas,score);$('retry').onclick=start;$('home').onclick=()=>move('home');$('rank').onclick=ranking
+}
+function save(canvas,score){
+ const a=document.createElement('a');a.download='otoko-'+score+'.png';a.href=canvas.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()
+}
+function post(canvas,score,msg){
+ const web=location.protocol==='https:'&&location.hostname==='game-center-o.pages.dev'?'\n'+location.origin+location.pathname:'';
+ const txt=(lang==='ja'?'私の漢度は【'+score+'点 / 100点】でした！':L[13]+' '+score+'/100')+'\n'+msg+'\n#あなたの漢度チェッカー'+web;
+ let native=false;try{native=!!(currentFile&&navigator.share&&navigator.canShare({files:[currentFile]}))}catch{}
+ openBox(L[20],'<img class="sharepic" id="sp" alt=""><div id="native"></div><p class="small">'+L[33]+' '+L[35]+'</p><div class="duo"><button id="dl" class="outline">'+icon('down')+L[21]+'</button><a class="solid dark" id="intent" target="_blank" rel="noopener noreferrer">'+icon('x')+L[34]+'</a></div>');
+ $('sp').src=canvas.toDataURL('image/png');$('dl').onclick=()=>save(canvas,score);
+ $('intent').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(txt);
+ if(native){$('native').innerHTML='<button class="solid" id="nativePost">'+icon('share')+L[32]+' (X)</button>';$('nativePost').onclick=async()=>{try{await navigator.share({files:[currentFile],text:txt})}catch(err){if(err.name!=='AbortError'&&$('native'))$('native').textContent=L[33]}}}
+}
+function ranking(){
+ const playing=page==='result',resultScore=playing?total():null;
+ const form=playing?'<p>'+L[13]+'　<strong>'+resultScore+' / 100</strong></p><form id="submitRank"><input id="entry" type="text" required maxlength="14" autocomplete="nickname" placeholder="'+L[25]+'" aria-label="'+L[25]+'"><button class="solid">'+L[26]+'</button></form>':'';
+ openBox(L[24],form+'<div class="small">'+L[27]+'</div><div id="note" role="status"></div><div id="board" aria-live="polite"></div>');
+ const board=$('board'),note=$('note'),entry=$('entry'),box=$('submitRank');let serial=0;
+ if(playing){
+  entry.value=read('name').slice(0,14);box.onsubmit=e=>{e.preventDefault();let n=entry.value.trim().replace(/[\u0000-\u001f\u007f]/g,'');if(!n){entry.value='';entry.reportValidity();return}keep('name',n);job({n,picks:picks.slice()})}
+ }
+ async function job(body){
+  const id=++serial,ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),9500);
+  board.textContent=L[28];note.textContent='';if(box&&body.n)box.querySelector('button').disabled=true;
+  try{
+   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:JSON.stringify(body),signal:ctl.signal});
+   if(!r.ok)throw Error();const data=await r.json();if(id!==serial||!board.isConnected)return;
+   if(body.n){note.textContent=L[36];box.hidden=true;box.style.display='none';sfx('hit')}
+   board.textContent=data.length?'':L[29];let rank=0,prev=-1;
+   data.forEach(({player,score},i)=>{if(score!==prev)rank=i+1;prev=score;const row=document.createElement('div');row.className='row'+(player===read('name')?' mine':'');row.innerHTML='<em></em><span dir="auto"></span><b></b>';row.children[0].textContent=rank;row.children[1].textContent=player;row.children[2].textContent=score;board.append(row)})
+  }catch{if(id===serial){board.textContent=L[30];const retry=document.createElement('button');retry.className='outline';retry.textContent=L[22];retry.onclick=()=>job({});board.append(retry)}}
+  finally{clearTimeout(timer);if(box&&id===serial)box.querySelector('button').disabled=false}
+ }
+ job({})
+}
+header();render();
+
+</script></body></html>
