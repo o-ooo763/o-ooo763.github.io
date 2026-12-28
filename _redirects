@@ -1,1 +1,11 @@
 / /games/ 302
+/games/crane /games/ 302
+/games/crane/* /games/ 302
+/guides/crane /games/ 302
+/guides/crane.html /games/ 302
+/guides/crane/ /games/ 302
+/games/mizukiri-issen /games/ 302
+/games/mizukiri-issen/* /games/ 302
+/guides/mizukiri-issen /games/ 302
+/guides/mizukiri-issen.html /games/ 302
+/guides/mizukiri-issen/ /games/ 302
