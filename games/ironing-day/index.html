@@ -58,6 +58,36 @@ h1{text-shadow:none}
 .small #rows{max-height:calc(var(--h) - 268px)}
 .small #hero #sub{font-size:13px}
 .small #tips{font-size:12px}
+/* Single centered board, with controls above and below on every screen. */
+main.small.centered{width:620px}
+.centered header{width:100%;height:42px}
+.centered .brand{font-size:14px;letter-spacing:2px}
+.centered #hero{display:none}
+.centered #hero h1{font-size:44px;letter-spacing:.04em}
+.centered #hero h1:before{content:"";display:inline-block;width:34px;height:34px;margin:0 13px 1px 0;border-radius:50%;background:linear-gradient(#ed8844,#ffbb58 68%,#fff 68% 74%,#ed8844 74% 80%,#fff 80% 86%,#ed8844 86%);vertical-align:baseline}
+.centered #hero #sub{font-size:16px;letter-spacing:.05em}
+.centered #homeActions{gap:10px}
+.centered #start,.centered #finish{width:min(342px,var(--b));min-height:52px;font-size:20px}
+.centered .links>*{padding:0 15px;font-size:15px}
+.centered #hud{justify-content:center;gap:36px;height:72px}
+.centered #now{padding-left:36px;border-left:1px solid #cfdae2;gap:12px}
+.centered #clock{height:46px;width:46px}
+.centered #time{font-size:31px}
+.centered #areaScore{font-size:31px}
+.centered .tag{font-size:15px}
+.centered #guide{order:3;align-self:center;width:100%;max-width:none;height:70px;gap:16px}
+.centered #mini{width:55px;height:69px}
+.centered #tips{max-width:400px;font-size:15px;gap:5px;line-height:1.35}
+.centered #finish{position:static;order:4;margin:0;gap:10px}
+.centered #resultUI{gap:7px}
+.centered #resultVal{font-size:42px}
+.centered #actions{grid-template-columns:repeat(4,1fr);width:100%;gap:10px}
+.centered #actions .btn{min-height:42px;font-size:15px}
+.centered #actions .primary{grid-column:1/-1;justify-self:center;width:300px;min-height:48px;font-size:18px;margin-bottom:5px}
+.centered #home{font-size:14px}
+.centered #extra{font-size:15px}
+.centered #grade{font-size:21px}
+.centered #rows{max-height:min(365px,calc(var(--h) - 268px))}
 </style><meta name="description" content="60秒で黒いシーツに残ったしわの面積を減らそう。右上のつまみで布を引き、アイロンを滑らせる無料ブラウザゲーム。"><link rel="canonical" href="https://game-center-o.pages.dev/games/ironing-day/"><meta property="og:title" content="アイロン日和 | GAME CENTER-O"><meta property="og:image" content="https://game-center-o.pages.dev/games/ironing-day/cover.jpg"><meta name="twitter:card" content="summary_large_image"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5427367819792800" crossorigin="anonymous"></script></head><body><div id="safe"></div>
 <svg style="display:none"><defs>
 <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3h12v5c0 11-12 11-12 0zM6 5H2q0 7 6 7M18 5h4q0 7-6 7M12 16v5m-5 0h10"/></symbol>
@@ -125,13 +155,16 @@ names.forEach((n,i)=>$('lang').add(new Option(n,i)))
 $('lang').onchange=()=>{lang=+$('lang').value;write('lang',lang);translate()}
 function fit(){
  const v=window.visualViewport,a=$('safe').getBoundingClientRect(),w=Math.min(v?.width||innerWidth,a.width),h=Math.min(v?.height||innerHeight,a.height),ad=h>410?50:32
- const portrait=w/(h-ad)<1.18,scale=portrait?Math.min((w-30)/390,(h-ad-18)/500,1.25):Math.min((w-66)/982,(h-ad-30)/670,1.45)
- app.classList.toggle('small',portrait)
- let H=portrait?Math.min(755,(h-ad-18)/scale):670
+ const wide=w>=620 || w/(h-ad)>=1.18
+ const base=wide?620:390
+ const scale=wide?Math.min((w-32)/base,(h-ad-18)/660,Math.max(1,(h-ad-18)/980),1.5):Math.min((w-30)/base,(h-ad-18)/500,1.25)
+ app.classList.add('small')
+ app.classList.toggle('centered',wide)
+ let H=Math.min(wide?980:755,(h-ad-18)/scale)
  app.style.setProperty('--h',H+'px')
- let taken=state==='play'?220:state==='home'?262:385
- app.style.setProperty('--b',Math.min(365,(H-taken)*.8)+'px')
- app.style.transform='scale('+scale+')';app.style.left=(a.x+(v?.offsetLeft||0)+(w-(portrait?390:982)*scale)/2)+'px'
+ let taken=wide?(state==='play'?298:state==='home'?276:376):(state==='play'?220:state==='home'?262:385)
+ app.style.setProperty('--b',Math.min(wide?536:365,(H-taken)*.8)+'px')
+ app.style.transform='scale('+scale+')';app.style.left=(a.x+(v?.offsetLeft||0)+(w-base*scale)/2)+'px'
  app.style.top=(a.y+(v?.offsetTop||0)+(h-ad-H*scale)/2)+'px'
  $('ad').style.top=(a.y+h-ad+(v?.offsetTop||0))+'px';$('ad').style.height=ad+'px'
 }
