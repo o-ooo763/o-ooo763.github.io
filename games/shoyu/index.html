@@ -11,42 +11,42 @@
 #send{color:white;background:#ab301c}#disclose{display:block;margin:6px auto 10px}
 #info{white-space:pre-line}#rank{color:#ad301f}#play{overflow:hidden}#banner{min-height:50px}
 main{padding-bottom:0}h1{font-size:min(8vw,3.7svh,34px)}#stat{font-family:system-ui;font-variant-numeric:tabular-nums}
-</style></head><body>
-<main><header><b>食卓のひとコマ　/　01</b><div><select id="lang" aria-label="Language"></select><button id="audio">♪ OFF</button></div></header>
+#how{font:700 13px system-ui;color:#932c18;letter-spacing:0;text-decoration:underline;text-underline-offset:3px}header>div{flex-shrink:0}#manual p{text-align:start;line-height:1.7;margin:12px 4px}#manual h2{margin:3px;color:#a42f19;font-size:20px}#manual button{min-width:100px}#manual{max-height:85svh;overflow:auto}@media(max-width:420px){header b{font-size:10px;letter-spacing:0}header{margin:0 3%}#how{font-size:12px}header select{max-width:66px}}</style></head><body>
+<main><header><b>食卓のひとコマ　/　01</b><button id="how" aria-haspopup="dialog"></button><div><select id="lang" aria-label="Language"></select><button id="audio">♪ OFF</button></div></header>
 <h1 id="title"></h1>
 <div id="play"><section><canvas id="c" width="1050" height="1000"></canvas><div id="stat" hidden></div><div id="msg" hidden></div></section>
 <div id="pad"><div id="meter"><div id="hint"></div></div>
 <div id="result" hidden><b id="score"></b><button id="post">𝕏</button><button id="sharePic" hidden>↗ PNG</button><button id="save"></button></div><button id="go"></button></div></div>
 <footer><a id="games" href="https://game-center-o.pages.dev/games/"></a><button id="rank"></button><button id="rules"></button></footer><div id="banner" aria-hidden="true"></div>
-<dialog id="box"><p id="info"></p><div id="panel" hidden><form id="entry" hidden><input id="who" required maxlength="14" autocomplete="off" pattern=".*\S.*"><button id="send" type="submit"></button><small id="disclose"></small></form><div id="rows"></div></div><button onclick="box.close()">OK</button></dialog></main>
+<dialog id="box"><p id="info"></p><div id="panel" hidden><form id="entry" hidden><input id="who" required maxlength="14" autocomplete="off" pattern=".*\S.*"><button id="send" type="submit"></button><small id="disclose"></small></form><div id="rows"></div></div><button onclick="box.close()">OK</button></dialog><dialog id="manual" aria-labelledby="howTitle"><h2 id="howTitle"></h2><p id="touchHelp"></p><p id="forceHelp"></p><p id="timeHelp"></p><form method="dialog"><button>OK</button></form></dialog></main>
 <script>
 const $=id=>document.getElementById(id),canvas=$('c'),ctx=canvas.getContext('2d'),hand=new Image,atlas=new Image;
 hand.src='./hand.webp';atlas.src='./scenes.webp';
 const strings=[
-'日本語|こちら側のどこからでも<br><em>切れます。</em>|力|角度|両親指で左右に引っ張って離す|←　●　　　　●　→|離す！|開封成功！|被害総額|もう一度|ゲーム一覧|端末ランキング|配信について|実況・動画投稿は収益化を含め自由です。連絡不要。再配布・販売は禁止です。|にポスト|画像保存|もっと強く|水平に引こう|強すぎます|テーブル|寿司屋|隣のビル|富士山|地球|袋は無傷です',
-'English|Tear anywhere<br><em>along this edge.</em>|Force|Angle|Pull apart with both thumbs and release|←　●　　　　●　→|Release!|Opened!|Damage|Retry|Games|Local best|Streaming|Monetized videos and streams welcome. No redistribution or resale.|Post|Save image|Pull harder|Keep level|Too strong|Table|Sushi shop|Tower|Mt. Fuji|Earth|Packet intact',
-'한국어|어디서든 뜯으세요|힘|각도|두 엄지로 좌우로 당겼다가 놓기|←　●　　　　●　→|놓기!|개봉 성공|피해|다시|게임|기기 순위|방송|수익화 방송 가능. 재배포 및 판매 금지.|공유|저장|더 세게|수평 유지|너무 강함|식탁|초밥집|빌딩|후지산|지구|봉지는 멀쩡',
-'简体中文|沿此边任意撕开|力量|角度|双拇指向外拉后松开|←　●　　　　●　→|松开！|成功撕开|损失|重试|游戏|本机排名|直播|允许盈利直播和视频，禁止转售和再分发。|分享|保存|再用力|保持水平|太用力|桌子|寿司店|大楼|富士山|地球|包装完好',
-'繁體中文|沿此邊任意撕開|力量|角度|雙拇指向外拉後放開|←　●　　　　●　→|放開！|成功撕開|損失|重試|遊戲|本機排名|直播|允許營利直播和影片，禁止轉售和再分發。|分享|儲存|再用力|保持水平|太用力|桌子|壽司店|大樓|富士山|地球|包裝完好',
-'Español|Abra por cualquier punto|Fuerza|Ángulo|Separa los pulgares y suelta|←　●　　　　●　→|¡Suelta!|¡Abierto!|Daños|Reintentar|Juegos|Récords locales|Vídeos|Vídeos y directos monetizados permitidos. Prohibida la reventa y redistribución.|Compartir|Guardar|Más fuerza|Horizontal|Demasiado|Mesa|Restaurante|Torre|Monte Fuji|Tierra|Bolsa intacta',
-'Português|Rasgue em qualquer ponto|Força|Ângulo|Afaste os polegares e solte|←　●　　　　●　→|Solte!|Abriu!|Danos|Repetir|Jogos|Recordes locais|Vídeos|Vídeos e lives monetizados permitidos. Proibida revenda e redistribuição.|Partilhar|Salvar|Mais força|Na horizontal|Muito forte|Mesa|Restaurante|Prédio|Monte Fuji|Terra|Pacote intacto',
-'Français|Déchirez sur ce bord|Force|Angle|Écartez les pouces et relâchez|←　●　　　　●　→|Lâchez !|Ouvert !|Dégâts|Rejouer|Jeux|Records locaux|Diffusion|Vidéos et directs monétisés autorisés. Revente et redistribution interdites.|Partager|Enregistrer|Plus fort|À plat|Trop fort|Table|Restaurant|Tour|Mont Fuji|Terre|Sachet intact',
-'Deutsch|Hier überall aufreißen|Kraft|Winkel|Daumen spreizen und loslassen|←　●　　　　●　→|Loslassen!|Geöffnet!|Schaden|Nochmal|Spiele|Lokale Bestenliste|Streams|Monetarisierte Streams und Videos erlaubt. Kein Weiterverkauf oder Vertrieb.|Teilen|Speichern|Mehr Kraft|Waagerecht|Zu stark|Tisch|Restaurant|Turm|Fuji|Erde|Beutel intakt'
+'日本語|こちら側のどこからでも<br><em>切れます。</em>|力|角度|両親指で左右に引っ張る|←　●　　　　●　→||開封成功！|被害総額|もう一度|ゲーム一覧|端末ランキング|配信について|実況・動画投稿は収益化を含め自由です。連絡不要。再配布・販売は禁止です。|にポスト|画像保存|もっと強く|水平に引こう|強すぎます|テーブル|寿司屋|隣のビル|富士山|地球|袋は無傷です',
+'English|Tear anywhere<br><em>along this edge.</em>|Force|Angle|Pull outwards with both thumbs|←　●　　　　●　→||Opened!|Damage|Retry|Games|Local best|Streaming|Monetized videos and streams welcome. No redistribution or resale.|Post|Save image|Pull harder|Keep level|Too strong|Table|Sushi shop|Tower|Mt. Fuji|Earth|Packet intact',
+'한국어|어디서든 뜯으세요|힘|각도|두 엄지를 양쪽으로 벌리기|←　●　　　　●　→||개봉 성공|피해|다시|게임|기기 순위|방송|수익화 방송 가능. 재배포 및 판매 금지.|공유|저장|더 세게|수평 유지|너무 강함|식탁|초밥집|빌딩|후지산|지구|봉지는 멀쩡',
+'简体中文|沿此边任意撕开|力量|角度|双拇指向外拉|←　●　　　　●　→||成功撕开|损失|重试|游戏|本机排名|直播|允许盈利直播和视频，禁止转售和再分发。|分享|保存|再用力|保持水平|太用力|桌子|寿司店|大楼|富士山|地球|包装完好',
+'繁體中文|沿此邊任意撕開|力量|角度|雙拇指向外拉|←　●　　　　●　→||成功撕開|損失|重試|遊戲|本機排名|直播|允許營利直播和影片，禁止轉售和再分發。|分享|儲存|再用力|保持水平|太用力|桌子|壽司店|大樓|富士山|地球|包裝完好',
+'Español|Abra por cualquier punto|Fuerza|Ángulo|Separa los pulgares|←　●　　　　●　→||¡Abierto!|Daños|Reintentar|Juegos|Récords locales|Vídeos|Vídeos y directos monetizados permitidos. Prohibida la reventa y redistribución.|Compartir|Guardar|Más fuerza|Horizontal|Demasiado|Mesa|Restaurante|Torre|Monte Fuji|Tierra|Bolsa intacta',
+'Português|Rasgue em qualquer ponto|Força|Ângulo|Afaste os polegares|←　●　　　　●　→||Abriu!|Danos|Repetir|Jogos|Recordes locais|Vídeos|Vídeos e lives monetizados permitidos. Proibida revenda e redistribuição.|Partilhar|Salvar|Mais força|Na horizontal|Muito forte|Mesa|Restaurante|Prédio|Monte Fuji|Terra|Pacote intacto',
+'Français|Déchirez sur ce bord|Force|Angle|Écartez les pouces|←　●　　　　●　→||Ouvert !|Dégâts|Rejouer|Jeux|Records locaux|Diffusion|Vidéos et directs monétisés autorisés. Revente et redistribution interdites.|Partager|Enregistrer|Plus fort|À plat|Trop fort|Table|Restaurant|Tour|Mont Fuji|Terre|Sachet intact',
+'Deutsch|Hier überall aufreißen|Kraft|Winkel|Daumen spreizen|←　●　　　　●　→||Geöffnet!|Schaden|Nochmal|Spiele|Lokale Bestenliste|Streams|Monetarisierte Streams und Videos erlaubt. Kein Weiterverkauf oder Vertrieb.|Teilen|Speichern|Mehr Kraft|Waagerecht|Zu stark|Tisch|Restaurant|Turm|Fuji|Erde|Beutel intakt'
 ].map(s=>s.split('|'));
 
 const codes=['ja','en','ko','zh-CN','zh-TW','es','pt','fr','de'],L=$('lang');
 strings.forEach((s,i)=>L.add(new Option(s[0],i)));L.value=Math.max(0,/^zh/i.test(navigator.language)?(/TW|HK|Hant/i.test(navigator.language)?4:3):codes.indexOf(navigator.language.slice(0,2)));
 let t,level=0,power=0,tilt=0,drag=null,start=0,eventTime=0,mode='idle',damage=0,elapsed=0,tip=0,ac,sound=false,opened=0,cut=0;
 const translations=[
-['世界ランキング','名前（14文字以内）','タイムを登録','まだ記録がありません','通信できませんでした。もう一度お試しください。','最短タイムを記録・名前は公開されます','マウスで左右どちらかの手を外側に引いて離す','秒'],
-['World ranking','Name (14 characters)','Submit time','No times yet','Connection failed. Please retry.','Best time only. Your name will be public.','Drag either hand outwards and release.','s'],
+['世界ランキング','名前（14文字以内）','タイムを登録','まだ記録がありません','通信できませんでした。もう一度お試しください。','最短タイムを記録・名前は公開されます','マウスで左右どちらかの手を外側に引く','秒'],
+['World ranking','Name (14 characters)','Submit time','No times yet','Connection failed. Please retry.','Best time only. Your name will be public.','Drag either hand outwards.','s'],
 ['세계 순위','이름 (14자)','기록 등록','기록 없음','다시 시도하세요.','최단 기록만 보관하며 이름이 공개됩니다.','한 손을 마우스로 바깥쪽으로 당기세요.','초'],
-['世界排名','昵称（14个字符）','提交用时','暂无记录','请重试。','仅保留最快时间，昵称公开。','鼠标向外拖动任意一只手后松开','秒'],
-['世界排名','暱稱（14個字元）','提交時間','暫無紀錄','請重試。','僅保留最快時間，暱稱公開。','滑鼠向外拖動任意一隻手後放開','秒'],
-['Clasificación mundial','Nombre (14 caracteres)','Enviar tiempo','Sin tiempos','Inténtalo de nuevo.','Mejor tiempo. Nombre público.','Arrastra una mano hacia fuera y suelta.','s'],
-['Ranking mundial','Nome (14 caracteres)','Enviar tempo','Sem tempos','Tente de novo.','Melhor tempo. Nome público.','Arraste uma mão para fora e solte.','s'],
-['Classement mondial','Nom (14 caractères)','Publier le temps','Aucun temps','Réessayez.','Meilleur temps. Nom public.','Tirez une main vers l’extérieur et relâchez.','s'],
-['Weltrangliste','Name (14 Zeichen)','Zeit eintragen','Keine Zeiten','Bitte erneut versuchen.','Bestzeit. Öffentlicher Name.','Eine Hand nach außen ziehen und loslassen.','s']
+['世界排名','昵称（14个字符）','提交用时','暂无记录','请重试。','仅保留最快时间，昵称公开。','鼠标向外拖动任意一只手','秒'],
+['世界排名','暱稱（14個字元）','提交時間','暫無紀錄','請重試。','僅保留最快時間，暱稱公開。','滑鼠向外拖動任意一隻手','秒'],
+['Clasificación mundial','Nombre (14 caracteres)','Enviar tiempo','Sin tiempos','Inténtalo de nuevo.','Mejor tiempo. Nombre público.','Arrastra una mano hacia fuera.','s'],
+['Ranking mundial','Nome (14 caracteres)','Enviar tempo','Sem tempos','Tente de novo.','Melhor tempo. Nome público.','Arraste uma mão para fora.','s'],
+['Classement mondial','Nom (14 caractères)','Publier le temps','Aucun temps','Réessayez.','Meilleur temps. Nom public.','Tirez une main vers l’extérieur.','s'],
+['Weltrangliste','Name (14 Zeichen)','Zeit eintragen','Keine Zeiten','Bitte erneut versuchen.','Bestzeit. Öffentlicher Name.','Eine Hand nach außen ziehen.','s']
 ]
 function labels(){return translations[+L.value]}
 function clock(x){return x.toFixed(2)+' '+labels()[7]}
@@ -81,13 +81,21 @@ async function leaderboard(name){
 $('entry').onsubmit=e=>{e.preventDefault();let name=$('who').value.trim();if(!busy&&!submitted&&mode==='done'&&name)leaderboard(name)}
 $('rank').onclick=()=>{try{$('who').value=localStorage.shoyuName||''}catch{}leaderboard()}
 $('rules').onclick=()=>{$('panel').hidden=true;show(t[13])}
-function lang(){t=strings[L.value];t[11]=labels()[0];document.documentElement.lang=codes[L.value];$('title').innerHTML=t[1];['games','rank','rules','post','save'].forEach((id,i)=>$(id).textContent=(i===3?(+L.value===0?'X':'𝕏 '):'')+t[[10,11,12,14,15][i]]);update()}
+const manualText=[["遊び方","両親指で左右に引っ張る","赤い帯の白い点に左右の親指を置き、同時に外側へすべらせます。PCでは片方の手を外側へドラッグします。","引っ張る距離で力が決まります。短すぎると袋は開かず、長すぎると周りの物が割れて被害額が増えます。","失敗するたびに開けやすくなります。最初に触ってから開封までのタイムが短いほど上位です。"],["How to play","Pull outwards with both thumbs","Put a thumb on each white dot and slide both outwards together. On a computer, drag either hand outwards.","Distance controls force. Pull too little and the packet stays sealed. Pull too far and you break things around you.","Each miss makes it easier. Fastest time from first touch to opening wins."],["게임 방법","두 엄지를 양쪽으로 벌리기","흰 점에 엄지손가락을 하나씩 대고 동시에 바깥쪽으로 미세요. PC에서는 한 손을 바깥쪽으로 드래그하세요.","당긴 거리가 힘을 결정합니다. 너무 짧으면 봉지가 열리지 않고, 너무 길면 주변 물건이 부서져 피해액이 늘어납니다.","실패할수록 쉬워집니다. 첫 터치부터 개봉까지 걸린 시간이 짧을수록 순위가 높습니다."],["玩法","双拇指向外拉","双拇指分别按住两个白点，同时向外滑动。电脑上向外拖动任意一只手。","拉开的距离决定力度。太短打不开，太长会破坏周围的物品，增加损失。","每次失败都会降低难度。从首次触碰到打开包装，用时越短排名越高。"],["玩法","雙拇指向外拉","雙拇指分別按住兩個白點，同時向外滑動。電腦上向外拖動任意一隻手。","拉開的距離決定力度。太短打不開，太長會破壞周圍的物品，增加損失。","每次失敗都會降低難度。從首次觸碰到打開包裝，用時越短排名越高。"],["Cómo jugar","Separa los pulgares","Pon un pulgar en cada punto blanco y deslízalos hacia fuera a la vez. En PC, arrastra una mano hacia fuera.","La distancia determina la fuerza. Si tiras poco, la bolsa no se abre. Si tiras demasiado, rompes lo que hay alrededor.","Cada fallo lo hace más fácil. Gana el menor tiempo desde el primer toque hasta la apertura."],["Como jogar","Afaste os polegares","Ponha um polegar em cada ponto branco e deslize os dois para fora ao mesmo tempo. No PC, arraste uma mão para fora.","A distância define a força. Se puxar pouco, o sachê não abre. Se puxar demais, quebra tudo em volta.","Cada erro facilita a abertura. Vence o menor tempo entre o primeiro toque e a abertura."],["Comment jouer","Écartez les pouces","Posez un pouce sur chaque point blanc et écartez-les ensemble. Sur PC, faites glisser une main vers l’extérieur.","La distance détermine la force. Pas assez, le sachet reste fermé. Trop, vous cassez ce qui vous entoure.","Chaque échec facilite le jeu. Le meilleur temps entre le premier contact et l’ouverture gagne."],["Spielhilfe","Daumen spreizen","Lege beide Daumen auf die weißen Punkte und ziehe sie gleichzeitig auseinander. Am PC ziehst du eine Hand nach außen.","Der Zugweg bestimmt die Kraft. Zu kurz und der Beutel bleibt zu. Zu weit und die Umgebung geht zu Bruch.","Jeder Fehlversuch macht es leichter. Es zählt die kürzeste Zeit vom ersten Berühren bis zum Öffnen."]]
+$('how').onclick=()=>$('manual').showModal()
+function lang(){
+const [caption,,touch,force,time]=manualText[+L.value]
+$('how').textContent=$('howTitle').textContent=caption
+$('touchHelp').textContent=touch
+$('forceHelp').textContent=force
+$('timeHelp').textContent=time
+t=strings[L.value];t[11]=labels()[0];document.documentElement.lang=codes[L.value];$('title').innerHTML=t[1];['games','rank','rules','post','save'].forEach((id,i)=>$(id).textContent=(i===3?(+L.value===0?'X':'𝕏 '):'')+t[[10,11,12,14,15][i]]);update()}
 function money(){return L.value==='0'&&damage>=1e12?Math.floor(damage/1e12)+'兆'+Math.floor(damage%1e12/1e8).toLocaleString('en-US')+'億円':'¥'+damage.toLocaleString('en-US')}
 
 function ok(){return Math.abs(power-50)<=margin()}
 function update(){
 
-$('hint').textContent=mode==='break'?t[19+level]+' ／ '+t[24]:tip?t[tip]:navigator.maxTouchPoints?t[4]:labels()[6];$('go').textContent=t[mode==='done'?9:drag&&ok()?6:5];$('go').style.background=drag&&ok()?'#207965':'';
+$('hint').textContent=mode==='break'?t[19+level]+' ／ '+t[24]:tip?t[tip]:navigator.maxTouchPoints?t[4]:labels()[6];$('go').textContent=t[mode==='done'?9:5];$('go').style.background=drag&&ok()?'#207965':'';
 $('result').hidden=mode!=='done';$('meter').hidden=mode==='done';$('score').textContent=clock(elapsed)+'　'+t[8]+' '+money();
 $('stat').hidden=!start;$('stat').textContent=clock((mode==='done'||mode==='opening')?elapsed:(performance.now()-start)/1000)+'   '+money();
 }
