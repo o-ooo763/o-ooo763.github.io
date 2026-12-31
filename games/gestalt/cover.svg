@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="background:#fdfbf8" viewBox="0 0 400 365" fill="none" stroke="#bab9b7" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-label="赤と青の二人が向かい合う">
+<path d="M292 92 L349 101 Q362 102 360 117 L351 169 M351 169 L352 273 Q350 280 345 274 L343 201 L301 221 L299 271 M301 221 L272 213"/>
+<g stroke="#518bff" stroke-width="5">
+<path d="M272 200 Q254 205 253 220 L251 258 Q251 265 240 267 M304 207 Q278 220 278 227 L276 266 Q275 270 265 274"/>
+<path d="M296 99 L296 155"/>
+<circle cx="296" cy="55" r="44" fill="#fdfbf8"/>
+</g>
+<path d="M60 208 L60 308 M216 230 L215 343 Q219 350 223 343 L224 232 M339 168 L339 268"/>
+<path d="M60 204 L193 142 L360 163 Q365 165 360 170 L222 238 L60 210 Z" fill="#fdfbf8"/>
+<g stroke="#518bff" stroke-width="5">
+<path d="M296 109 Q314 110 320 139 Q325 155 314 157 Q295 159 279 165"/>
+<path id="blueArm" d="M296 108 Q282 108 260 140 Q253 145 230 154"/>
+</g>
+<path d="M46 284 L39 342 Q42 349 46 343 L54 289 M50 280 L100 295 L140 284 Q143 282 140 279 L133 277 M100 295 L96 351 Q99 356 103 351 L107 294 M140 284 L141 333"/>
+<g stroke="#ff655e" stroke-width="5">
+<path d="M97 157 L97 276 Q99 281 107 280 L161 274 Q176 273 177 291 L176 343 L189 348 M106 269 L143 258 Q155 257 156 269 L155 333 L164 337"/>
+<circle cx="97" cy="100" r="57" fill="#fdfbf8"/>
+<path d="M97 172 Q108 176 116 198 Q131 196 151 192"/>
+<path id="redArm" d="M97 172 Q109 174 133 210 Q143 222 185 204"/>
+</g>
+
+<path fill="#fdfbf8" d="M34 208 Q34 199 44 201 L94 213 Q104 215 104 226 L108 280 Q108 287 100 285 L43 273 Z"/>
+</svg>
