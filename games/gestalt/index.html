@@ -87,7 +87,7 @@ function choices(a,q){
 const gloss=new Set(['怖い', '危険', '不安', '嫌', '逃げ', '気持ち', '感情', '恐怖', '心', '愛', '悲しい', '嬉しい', '楽しい'])
 function headword(q){let x=q.trim().replace(/[?？。]+$/,'').replace(/(?:ってどういう意味|って何|の意味を教えて|の意味|とは)$/,'').replace(/^[「『]|[」』]$/g,'');return /^(こわい|コワイ|恐い)$/.test(x)?'怖い':x||q}
 async function answer(q){
- statusAI(L?'AI …':'AIが考えています…')
+ statusAI('…')
  let {a}=await api('answer',q)
  return a
 }
@@ -113,8 +113,8 @@ field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preve
 lang.onchange=start
 async function ask(q){
  let last=h.length===4;lang.disabled=true;tone(290);speak('red')
- topline.innerHTML='<small>AI</small><p style="color:#bc2635;overflow-wrap:anywhere">'+esc(q+T[9])+'</p>'
- actions.innerHTML='<p id=progressAI>AI …</p>'
+ topline.innerHTML='<p style="color:#bc2635;overflow-wrap:anywhere">'+esc(q+T[9])+'</p>'
+ actions.innerHTML='<p id=progressAI>…</p>'
  try{
  let [a]=await Promise.all([answer(q,last),delay(950)])
  let w=choices(a,q)
@@ -127,12 +127,12 @@ async function ask(q){
  }catch(e){failure(e,()=>ask(q))}
 }
 async function finishAI(){
- lang.disabled=true;actions.innerHTML='<p id=progressAI>AI …</p>'
+ lang.disabled=true;actions.innerHTML='<p id=progressAI>…</p>'
  try{await compare();lang.disabled=false;result()}catch(e){failure(e,finishAI)}
 }
 function caption(i){return ['最初|最後','First|Last','처음|마지막','最初|最后','最初|最後','Inicio|Final','Início|Fim','Début|Fin','Anfang|Ende'][L].split('|')[i?1:0]}
 function result(){
-scene.className='';topline.innerHTML='<small>'+'AI'+'　'+T[6]+'</small><br><strong>'+score+'</strong> / 100<br><small>'+metric[L]+'　'+similarity+'%</small><p style="overflow-wrap:anywhere">'+esc(h[0].q+T[9])+'</p>'
+scene.className='';topline.innerHTML='<small>'+T[6]+'</small><br><strong>'+score+'</strong> / 100<br><small>'+metric[L]+'　'+similarity+'%</small><p style="overflow-wrap:anywhere">'+esc(h[0].q+T[9])+'</p>'
 actions.innerHTML=[0,4].map(i=>'<div class=box><b>'+caption(i)+'</b>'+esc(h[i].a)+'</div>').join('')+'<p>'+h.slice(1,4).map(x=>esc(x.q)).join(' → ')+'</p><div class=row><button id=post>'+C[17]+'</button><button id=save>'+C[18]+'</button><button class=red id=retry>'+T[7]+'</button></div>'
 $('retry').onclick=start;$('save').onclick=()=>share(false);$('post').onclick=()=>share(true);tone(760)}
 const announcement=''
