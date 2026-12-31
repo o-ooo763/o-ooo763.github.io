@@ -1,0 +1,154 @@
+<!doctype html><html lang=ja><head><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5427367819792800" crossorigin="anonymous"></script><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ゲシュタルト崩壊</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f8f5;color:#21242b;font:15px system-ui;text-align:center}main{margin:auto;width:min(100%,530px);height:var(--h,100dvh);display:flex;flex-direction:column;padding:10px 14px max(10px,env(safe-area-inset-bottom));gap:9px}header,nav,form,.row{display:flex;align-items:center;justify-content:center;gap:6px}header{justify-content:space-between;font:11px monospace;letter-spacing:2px}button,a,select,input{border:1px solid #d7d7d3;border-radius:6px;background:white;color:inherit;font:inherit;text-decoration:none;padding:10px;cursor:pointer;touch-action:manipulation}header button,select,nav>*{font-size:12px;padding:8px}button:active{transform:translateY(2px)}button:hover,a:hover{border-color:currentColor}input{width:0;flex:1;font-size:16px;cursor:text}.red{background:#ce303b;color:white;border:0;padding:12px 18px}h1{font:bold clamp(24px,8vw,42px) serif;letter-spacing:.04em;margin:6px auto}h1 span{display:inline-block;transform:rotate(7deg) translateY(3px);text-shadow:2px 0 #ee526480,-2px 0 #2459e67a}p{margin:5px auto;font-size:14px}section{flex:1;min-height:0;position:relative;background:radial-gradient(ellipse,#fff 30%,transparent 72%)}svg{height:100%;width:100%}aside{flex:0 0 min(50px,7vh)}nav>*{flex:1}.box{background:white;padding:12px;text-align:left;border-left:3px solid #2558ca;overflow-wrap:anywhere;line-height:1.6;margin:6px 0}.box b{display:block;font:12px monospace;color:#2657c4}strong{color:#cc2938;font: bold 44px Georgia}small{color:#60646b}#actions{overflow-wrap:anywhere}.row{flex-wrap:wrap}.choice{color:#184ac0;border-color:#b5c6f0;font-weight:bold}dialog{border:1px solid #ddd;border-radius:12px;width:min(93%,400px);max-height:80dvh}dialog::backdrop{background:#13193355}#scene svg{overflow:visible}#askform{display:flex;gap:6px}#scene{background:none}header{justify-content:flex-end}body{background:#fdfbf8}.box b{margin-bottom:4px}@media(max-height:640px){main{gap:4px;padding-top:4px}h1{font-size:23px}.box{padding:6px;font-size:14px}button,a{padding:7px}p{font-size:13px}strong{font-size:32px}}@media(max-height:450px){aside,section,header{display:none}main{overflow:auto}nav{margin-top:auto}}
+</style></head><body>
+<main><header><span><select id=lang></select> <button id=sound>♪ OFF</button></span></header>
+<div id=topline></div>
+<section id=scene><svg viewBox="0 0 400 365" fill="none" stroke="#bab9b7" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-label="赤と青の二人が向かい合う">
+<path d="M292 92 L349 101 Q362 102 360 117 L351 169 M351 169 L352 273 Q350 280 345 274 L343 201 L301 221 L299 271 M301 221 L272 213"/>
+<g stroke="#518bff" stroke-width="5">
+<path d="M272 200 Q254 205 253 220 L251 258 Q251 265 240 267 M304 207 Q278 220 278 227 L276 266 Q275 270 265 274"/>
+<path d="M296 99 L296 155"/>
+<circle cx="296" cy="55" r="44" fill="#fdfbf8"/>
+</g>
+<path d="M60 208 L60 308 M216 230 L215 343 Q219 350 223 343 L224 232 M339 168 L339 268"/>
+<path d="M60 204 L193 142 L360 163 Q365 165 360 170 L222 238 L60 210 Z" fill="#fdfbf8"/>
+<g stroke="#518bff" stroke-width="5">
+<path d="M296 109 Q314 110 320 139 Q325 155 314 157 Q295 159 279 165"/>
+<path id="blueArm" d="M296 108 Q282 108 260 140 Q253 145 230 154"/>
+</g>
+<path d="M46 284 L39 342 Q42 349 46 343 L54 289 M50 280 L100 295 L140 284 Q143 282 140 279 L133 277 M100 295 L96 351 Q99 356 103 351 L107 294 M140 284 L141 333"/>
+<g stroke="#ff655e" stroke-width="5">
+<path d="M97 157 L97 276 Q99 281 107 280 L161 274 Q176 273 177 291 L176 343 L189 348 M106 269 L143 258 Q155 257 156 269 L155 333 L164 337"/>
+<circle cx="97" cy="100" r="57" fill="#fdfbf8"/>
+<path d="M97 172 Q108 176 116 198 Q131 196 151 192"/>
+<path id="redArm" d="M97 172 Q109 174 133 210 Q143 222 185 204"/>
+</g>
+
+<path fill="#fdfbf8" d="M34 208 Q34 199 44 201 L94 213 Q104 215 104 226 L108 280 Q108 287 100 285 L43 273 Z"/>
+</svg></section>
+<div id=actions aria-live=polite></div><nav><button id=rank></button><a id=games href="https://game-center-o.pages.dev/games/"></a><button id=info></button></nav><aside></aside></main>
+<dialog id=modal><button onclick="modal.close()">×</button><div id=msg></div></dialog>
+<script>
+const common=[["", "", "", "", "", "", "", "", "", "", "", "", "", "ランキング", "ゲーム一覧", "配信について", "収益化の有無を問わず、実況配信・動画投稿は自由です。事前の連絡も不要です。ゲーム本体の再配布・販売は禁止します。", "𝕏 にポスト", "画像を保存", "画像付きで共有", "画像を保存して、Xの投稿画面で添付してください。", "名前（14文字まで）", "登録", "まだ記録がありません", "通信できませんでした。もう一度お試しください。", "登録しました。同じ名前は最高点のみ残ります。"], ["", "", "", "", "", "", "", "", "", "", "", "", "", "Ranking", "Games", "Streaming", "Monetized or non-monetized streams and videos are welcome without notice. No resale or redistribution of the game.", "Post on 𝕏", "Save image", "Share image", "Save the image and attach it in the X composer.", "Name (14 max)", "Submit", "No scores yet", "Could not connect. Try again.", "Submitted. Best score per name counts."], ["", "", "", "", "", "", "", "", "", "", "", "", "", "순위", "게임 목록", "방송 안내", "수익화 여부와 관계없이 연락 없이 방송과 영상 게시가 가능합니다. 게임 재배포 및 판매는 금지합니다.", "𝕏에 게시", "이미지 저장", "이미지 공유", "이미지를 저장하고 X에 첨부하세요.", "이름 (14자)", "등록", "기록 없음", "연결 실패. 다시 시도하세요.", "등록 완료. 이름별 최고점만 남습니다."], ["", "", "", "", "", "", "", "", "", "", "", "", "", "排行榜", "游戏列表", "直播须知", "无论是否盈利，均可自由直播及发布视频，无需联系。禁止再发布或出售游戏本体。", "发到 𝕏", "保存图片", "分享图片", "请保存图片并在 X 发帖时添加。", "名字（最多14字）", "提交", "暂无记录", "连接失败，请重试。", "已提交，同名仅保留最高分。"], ["", "", "", "", "", "", "", "", "", "", "", "", "", "排行榜", "遊戲列表", "直播須知", "無論是否營利，均可自由直播及發布影片，無需聯絡。禁止轉發或販賣遊戲本體。", "發到 𝕏", "儲存圖片", "分享圖片", "請儲存圖片並在 X 發文時附上。", "名字（最多14字）", "提交", "暫無紀錄", "連線失敗，請重試。", "已提交，同名只保留最高分。"], ["", "", "", "", "", "", "", "", "", "", "", "", "", "Ranking", "Juegos", "Emisión", "Puedes emitir y subir vídeos con o sin monetización y sin aviso. Prohibida la reventa o redistribución del juego.", "Publicar en 𝕏", "Guardar imagen", "Compartir imagen", "Guarda la imagen y adjúntala en X.", "Nombre (máx. 14)", "Enviar", "Sin récords", "Sin conexión. Inténtalo de nuevo.", "Enviado. Solo cuenta la mejor marca por nombre."], ["", "", "", "", "", "", "", "", "", "", "", "", "", "Ranking", "Jogos", "Transmissão", "Vídeos e lives com ou sem monetização são livres, sem aviso. Não revenda nem redistribua o jogo.", "Postar no 𝕏", "Salvar imagem", "Compartilhar imagem", "Salve a imagem e anexe no X.", "Nome (até 14)", "Enviar", "Sem recordes", "Sem conexão. Tente de novo.", "Enviado. Vale a melhor pontuação por nome."], ["", "", "", "", "", "", "", "", "", "", "", "", "", "Classement", "Jeux", "Diffusion", "Vidéos et directs libres, avec ou sans monétisation, sans préavis. Revente et redistribution du jeu interdites.", "Publier sur 𝕏", "Enregistrer", "Partager l’image", "Enregistrez l’image et joignez-la sur X.", "Nom (14 max.)", "Envoyer", "Aucun score", "Connexion impossible. Réessayez.", "Envoyé. Seul le meilleur score par nom compte."], ["", "", "", "", "", "", "", "", "", "", "", "", "", "Rangliste", "Spiele", "Streaming", "Streams und Videos sind auch monetarisiert ohne Rückfrage erlaubt. Verkauf und Weitergabe des Spiels sind verboten.", "Auf 𝕏 posten", "Bild speichern", "Bild teilen", "Bild speichern und auf X anhängen.", "Name (max. 14)", "Senden", "Noch keine Punkte", "Verbindung fehlgeschlagen. Erneut versuchen.", "Gesendet. Nur der Bestwert je Name zählt."]],labels=[
+'ゲシュタルト崩壊|同じ問いに、違う答えを言わせよう。|好きな言葉を入力|聞く|次に聞く言葉を選んでください|もう一度、最初の質問をする|崩壊度|もう一度|愛|って何？',
+'Gestalt Shift|Make the answer change in three questions.|Enter a word|Ask|Choose a word to explore|Ask the original question again|Drift|Again|Love|?',
+'게슈탈트 붕괴|세 번 질문해 답을 바꾸세요.|단어 입력|질문|다음 단어 선택|처음 질문 다시 하기|붕괴도|다시|사랑|이란?',
+'格式塔崩溃|追问三次，让答案改变。|输入词语|提问|选择下一个词|再问最初的问题|崩溃度|再来|爱|是什么？',
+'格式塔崩潰|追問三次，讓答案改變。|輸入詞語|提問|選擇下一個詞|再問最初的問題|崩潰度|再來|愛|是什麼？',
+'Colapso Gestalt|Cambia la respuesta con tres preguntas.|Una palabra|Preguntar|Elige una palabra|Repetir la primera pregunta|Cambio|Otra vez|Amor|?',
+'Colapso Gestalt|Mude a resposta em três perguntas.|Uma palavra|Perguntar|Escolha uma palavra|Repetir a primeira pergunta|Desvio|De novo|Amor|?',
+'Effet Gestalt|Changez la réponse en trois questions.|Un mot|Demander|Choisissez un mot|Reposer la première question|Écart|Rejouer|Amour| ?',
+'Gestaltzerfall|Ändere die Antwort in drei Fragen.|Ein Wort|Fragen|Wort wählen|Erste Frage wiederholen|Abweichung|Nochmal|Liebe|?']
+const $=id=>document.getElementById(id)
+const [lang,sound,rank,games,info,modal,msg,scene,topline,actions]='lang sound rank games info modal msg scene topline actions'.split(' ').map($)
+const paths=Array.from(scene.querySelectorAll('path'),p=>[p,p.getAttribute('d')])
+let speaking='',since=0
+function speak(who){speaking=who;since=performance.now();draw()}
+function draw(){
+ let t=performance.now()-since, wave=t<1350?Math.sin(Math.PI*t/1350)*(.78+.22*Math.sin(t/90)):0
+ for(let [p,d] of paths){
+ if(p.id==='redArm'&&speaking==='red')d='M97 172 Q109 174 133 '+(210-9*wave)+' Q143 '+(222-22*wave)+' '+(185-17*wave)+' '+(204-52*wave)
+ if(p.id==='blueArm'&&speaking==='blue')d='M296 108 Q282 108 260 '+(140-7*wave)+' Q253 '+(145-19*wave)+' '+(230+9*wave)+' '+(154-46*wave)
+ p.setAttribute('d',d.replace(/[0-9.]+/g,v=>(+v+(Math.random()-.5)*2.3).toFixed(2)))
+ }
+ for(let c of scene.querySelectorAll('circle')){
+ let x=c.cx.baseVal.value,y=c.cy.baseVal.value,r=c.r.baseVal.value
+ c.setAttribute('transform','translate('+x+' '+y+') scale('+(0.982+Math.random()*.036)+' '+(.983+Math.random()*.034)+') translate('+(-x+Math.random()*2-1)+' '+(-y+Math.random()*2-1)+')')
+ }
+}
+setInterval(draw,135)
+const delay=ms=>new Promise(r=>setTimeout(r,ms)),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;'),locales=['ja','en','ko','zh-Hans','zh-Hant','es','pt','fr','de']
+'日本語 English 한국어 简体中文 繁體中文 Español Português Français Deutsch'.split(' ').forEach((x,i)=>lang.add(new Option(x,i)))
+let L,T,C,h,score,registered,model,run=0,ac,on=false
+function fit(){let v=window.visualViewport;document.documentElement.style.setProperty('--h',(v?.height||innerHeight)+'px')}
+window.visualViewport?.addEventListener('resize',fit);window.onresize=fit;fit()
+sound.onclick=()=>{on=!on;sound.textContent='♪ '+(on?'ON':'OFF');tone(480)}
+function tone(f){if(!on||!window.AudioContext)return;ac??=new AudioContext();let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g).connect(ac.destination);g.gain.value=.09;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.28);o.start();o.stop(ac.currentTime+.3)}
+let similarity
+const metric=['意味の一致度','Semantic similarity','의미 일치도','语义相似度','語意相似度','Similitud','Semelhança','Similarité','Ähnlichkeit']
+function statusAI(x){let el=$('progressAI');if(el)el.textContent=x}
+async function api(task,q){
+ if(location.protocol==='file:')throw Error('file')
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),180000)
+ try{
+ let res=await fetch('/api/gestalt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,q,lang:locales[L],history:h}),signal:controller.signal})
+ let data=await res.json()
+ if(!res.ok)throw Error(data.error||'server')
+ return data
+ }finally{clearTimeout(timer)}
+}
+function choices(a,q){
+ let parts=[...new Intl.Segmenter(locales[L],{granularity:'word'}).segment(a)].filter(x=>x.isWordLike).map(x=>x.segment)
+ let terms=[...new Set(parts)].filter(x=>x!==q&&!h.some(y=>y.q===x)&&!/^([はをにとのがでへもやかをだしなれたさすて]|です|ます|あり|ある|する|いる|こと|もの|から|れる|られる|として|という|たり|とき|そうだ|感じ|した|となり|いる|れる|いて|って|れて|より|それ|これ|その|この|よう|ため|できる|なる|the|of|and|is|an|a|to|in)$/i.test(x))
+ terms.sort((a,b)=>Number(gloss.has(b))-Number(gloss.has(a))||Number(b.length>1)-Number(a.length>1))
+ return (terms.length?terms:[...new Set(parts.filter(x=>x!==q))]).slice(0,3)
+}
+const gloss=new Set(['怖い', '危険', '不安', '嫌', '逃げ', '気持ち', '感情', '恐怖', '心', '愛', '悲しい', '嬉しい', '楽しい'])
+function headword(q){let x=q.trim().replace(/[?？。]+$/,'').replace(/(?:ってどういう意味|って何|の意味を教えて|の意味|とは)$/,'').replace(/^[「『]|[」』]$/g,'');return /^(こわい|コワイ|恐い)$/.test(x)?'怖い':x||q}
+async function answer(q){
+ statusAI(L?'AI …':'AIが考えています…')
+ let {a}=await api('answer',q)
+ return a
+}
+async function compare(){
+ const v=await api('score')
+ score=v.score;similarity=v.similarity
+}
+function failure(err,again){
+ console.error(err);lang.disabled=false
+ let errors={binding:'CloudflareのAI接続が未設定です。',file:'サーバー起動後に http://127.0.0.1:8789/ を開いてください。',limit:'しばらく待ってから再度お試しください。',definition:'意味を説明できませんでした。もう一度お試しください。',provider:'AI側の処理に失敗しました。'}
+ actions.innerHTML='<p>'+(L?'Server AI unavailable. Please retry.':errors[err.message]||'AIサーバーに接続できませんでした。')+'</p><button id=replay>'+T[7]+'</button> <button id=home>'+T[0]+'</button>'
+ $('replay').onclick=again;$('home').onclick=start
+}
+function start(){
+run++;speak("");lang.disabled=false;h=[];registered=false;score=null;L=+lang.value;T=labels[L].split('|');C=common[L];document.documentElement.lang=locales[L];document.title=T[0];rank.textContent=C[13];games.textContent=C[14];info.textContent=C[15];scene.className=''
+topline.innerHTML='<h1>'+T[0].slice(0,-2)+'<span>'+T[0].slice(-2)+'</span></h1><p>'+T[1]+'</p>'
+actions.innerHTML='<div id="askform"><input maxlength=32 id="word" autocomplete=off enterkeyhint=send placeholder="'+T[2]+'"><button type=button id=submitWord class=red>'+T[3]+' →</button></div><p><small id=mode>'+(L?'Server AI · Questions sent to server':'質問と回答をAIサーバーに送信します')+'</small></p>'
+const field=$('word'),go=$('submitWord')
+function submitWord(){let q=L?field.value.trim():headword(field.value);if(!q.trim()){field.focus();$('mode').textContent=T[2];return}go.disabled=true;field.blur();ask(q)}
+go.onclick=submitWord
+field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submitWord()}}
+}
+lang.onchange=start
+async function ask(q){
+ let last=h.length===4;lang.disabled=true;tone(290);speak('red')
+ topline.innerHTML='<small>AI</small><p style="color:#bc2635;overflow-wrap:anywhere">'+esc(q+T[9])+'</p>'
+ actions.innerHTML='<p id=progressAI>AI …</p>'
+ try{
+ let [a]=await Promise.all([answer(q,last),delay(950)])
+ let w=choices(a,q)
+ if(h.length<3&&!w.length)throw Error('No terms')
+ speak('blue');h.push({q,a});tone(420+h.length*60)
+ if(last){actions.innerHTML='<div class=box>'+esc(a)+'</div><p id=progressAI></p>';await delay(1450);return finishAI()}
+ lang.disabled=false
+ actions.innerHTML='<div class=box>'+esc(a)+'</div>'+(h.length<4?'<p>'+T[4]+'　'+h.length+'/3</p><div class=row>'+w.map(x=>'<button class=choice>'+esc(x)+'</button>').join('')+'</div>':'<button class=red>'+T[5]+' →</button>')
+ actions.querySelectorAll('button').forEach(b=>b.onclick=()=>ask(h.length===4?h[0].q:b.textContent))
+ }catch(e){failure(e,()=>ask(q))}
+}
+async function finishAI(){
+ lang.disabled=true;actions.innerHTML='<p id=progressAI>AI …</p>'
+ try{await compare();lang.disabled=false;result()}catch(e){failure(e,finishAI)}
+}
+function caption(i){return ['最初|最後','First|Last','처음|마지막','最初|最后','最初|最後','Inicio|Final','Início|Fim','Début|Fin','Anfang|Ende'][L].split('|')[i?1:0]}
+function result(){
+scene.className='';topline.innerHTML='<small>'+'AI'+'　'+T[6]+'</small><br><strong>'+score+'</strong> / 100<br><small>'+metric[L]+'　'+similarity+'%</small><p style="overflow-wrap:anywhere">'+esc(h[0].q+T[9])+'</p>'
+actions.innerHTML=[0,4].map(i=>'<div class=box><b>'+caption(i)+'</b>'+esc(h[i].a)+'</div>').join('')+'<p>'+h.slice(1,4).map(x=>esc(x.q)).join(' → ')+'</p><div class=row><button id=post>'+C[17]+'</button><button id=save>'+C[18]+'</button><button class=red id=retry>'+T[7]+'</button></div>'
+$('retry').onclick=start;$('save').onclick=()=>share(false);$('post').onclick=()=>share(true);tone(760)}
+const announcement=''
+async function share(send){
+let canvas=document.createElement('canvas');canvas.width=1000;canvas.height=1050;let g=canvas.getContext('2d');g.fillStyle='#fafaf7';g.fillRect(0,0,1000,1050)
+function line(t,y,size,color){g.fillStyle=color;g.font='bold '+size+'px sans-serif';g.fillText(t,65,y,870)}
+line(T[0]+'  /  '+metric[L]+' '+similarity+'%',90,40,'#222');line(T[6]+'  '+score+'/100',215,86,'#c52738');line(h[0].q+T[9],305,46,'#222')
+for(let i of [0,4]){let y=395+i*74;line(caption(i),y,32,'#2458c3');let a=Array.from(h[i].a);while(a.length)line(a.splice(0,24).join(''),y+=44,35,'#222')}
+line('GAME CENTER-O   /   @o_ooo763',1000,25,'#222')
+let file=new File([await new Promise(r=>canvas.toBlob(r))],'gestalt.png',{type:'image/png'}),text=T[0]+'「'+h[0].q+'」 '+T[6]+' '+score+'/100 '+metric[L]+' '+similarity+'% '+(announcement?(/^\d+$/.test(announcement)?'https://x.com/o_ooo763/status/'+announcement:announcement):location.protocol==='https:'?location.href.split('?')[0]:'https://game-center-o.pages.dev/games/')
+if(send&&navigator.canShare?.({files:[file]}))try{await navigator.share({text,files:[file]});return}catch(e){if(e.name==='AbortError')return}
+let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+if(send){msg.innerHTML='<p>'+C[20]+'</p><br><a target=_blank rel=noopener href="https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'">'+C[17]+'</a>';modal.showModal()}}
+info.onclick=()=>{msg.textContent=C[16];modal.showModal()}
+rank.onclick=()=>{msg.innerHTML='<h3>'+C[13]+'</h3><p>'+(L?'Rounded to whole points':'世界ランキングは整数に四捨五入（最低1点）')+'</p><form id=entry><input maxlength=14 required placeholder="'+C[21]+'"><button>'+C[22]+'</button></form><pre id=rows></pre>';modal.showModal();let f=$('entry'),out=$('rows');if(score===null||registered)f.remove()
+async function board(n){out.textContent='…';f.querySelector('button').disabled=true;try{let r=await fetch('https://hfxeeliebgszguzuuvxu.supabase.co/rest/v1/rpc/gco_gestalt_rank',{method:'POST',headers:{apikey:'sb_publishable_WvLJOzY6gaQuaG4PlwYm_A_3oWfLtHK','Content-Type':'application/json'},body:JSON.stringify(n?{n,s:Math.max(1,Math.round(+score))}:{})});if(!r.ok)throw Error();let list=await r.json();if(n){registered=true;f.remove()}out.textContent=list.map((x,i)=>(i+1)+'   '+x.player+'   '+x.score).join('\n')||C[23]}catch{out.textContent=C[24]}finally{f.querySelector('button').disabled=false}}
+f.onsubmit=e=>{e.preventDefault();let n=f.elements[0].value.trim();if(n)board(n)};board()}
+start()
+</script></html>
