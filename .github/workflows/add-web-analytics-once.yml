@@ -49,6 +49,6 @@ jobs:
           print(f'Validated and changed {count} HTML files')
           PY
           git diff --stat
-          git add -- '*.html' '*.htm'
+          git add -- '*.html'
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add Cloudflare Web Analytics to all HTML pages'
           git push origin HEAD:maintenance/cloudflare-web-analytics-20270101
