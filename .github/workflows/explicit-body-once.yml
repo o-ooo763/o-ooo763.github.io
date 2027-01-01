@@ -1,0 +1,25 @@
+name: Explicit HTML bodies
+on:
+  push:
+    branches: ['maintenance/explicit-body-bf8f0ca5']
+    paths: ['.github/workflows/explicit-body-once.yml']
+permissions:
+  contents: write
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          for name,(i,j,expected) in {"index.html":[3635,7332,"1cc65636363c2b9006437ce04a5749b8ce00837e"],"potato.html":[3694,7391,"9af6e4f09289d2f17d5515bc013b731b198a15fc"],"instant-deploy-test-20261216.html":[146,229,"a0f0d6cfbbbf4b62ce96e4a48e4e5cbda5d540cc"],"guides/gestalt.html":[318,1114,"929ae06fa44ba5e37018107dfb51e3d1c0d9f806"],"guides/ink-tower.html":[626,1609,"a00c63062021d37d34ecf5d46384226bc094c8d3"],"snowrun/index.html":[3611,625664,"dbcabeee8aa64a2f3a20d41c198cd885dbc3a7ec"],"tower-one-hit/index.html":[8262,776343,"783587002204c03fd3130d65c282dd8bcc72b553"],"flight382/index.html":[4119,1436537,"b4fb59f8e0f9225c3721af442ca58dd3642df7de"],"daikon-downhill/index.html":[4645,797177,"1569eaadbb0299ad3b33ccd47fe930e48e4a2c99"],"ippon/index.html":[3827,1059597,"260617e1852ad7d7c06deac043f93ffe1433e417"],"hanabi/index.html":[10472,658881,"b53bf2067678d323bb5ebd4def99921a9ad08de5"],"plug-socket/index.html":[3917,45945,"2066dfd7a81a534ae10c4cccf4c77606f8268277"],"zaisan/index.html":[3810,699762,"966fbbd9d588fc3618d2f10b8113c7f3bd942143"],"chahan-breaker/index.html":[1675303,3231631,"8c59f39e71e3a38fb7f5d6de6cca0b322d2c37ac"],"kakiyuki/index.html":[11477,575118,"b391c9eff21f71881d1ceb3e2bf91e83b9e53b7f"],"salon/index.html":[3350,729941,"bd75a8dde58ae0602e0f442e018f89a3617308dd"],"suika-ware/index.html":[2988,579818,"9d0600cd462d8ead37bda82d57e7235e0fec372c"],"hankaku/index.html":[3146,694395,"a68a12ed6fb2b33689da8d4287a6db101942f69e"],"matta/index.html":[3106,38994,"1a75bbf1ba728b905f80fa03c942e8b542de7692"],"games/ideal-lover/index.html":[6622,8833,"3d81e4385b69f113c00aa693fbe37fe6ca1e77ec"],"games/ghost-selfie/index.html":[5019,721530,"f2c1ae763f0662f9314395e625da5b5ffa0cdea2"],"games/shinsou/index.html":[7187,446072,"f6514688021d1c4bb3c113d312b0375b03dca4aa"]}.items():
+              p=Path(name)
+              b=p.read_bytes()
+              p.write_bytes(b[:i]+b'<body>'+b[i:j]+b'</body>'+b[j:])
+              assert subprocess.check_output(['git','hash-object',name]).decode().strip()==expected
+          PY
+          git add -- '*.html'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Make implicit HTML bodies explicit'
+          git push origin HEAD:maintenance/explicit-body-bf8f0ca5
