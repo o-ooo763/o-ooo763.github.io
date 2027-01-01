@@ -85,7 +85,7 @@ html[data-west] h1{font-size:min(7.2vw,4.4vh);text-align:left;width:57%}
 @media(max-aspect-ratio:11/10){#result{background:radial-gradient(ellipse 62% 23% at 50% 25%,#030c2780,transparent)}}
 @media(min-aspect-ratio:11/10) and (max-height:440px){#result .secondary{height:32px;font-size:13px;padding:0 9px}#result .row{gap:4px}#reader .row{font-size:14px}#result{width:46%;left:2%}}
 </style>
-<main id="game">
+<body><main id="game">
 <canvas id="view"></canvas><div class="shade"></div>
 <header><div class="brand" id="brand"><svg viewBox="-20 -20 40 40" id="logo"></svg>GAME CENTER-O</div>
 <nav><div class="lang" id="langbox"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><span id="langname"></span><select id="lang" aria-label="Language"></select></div>
@@ -475,4 +475,4 @@ $('share').onclick=async()=>{
  let row=document.createElement('p');row.className='row';let save=document.createElement('a'),x=document.createElement('a');
  save.download='hanabi.png';save.href=shareURL;save.textContent=T[29];x.href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text);x.target='_blank';x.rel='noopener';x.textContent=T[31];row.append(save,x);$('body').append(row)
 };
-</script></html>
+</script></body></html>

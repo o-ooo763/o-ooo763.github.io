@@ -6,7 +6,7 @@ dialog{background:#faf7ef;color:#282520;border:0;border-radius:12px;width:min(94
 @media(max-width:410px){header button,select{font-size:11px;padding:7px 3px}nav{gap:2px}}@media(max-width:350px){header{flex-direction:column;gap:4px}}
 @media(max-height:580px){#receipt svg{display:none}section{margin:0}h1{font-size:19px}#value{font-size:14px}}
 </style>
-<main id=game><canvas id=view></canvas><header><b id=brand>財産分与</b><nav><select id=lang><option>日本語</option><option>EN</option></select> <button id=audioBtn>♪ ON</button> <button id=boardBtn>ランキング</button><button id=stream>配信について</button></nav></header>
+<body><main id=game><canvas id=view></canvas><header><b id=brand>財産分与</b><nav><select id=lang><option>日本語</option><option>EN</option></select> <button id=audioBtn>♪ ON</button> <button id=boardBtn>ランキング</button><button id=stream>配信について</button></nav></header>
 <section><small id=round></small><h1 id=item></h1><div id=value></div></section>
 <footer><div id=pair></div><div id=hint></div><button id=action></button></footer><article hidden id=receipt></article><aside id=ad></aside></main><dialog></dialog>
 <script>
@@ -373,4 +373,4 @@ hint.textContent=L('3D表示にはWebGLが必要です。ChromeやSafariなど�
 }
 lang.onchange()
 }
-</script></html>
+</script></body></html>
