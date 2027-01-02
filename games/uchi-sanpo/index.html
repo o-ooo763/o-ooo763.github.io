@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang=ja><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#112537"><title>一戸建ての散歩 | GAME CENTER-O</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{--ink:#10253b;--yellow:#ffdf39;--safe:max(10px,env(safe-area-inset-top));--ad:clamp(34px,6dvh,62px)}
+body,html{margin:0;background:#122137;color:#fff;font:700 16px/1.4 'Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#game{position:absolute;width:100%;height:100dvh;overflow:hidden;touch-action:none;isolation:isolate}
+canvas,section,#hit{position:absolute;inset:0;width:100%;height:100%}canvas{pointer-events:none}section{pointer-events:none}button,a,input{pointer-events:auto;font:inherit;touch-action:manipulation;color:inherit}
+button,a{border:0;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.38em;white-space:nowrap;background:transparent;padding:0;min-height:42px;font-size:14px;transition:transform .08s}
+button:active,a:active{transform:translateY(3px) scale(.97)}
+svg{width:1.35em;height:1.35em;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2;flex:none}
+[hidden]{display:none!important}
+#hit{z-index:1}section{z-index:2}
+#top{position:absolute;z-index:3;top:var(--safe);left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;gap:8px;align-items:center;pointer-events:none}
+.spacer{flex:1}.mark{letter-spacing:.105em;font:900 italic 13px Arial;display:flex;gap:.4em;align-items:center;text-shadow:0 1px 5px #031d3e90}.mark svg{width:28px;height:28px;color:var(--yellow);stroke-width:2.35;filter:drop-shadow(0 2px 1px #15263a80)}
+.circle{border-radius:50%;width:42px;height:42px;background:rgba(12,32,54,.82);border:1.5px solid #ffffffa0;box-shadow:0 2px 5px #00132e33}
+.circle svg{width:21px;height:21px}
+#brand{position:absolute;top:max(calc(var(--safe) + 48px),11%);left:50%;transform:translateX(-50%) rotate(-4deg) skewX(-6deg);width:max-content;text-align:center;color:white}
+h1{margin:0;font-weight:1000;font-size:clamp(33px,min(12.3vw,9.4dvh),106px);letter-spacing:-.06em;line-height:1.35;white-space:nowrap;-webkit-text-stroke:.115em var(--ink);paint-order:stroke fill;text-shadow:0 .082em var(--ink),.05em .092em var(--ink),.092em .145em 0 #0c142c43;position:relative;font-family:'Hiragino Sans','Yu Gothic',Meiryo,system-ui,sans-serif}
+h1 b{color:var(--yellow);font-size:1.15em}h1 small{font-size:.72em}
+#brand em{font:900 italic clamp(10px,1.54dvh,16px) Arial;letter-spacing:.23em;display:inline-flex;align-items:center;color:white;padding:4px 15px;background:var(--ink);clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);margin-top:3px}
+.dock{position:absolute;width:min(94%,510px);bottom:calc(var(--ad) + env(safe-area-inset-bottom) + 6px);left:50%;transform:translateX(-50%);text-align:center;display:flex;align-items:center;flex-direction:column;gap:clamp(7px,1.8dvh,20px)}
+.play,.light,.dark{height:clamp(46px,7.5dvh,66px);padding:0 1.25em;border-radius:15px;color:var(--ink);border:2.5px solid var(--ink);font-weight:900;letter-spacing:.03em;font-size:clamp(17px,2.6dvh,24px);box-shadow:0 4px 0 var(--ink),inset 0 2px 0 #ffffff91;background:linear-gradient(#fff267,#ffd322 72%);min-width:60%}
+.play svg{stroke-width:2.4}.light{background:#f1f7fc}.dark{background:#132439;color:white}
+.menu,.row{display:flex;align-items:center;justify-content:center;gap:clamp(9px,4vw,25px);width:100%}
+.menu button,.menu a{font-weight:800;text-shadow:0 2px 4px #061426;gap:.28em;font-size:clamp(12px,3.35vw,15px)}
+#editor header{position:absolute;top:calc(var(--safe) + 44px);text-align:center;left:0;right:0;text-shadow:0 2px 2px #071933}
+#editor strong{font-size:clamp(16px,2.7dvh,24px)}#editor p{margin:.2em auto 0;font-size:14px;color:#d6edff}
+#editor .dock{gap:8px}.row{gap:10px}.row button{min-width:0;padding:0 1.15em}.row .play{min-width:48%}
+
+#game:not([data-mode=edit]) #reset,#game[data-mode=edit] #sound,#back{display:none}
+.music,#liveSound{width:auto;padding:0 12px;gap:6px;border-radius:24px;font:800 12px Arial}
+#liveSound{position:absolute;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--ad));left:max(12px,env(safe-area-inset-left));min-height:36px;height:36px;background:#071e35aa}
+#liveSound svg{width:17px;height:17px}
+#game #go,#game #silent{font-size:clamp(14px,4vw,19px);padding:0 .95em}
+#game #silent{font-size:clamp(13px,3.6vw,17px);color:#e3efff;background:#153650;border:1.5px solid #96b7d9;box-shadow:0 3px 0 #07192d}
+#game #go{min-width:52%}
+@media(max-width:360px){.mark{letter-spacing:0;font-size:11px}.music{padding:0 9px}#top{gap:6px}}
+@media(orientation:landscape) and (max-height:520px){#editor .row{flex-direction:column-reverse}#game #editor .dock{bottom:10%}#game #editor header{top:22%}#game #go,#game #silent{font-size:14px;min-width:80%}}
+
+#game[data-mode=edit] #back{display:flex}
+#game:not([data-mode=home]) .mark,#game[data-mode=play] #top,#game[data-mode=end] #top{display:none}
+#receipt{position:absolute;bottom:calc(var(--ad) + env(safe-area-inset-bottom) + 2px);left:50%;transform:translateX(-50%);background:#f7fafc;color:var(--ink);width:min(94vw,440px);padding:clamp(10px,2.15dvh,20px) 16px 5px;border:2px solid #172d40;border-radius:19px;box-shadow:0 6px 0 #0b2238;text-align:center}
+#receipt strong{font-size:clamp(14px,2.15dvh,19px);color:#08674e}#best{font:1000 italic clamp(26px,4.9dvh,44px) system-ui;line-height:1.2;letter-spacing:-.03em}
+#brief{font-size:13px;margin:4px 0 10px}#receipt .row{gap:6px}#receipt button,#receipt a{font-size:14px;min-height:38px;min-width:0;flex:1;padding:0 5px;height:clamp(38px,5.7dvh,47px);border-radius:10px}
+#receipt .menu{gap:4px;margin-top:5px}#receipt .menu>*{text-shadow:none;font-size:13px}
+#banner{position:absolute;bottom:0;height:var(--ad);left:0;right:0;pointer-events:none}
+dialog{color:var(--ink);background:#f7fafc;border:2px solid var(--ink);border-radius:20px;padding:18px;width:min(92vw,420px);max-height:84dvh;box-shadow:0 6px 0 var(--ink)}
+dialog::backdrop{background:#0b1c35ac;backdrop-filter:blur(4px)}
+dialog header{display:flex;align-items:center;justify-content:space-between;font-size:19px;margin-bottom:10px}dialog .circle{color:white}
+dialog p{white-space:pre-line;font-weight:500;line-height:1.7}dialog .light,dialog .play{font-size:16px;min-width:0;height:46px;box-shadow:0 2px 0 var(--ink)}
+#languages{display:grid;grid-template-columns:1fr 1fr;gap:8px}li{display:flex;padding:8px 2px;border-bottom:1px solid #bbb;gap:8px}li b{font-variant-numeric:tabular-nums;margin-left:auto}
+ol{padding:0;max-height:40dvh;overflow:auto;touch-action:pan-y}input{user-select:text;min-width:0;width:58%;border-radius:12px;border:2px solid #b4c4ce;background:white;padding:10px}
+#loader{z-index:10;position:absolute;inset:0;display:grid;place-items:center;background:var(--ink);font-size:18px;text-align:center;color:var(--yellow)}
+html:not([lang=ja]) h1{font-size:min(8vw,8dvh);letter-spacing:-.04em}
+html:not([lang=ja]) .menu{gap:12px}html:not([lang=ja]) .menu>*{font-size:12px}html:not([lang=ja]) .menu svg{display:none}
+@media(max-height:640px){:root{--ad:30px}.dock{gap:5px;bottom:calc(var(--ad) + 3px)}.menu button,.menu a{min-height:34px}#brand{top:calc(var(--safe) + 41px)}#editor header{top:calc(var(--safe) + 40px)}#editor p{margin:0;font-size:12px}#receipt{padding:7px 9px 2px}#brief{margin:1px 0 6px}#receipt button,#receipt a{height:36px;min-height:36px}}
+@media(orientation:landscape) and (max-height:520px){:root{--ad:16px}#brand{left:26%;top:24%}h1{font-size:min(6.1vw,9dvh)}#home .dock{left:26%;width:49%;bottom:6%}.play,.light{height:43px;min-height:38px;font-size:16px}.menu{gap:12px}.menu>*{font-size:12px}#editor .dock,#editor header{width:40%;left:22%}#editor header{transform:translateX(-50%);top:32%}#editor .dock{bottom:22%}#receipt{width:49%;left:26%;bottom:12%}#receipt .row button,#receipt .menu>*{font-size:12px}#receipt svg{display:none}#editor .row button{padding:0 .75em}}
+</style><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5427367819792800" crossorigin="anonymous"></script><link rel="canonical" href="https://game-center-o.pages.dev/games/uchi-sanpo/"><meta name="description" content="築32年の一戸建てに脚をつけよう。30秒でどこまで走れる？"><meta property="og:title" content="一戸建ての散歩｜GAME CENTER-O"><meta property="og:url" content="https://game-center-o.pages.dev/games/uchi-sanpo/"><meta property="og:image" content="https://game-center-o.pages.dev/games/uchi-sanpo/cover.jpg"><meta name="twitter:card" content="summary_large_image"></head><body>
+<div id="game" data-mode="home">
+<canvas id="bg"></canvas><canvas id="model"></canvas><canvas id="fx"></canvas><div id="hit"></div>
+<div id="top"><div class="mark"><i data-i="house"></i> GAME CENTER-O</div><button id="back" class="circle" data-i="back" aria-label="戻る"></button><button class="circle" data-i="again" id="reset" aria-label="リセット"></button><div class="spacer"></div><button id="language" class="circle" data-i="globe" aria-label="Language"></button><button id="sound" class="circle music" aria-label="音声"></button></div>
+<section id="home"><div id="brand"><h1></h1><em>HOUSE ON THE RUN</em></div><div class="dock"><button class="play" id="design" data-i="pen" data-t="1"></button><div class="menu"><button data-i="cup" data-t="2" class="ranking"></button><button data-i="cam" data-t="3" id="rules"></button><a data-i="grid" data-t="4" href="https://game-center-o.pages.dev/games/"></a></div></div></section>
+<section id="editor" hidden><header><strong data-t="5"></strong><p data-t="6"></p></header><div class="dock"><div class="row"><button class="light" id="silent"></button><button class="play" id="go"></button></div></div></section>
+<section id="play" hidden><button id="liveSound" class="circle" aria-label="BGM"></button></section>
+<section id="result" hidden><div id="receipt"><strong id="finish"></strong><div id="best"></div><div id="brief"></div>
+<div class="row"><button class="play" data-t="10" id="again" data-i="again"></button><button class="dark" id="post" data-i="x" data-t="11"></button><button class="light" data-i="save" id="save" aria-label="画像を保存"></button></div>
+<div class="menu"><button data-i="cup" data-t="2" class="ranking"></button><button id="redraw" data-i="pen" data-t="1"></button><a data-i="grid" data-t="4" href="https://game-center-o.pages.dev/games/"></a></div></div></section>
+<div id="banner"></div><div id="loader">一戸建ての散歩<br>•••</div>
+<dialog id="popup"><header><span id="pTitle"></span><button class="circle" data-i="close" id="close" aria-label="閉じる"></button></header><div id="pBody"></div></dialog>
+</div>
+<audio id="scoretrack" src="dash.mp3" preload="auto" playsinline></audio><script src="strings.js"></script><script src="render.js"></script><script src="motion.js"></script><script src="cinema.js"></script><script src="game.js"></script>
+</body></html>
